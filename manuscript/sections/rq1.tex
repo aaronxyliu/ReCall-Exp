@@ -41,7 +41,7 @@ ReCall first uses POG matching to identify an initial set of function correspond
 Table~\ref{tab:rq1-stage} reports the separate performance and time cost of four stages: POG matching, AST matching, neighborhood ranking, and model validation. Model validation accounts for 89.71\% of the total process time, making it the primary runtime bottleneck. Outside these stages, function relationship graph construction accounts for an estimated 4.88\%, and other processing accounts for 0.48\%.
 
 \begin{table}[htbp]
-\caption{ReCall's stage-specific performance across 35 repositories.}
+\caption{ReCall's stage-specific performance across 35 repositories. AST Match stage produced most number of correct pairs (34,080), and second is Model Validation stage (9,144). }
 \label{tab:rq1-stage}
 \centering\small
 \setlength{\tabcolsep}{3pt}

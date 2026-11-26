@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {extractFeatures} from '../../../ReCall/components/pog/index.mjs';
+import {hash} from '../../../ReCall/src/shared/artifacts.mjs';
+globalThis.fetch=()=>{throw Error('Extraction is offline')};
+const [root,index]=process.argv.slice(2),m=JSON.parse(fs.readFileSync(path.join(root,'downloads.json'))),r=m.candidates[+index];
+const file=path.resolve(root,r.file),code=fs.readFileSync(file,'utf8');assert.equal(hash(code),r.sha256);
+const started=performance.now();
+const project=extractFeatures({files:[{id:`cdnjs:${r.library}@${r.version}#${r.sha256}`,path:file,library:{name:r.library,version:r.version},packageRoot:path.dirname(file)}]});
+const result={library:r.library,version:r.version,assetSHA256:r.sha256,seconds:(performance.now()-started)/1000,functions:project.functions.map(f=>({id:f.id,library:r.library,span:f.span,...(f.codeSpan?{codeSpan:f.codeSpan}:{}),name:f.name,pogHash:f.pogHash,propertyOperations:f.propertyOperations,graphNodes:f.graphNodes,extractionStatus:f.extractionStatus,...(f.error?{error:f.error}:{})})),diagnostics:project.diagnostics};
+fs.mkdirSync(path.join(root,'features'),{recursive:true});fs.writeFileSync(path.join(root,'features',r.rank+'.json'),JSON.stringify(result)+'\n');
+console.log(JSON.stringify({library:r.library,functions:result.functions.length,seconds:result.seconds}));

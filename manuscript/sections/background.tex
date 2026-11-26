@@ -33,4 +33,15 @@ D-Bundlr transforms bundles to improve downstream static vulnerability analysis.
 
 Our read-only audit of the pinned D-Bundlr artifact confirms that the individual-function verifier rejects a predicted identity when its behavioral model is absent~\cite{dbundlrVerifier}. This bounds individual-function acceptance even with a correct prediction. Whole-module recognition can still restore API context, so the restriction does not establish an end-to-end function-recovery rate.
 
-The remaining gap is recovery of less distinctive library definitions across different bundled representations. Section~\ref{sec:approach} develops ReCall's use of structural fingerprints and function relationships to address this gap.
+\subsection{Our solution}
+\label{sec:our-solution}
+ReCall uses functions that are easy to identify to recover those whose bodies provide few clues to their origin. Its design builds on three observations.
+
+\paragraph{Distinctive functions provide reliable starting points.}
+Larger functions can contain enough property reads and writes for their ordering to distinguish one implementation from others. ReCall uses DEBUN's POG fingerprints to identify an initial set of high-confidence matches, which we call \emph{anchors}. To select an anchor, ReCall requires both functions to contain enough property operations and their shared fingerprint to identify a single eligible reference function within the candidate library.
+
+\paragraph{Function relationships narrow the search for short helpers.}
+A short helper may have the same body as a function in another library. Knowing which function calls the helper can distinguish the two. ReCall builds a function relation graph for each input, resolving relationships across module boundaries when possible. For example, if a reference function calls a helper and the caller already has a bundled match, ReCall searches the matched caller's neighborhood for the helper. Each newly accepted match can guide the search for additional functions.
+
+\paragraph{The transformation determines how to compare candidate bodies.}
+Within a candidate neighborhood, ReCall first compares normalized abstract syntax trees (ASTs), allowing consistent variable renaming. More extensive rewrites, such as expressing a branch as a Boolean expression, can obscure a correspondence even after normalization. When the AST check finds no match, ReCall ranks candidates with compatible graph relationships and asks a large language model (LLM) to compare the computations in the highest-ranked bodies. POG matching exploits the richer structure of functions with many property operations. LLM validation complements it on short helpers, whose fingerprints may offer little evidence but whose bodies are compact enough to compare directly. Restricting validation to a few plausible candidates limits model calls and gives each judgment a structural basis.
