@@ -1,11 +1,9 @@
-\section{Approach}
-\label{sec:approach}
-
-\subsection{Problem Formalization}
+\section{Problem Formalization}
+\label{sec:formalization}
 
 Given a JavaScript bundle and its reference source, we formulate function recovery as a mapping problem. We define when two functions match in Section~\ref{sec:formal-source-match}, describe how to explore possible matches in Section~\ref{sec:formal-relation-graph}, and present the overall mapping algorithm in Section~\ref{sec:formal-source-mapping}.
 
-\subsubsection{Source Matching}
+\subsection{Source Matching}
 \label{sec:formal-source-match}
 Given a JavaScript bundle and its reference source, ReCall seeks to identify the source function from which each bundled function originated. Let $\mathcal{B}$ and $\mathcal{S}$ denote the sets of function-definition occurrences in the bundle and reference source, respectively. The recovery target is a partial one-to-one mapping $M\subseteq\mathcal{B}\times\mathcal{S}$. Each recovered pair links one bundled definition to one source definition, and functions on either side may remain unmatched. This formulation covers transformations that preserve individual function boundaries. Combining several source functions into one bundled function or splitting a source function across several bundled functions falls outside its scope. One-to-one correspondences were the most frequent category based on our later source-map analysis (Section~\ref{sec:data-collection}).
 
@@ -150,10 +148,10 @@ The main limitation of above formalization concerns free variables---an extracte
 
 A pointer analysis could help identify the target of \texttt{p}, but it would add analysis cost and could still yield several possible targets. We therefore omit the enclosing context when comparing function bodies, and use function relationship graph to narrow the set of comparison candidates. As Section~\ref{sec:rq1} shows, ambiguity about external bindings accounted for less than 1.31\% precision loss. (ReCall overall matching precision reached 98.69\%). We consider this level of precision an acceptable tradeoff for avoiding the cost of resolving external bindings.
 
-\subsubsection{Function Relation Graph}
+\subsection{Function Relation Graph}
 \label{sec:formal-relation-graph}
 
-To narrow the search for a bundled function's source, we use relationships among function definitions to guide the search from known matches to nearby unmatched functions. A \emph{function relation graph} is a directed, edge-labeled graph $G=(V,E)$, where each vertex in $V$ represents a function-definition occurrence and $E\subseteq V\times K\times V$. We write $f\xrightarrow{k}g$ for an edge of kind $k\in K$ from $f$ to $g$. Several kinds of edge may connect the same pair of functions.
+To narrow the search for a bundled function's source, we use relationships among function definitions to guide the search from known matches to nearby unmatched functions. We define \emph{function relation graph} as a directed, edge-labeled graph $G=(V,E)$, where each vertex in $V$ represents a function-definition occurrence and $E\subseteq V\times K\times V$. We write $f\xrightarrow{k}g$ for an edge of kind $k\in K$ from $f$ to $g$. Several kinds of edge may connect the same pair of functions.
 
 Table~\ref{tab:function-relations} defines the six relation kinds in $K$.
 
@@ -182,12 +180,12 @@ Source-order proximity & $g$ is one of the next two siblings of $f$. & \texttt{f
 
 We derive the first four relations using a flow-insensitive, inclusion-based pointer analysis. The analysis represents each function by its definition site. Let $\mathrm{Pt}(x)$ denote the set of abstract values associated with variable $x$. An assignment $y=x$ induces the constraint $\mathrm{Pt}(x)\subseteq\mathrm{Pt}(y)$, so function values propagate along chains of assignments until the constraints reach a fixed point. For each call or function reference, the analysis adds the corresponding edge only if it can resolve each required endpoint to exactly one function definition.
 
-We derive the remaining two relations from the syntax tree and source order. These relations broaden the search when a function value cannot be resolved. An extra edge can bring an unrelated pair into consideration, while a missing edge can leave a true match undiscovered. The graph thus identifies functions worth comparing, and the source-matching criterion guides the decision to pair them.
+We derive the remaining two relations from the syntax tree and source order. These relations broaden the search and bring additional pairs into consideration. The graph identifies functions worth comparing, and the source-matching criterion guides the decision to pair them.
 
-\subsubsection{Source Mapping Algorithm}
+\subsection{Source Mapping Algorithm}
 \label{sec:formal-source-mapping}
 
-Let $G_S=(\mathcal S,E_S)$ and $G_B=(\mathcal B,E_B)$ be the source and bundled function relation graphs. The \emph{anchor set} $M\subseteq\mathcal B\times\mathcal S$ is the partial one-to-one mapping determined so far. Initially, $M=M_0$, where $M_0$ contains the pairs obtained by matching property operation graphs (POGs).
+Let $G_S=(\mathcal S,E_S)$ and $G_B=(\mathcal B,E_B)$ be the source and bundled function relation graphs. We define an \emph{anchor set} $M\subseteq\mathcal B\times\mathcal S$ as the partial one-to-one mapping determined so far. Initially, $M=M_0$, where $M_0$ contains the pairs obtained by matching property operation graphs (POGs).
 
 Each anchor $(b_0,s_0)\in M$ guides the search for further matches. Starting at $s_0$ and $b_0$, we follow one edge of the same relation type in the same direction in each graph. The two functions reached in this way form a pair to compare. Formally, for an unmatched source function $s$, let $C_M(s)$ be the set of unmatched bundled functions $b$ admitted by either rule below. In both rules, $(b_0,s_0)\in M$ and $k$ denotes a relation type.
 \[
@@ -220,96 +218,3 @@ Algorithm~\ref{alg:source-mapping} visits each unmatched source function $s$ and
 \State \Return $M$
 \end{algorithmic}
 \end{algorithm}
-
-\subsection{Recovery workflow}
-\label{sec:approach-overview}
-
-ReCall takes as input a set of bundled JavaScript files and the reference distributions for candidate library versions. Library identification and reference retrieval precede recovery. ReCall extracts the function definitions in each input, including anonymous and nested functions. A bundled occurrence is identified by its file and source span, and a reference definition also carries its package and version. The output is a partial one-to-one mapping $M \subseteq B \times S$, where $B$ and $S$ are the bundled and reference inventories, respectively. Source maps are used only for evaluation.
-
-Figure~\ref{fig:webpage-workflow} shows how the mapping grows. ReCall initializes $M$ with fingerprint matches and constructs a function relation graph for each inventory. It then visits unmatched reference functions in order. For each reference function with a matched neighbor, ReCall uses that match to locate a neighborhood in the bundle. It compares candidate bodies within this neighborhood and adds accepted pairs to $M$. A new pair can bring a previously unreachable function into consideration on a later visit.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{figures/recall-workflow.png}
-\caption{ReCall's recovery workflow. An AST match extends the mapping immediately. Candidates reach ranking and model validation when the AST check finds no match. The ranking and judgments shown are illustrative.}
-\label{fig:webpage-workflow}
-\end{figure}
-
-\subsection{Initializing the mapping}
-\label{sec:pog-anchors}
-
-ReCall uses DEBUN's POG extractor~\cite{kim2025debun} to generate candidate anchors. A function is eligible if its own body contains at least ten property-operation occurrences. The count includes member reads, writes, and object-literal property initializations. For example, \texttt{x.value = y.value} contributes two occurrences even though both name the same property. A compound assignment contributes one read/write occurrence. The extractor excludes parameter defaults and nested function bodies and uses a common placeholder for unresolved computed names.
-
-ReCall proposes a pair when extraction succeeds for both eligible functions, their fingerprints agree, and the fingerprint identifies a single eligible reference within that library scope. A fingerprint can still occur in several bundled functions or in another candidate library. ReCall visits proposals in their generated order and accepts a pair if both endpoints remain available across all chunks and library scopes. These pairs form $M_0$. Unmatched definitions, including those below the threshold, remain available for neighborhood search.
-
-\paragraph{Running example.}
-Figure~\ref{fig:recovery-example} follows one reference helper, \texttt{normalize}, through the workflow. Assume the omitted statements give \texttt{render} and \texttt{a} a qualifying fingerprint, establishing the anchor $(\texttt{a},\texttt{render})$. Two bundled helpers, \texttt{q} and \texttt{u}, have the same normalized body as \texttt{normalize}. Only \texttt{q} comes from the reference library. To distinguish them, ReCall follows the relationship between \texttt{render} and \texttt{normalize}.
-
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[t]{.47\linewidth}
-\small\textbf{Reference files}
-\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
-// helpers.js
-export function normalize(x) {
-  return x.trim().toLowerCase();
-}
-export function emphasize(x) {
-  return x.trim().toUpperCase();
-}
-// app.js
-import {normalize, emphasize}
-  from './helpers.js';
-function render(row) {
-  // Other anchor statements omitted.
-  return row.loud
-    ? emphasize(row.title)
-    : normalize(row.title);
-}
-\end{lstlisting}
-\end{minipage}\hfill
-\begin{minipage}[t]{.49\linewidth}
-\small\textbf{Stylized bundled code}
-\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
-// Bootstrap omitted; load.d
-// publishes export getters.
-factories[7] = (m, e, load) => {
-  load.d(e, {k:()=>q, h:()=>r});
-  function q(x) {
-    return x.trim().toLowerCase();
-  }
-  function r(x) {
-    return x.trim().toUpperCase();
-  }
-};
-const n = load(7);
-function a(t) {
-  // Other anchor statements omitted.
-  return t.loud ? n.h(t.title)
-                : n.k(t.title);
-}
-// Separate chunk, unrelated library
-function u(v) {
-  return v.trim().toLowerCase();
-}
-\end{lstlisting}
-\end{minipage}
-\caption{Illustrative recovery across an import/export boundary. The unrelated helper \texttt{u} resides in a separate chunk with no relation to \texttt{a}.}
-\label{fig:recovery-example}
-\end{figure}
-
-
-\subsection{Function relation graph construction}
-\label{sec:graph-construction}
-ReCall constructs $G_s=(S,E_s)$ and $G_b=(B,E_b)$ independently to locate candidate counterparts around accepted matches. A function relation graph has function definitions as nodes and typed edges $E\subseteq V\times\mathcal{R}\times V$, where $\mathcal{R}$ contains the six relations in Table~\ref{tab:function-relations}. Multiple relation types may connect the same pair. Neighborhood exploration uses the undirected projection, while subsequent filtering retains relation types and directions.
-
-The first four relations record uses of function values. The remaining two extend the search to nested and nearby definitions. In particular, ReCall links siblings up to two positions apart under the same parent in the same input unit. Any of the six relations can supply a candidate for AST comparison, even if the two neighborhoods connect their functions in different ways. For example, a call edge on the reference side and a proximity edge on the bundled side suffice to bring two bodies to the AST check. The stricter test for matching edge kinds and directions applies only to candidates that proceed to model comparison (Section~\ref{sec:semantic-recovery}).
-
-\paragraph{Resolving relationships across module boundaries.}
-\label{sec:local-context}
-\label{sec:bundler-adapters}
-Building on D-Bundlr's decomposition of module analysis~\cite{xu2026dbundlr}, ReCall interprets each supported loading and export protocol in terms of lexical bindings, module records, and object properties. It scopes each module record to its environment and loader or registry, so separate runtimes can reuse a numeric module ID. Following bindings through a scope-hoisted bundle or propagating values through a factory's exports can therefore expose the target of a function call. Runtime helpers participate in this analysis even when they are outside the matching inventory.
-
-In Figure~\ref{fig:recovery-example}, the reference import resolves the call in \texttt{render} to \texttt{normalize}. On the bundled side, \texttt{load(7)} returns the exports of module 7. The getter registered for property \texttt{k} returns \texttt{q}, so the call \texttt{n.k(t.title)} supplies the edge $\texttt{a}\rightarrow\texttt{q}$. Resolving \texttt{n.h} similarly connects \texttt{a} to \texttt{r}. The two graphs now expose the neighborhoods needed to use the anchor.
-
-ReCall resolves bindings statically within the supplied code and its declared local roots. Reference edges stay within each library scope, while bundled edges can cross supplied chunks. A missing chunk or an unresolved import can hide a relationship. Conversely, flow-insensitive propagation can introduce an extra neighbor. These approximations affect which candidates reach comparison. Appendix~\ref{sec:graph-details} gives the construction algorithm, bundler-specific rules, and analysis bounds.

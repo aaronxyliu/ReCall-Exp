@@ -1,0 +1,17 @@
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{213747}
+\definecolor{blue}{HTML}{195D87}
+\definecolor{teal}{HTML}{146B67}
+\definecolor{rust}{HTML}{994A29}
+\definecolor{pale}{HTML}{ECF3F7}
+\definecolor{mint}{HTML}{EAF4F1}
+\definecolor{sand}{HTML}{FAF0E9}
+\definecolor{rulegray}{HTML}{B3C2C8}
+\tikzset{workflow/.style={x=1mm,y=-1mm,text=ink,font=\sffamily\small,
+ line cap=round,line join=round}, flow/.style={draw=ink,line width=.65pt,-{Stealth[length=1.7mm]}},
+ guide/.style={draw=rulegray,line width=.55pt}, titletext/.style={font=\sffamily\bfseries\small,align=center},
+ note/.style={font=\sffamily\footnotesize,align=center}, smallnode/.style={circle,draw=blue,fill=white,inner sep=0pt,minimum size=2.4mm,line width=.65pt}}
+\newcommand{\card}[5]{\filldraw[fill=#5,draw=rulegray,rounded corners=1.3mm,line width=.45pt] (#1,#2) rectangle (#3,#4);}

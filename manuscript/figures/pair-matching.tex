@@ -1,0 +1,42 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{workflow-style}
+\begin{document}
+\begin{tikzpicture}[workflow]
+\card{0}{0}{150}{13}{pale}
+\node[titletext,anchor=west] at (3,6.5) {Input};
+\node[anchor=west] at (19,6.5) {Source function $s$};
+\draw[guide] (57,3) -- (57,10);
+\node[anchor=west] at (61,6.5) {Bundled candidates $[b_1,\ldots,b_n]$};
+\draw[flow] (20,13) -- (20,24);
+\card{0}{24}{40}{56}{white} \card{55}{24}{95}{56}{white} \card{110}{24}{150}{56}{white}
+% Trees, ordered bars, and function comparison.
+\foreach \dx/\col in {0/blue,11/teal}{\begin{scope}[xshift=\dx mm]
+\draw[\col,line width=.7pt] (11,35)--(14,29)--(17,35);
+\foreach \x/\y in {11/35,14/29,17/35}{\fill[\col] (\x,\y) circle (1.05);}
+\end{scope}}
+\node[titletext] at (20,42) {Normalized AST match};
+\node[note] at (20,50) {Compare each body\\under renaming};
+\foreach \y/\w in {29/16,32/11,35/7}{\fill[blue] (66,\y) circle (.65);\fill[teal] (68,\y-.55) rectangle (68+\w,\y+.55);}
+\node[titletext] at (75,42) {Similarity ranking};
+\node[note] at (75,50) {Rank eligible candidates\\by embedding similarity};
+\draw[blue,line width=.75pt,rounded corners=.45mm] (119,28) rectangle (125,36);
+\draw[teal,line width=.75pt,rounded corners=.45mm] (135,28) rectangle (141,36);
+\foreach \x in {120,136}{\draw[guide] (\x,31)--(\x+4,31);\draw[guide] (\x,33)--(\x+3,33);}
+\draw[ink,{Stealth[length=1mm]}-{Stealth[length=1mm]}] (126,32)--(134,32);
+\node[titletext] at (130,42) {Model validation};
+\node[note] at (130,50) {Check the top $k$ in order;\\stop at first acceptance};
+\draw[flow] (40,40) -- (55,40); \node[note] at (47.5,34.5) {No AST\\match};
+\draw[flow] (95,40) -- (110,40); \node[note] at (102.5,35) {Top $k$};
+% A successful syntax check bypasses both ranking and validation.
+\draw[flow,teal] (20,56) -- (20,74);
+\node[note,anchor=west,text=teal] at (21,62) {First AST match};
+\draw[flow,teal] (118,56) -- (118,67) -- (48,67) -- (48,74);
+\node[note,text=teal] at (85,63.5) {First accepted pair};
+\draw[flow] (139,56) -- (139,74);
+\node[note,anchor=east] at (138,70) {None accepted};
+\card{0}{74}{60}{87}{mint}
+\node[titletext,text=teal] at (30,80.5) {One match $(b_i,s)$};
+\card{110}{74}{150}{87}{sand}
+\node[titletext,text=rust] at (130,80.5) {No match};
+\end{tikzpicture}
+\end{document}

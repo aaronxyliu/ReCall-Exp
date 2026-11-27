@@ -1,0 +1,111 @@
+\section{Implementation}
+\label{sec:implementation}
+
+In this section, we implement the formalized algorithm in Section.~\ref{sec:formalization} into a tool named ReCall. 
+
+\subsection{Overall workflow}
+\label{sec:overall-workflow}
+
+Figure~\ref{fig:webpage-workflow} shows how ReCall matches bundled JavaScript functions to their definitions in a library’s source code. The workflow takes two inputs derived from a web page. We obtain the bundled code by intercepting the JavaScript files served to the page. To obtain the reference source, we use DEBUN~\cite{kim2025debun} to identify the library and its version, then retrieve the corresponding source files from npm. ReCall parses both inputs into abstract syntax trees to extract all function definitions, including anonymous and nested functions.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/tool-workflow.pdf}
+\caption{ReCall’s workflow for mapping bundled library functions on a web page to their source definitions. The upper red ellipses enclose bundled functions, and the lower blue ellipses enclose library source functions. Lines between the two sets indicate matched pairs.}
+\label{fig:webpage-workflow}
+\end{figure}
+
+\noindent\textbf{Step I. Initial anchor set construction.}
+ReCall compares property-order graph (POG) fingerprints to identify an initial set of bundled and source function pairs, $M_0$. Each pair is an \emph{anchor} that provides a starting point for finding further matches.
+
+\noindent\textbf{Step II. FRG-based exploration.}
+ReCall builds a cross-file function relation graph (FRG) for the bundled code and another for the library source. For each anchor $(b,s)$, ReCall explores the one-hop neighborhoods of $b$ and $s$. For each unmatched neighbor of $s$, it collects unmatched neighbors of $b$ connected by the same relation type in the same direction. These bundled functions are the possible counterparts passed to Step~III.
+
+\noindent\textbf{Step III. Function-pair matching.}
+For each source function identified in Step~II, ReCall compares its normalized abstract syntax tree with those of its possible bundled counterparts (Figure~\ref{fig:pair-matching-workflow}). It accepts the first exact match. If none matches, it ranks the counterparts by similarity and validates the highest-ranked pairs in order until the model accepts one or the list is exhausted. Each accepted pair becomes a new anchor for Step~II. When a full round adds no anchors, ReCall returns the accumulated partial one-to-one mapping $M \subseteq \mathcal{B} \times \mathcal{S}$ from bundled definitions to source definitions.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/pair-matching.pdf}
+\caption{Function-pair matching for one source function and its bundled candidates. ReCall first compares their normalized ASTs. If no exact match is found, ReCall ranks the candidates by similarity and applies model-based validation to the top-ranked candidates in order, returning the first accepted pair or no match.}
+\label{fig:pair-matching-workflow}
+\end{figure}
+
+\subsection{Initializing the mapping}
+\label{sec:pog-anchors}
+
+ReCall uses DEBUN's POG extractor~\cite{kim2025debun} to generate candidate anchors. A function is eligible if its own body contains at least ten property-operation occurrences. The count includes member reads, writes, and object-literal property initializations. For example, \texttt{x.value = y.value} contributes two occurrences even though both name the same property. A compound assignment contributes one read/write occurrence. The extractor excludes parameter defaults and nested function bodies and uses a common placeholder for unresolved computed names.
+
+ReCall proposes a pair when extraction succeeds for both eligible functions, their fingerprints agree, and the fingerprint identifies a single eligible reference within that library scope. A fingerprint can still occur in several bundled functions or in another candidate library. ReCall visits proposals in their generated order and accepts a pair if both endpoints remain available across all chunks and library scopes. These pairs form $M_0$. Unmatched definitions, including those below the threshold, remain available for neighborhood search.
+
+\paragraph{Running example.}
+Figure~\ref{fig:recovery-example} follows one reference helper, \texttt{normalize}, through the workflow. Assume the omitted statements give \texttt{render} and \texttt{a} a qualifying fingerprint, establishing the anchor $(\texttt{a},\texttt{render})$. Two bundled helpers, \texttt{q} and \texttt{u}, have the same normalized body as \texttt{normalize}. Only \texttt{q} comes from the reference library. To distinguish them, ReCall follows the relationship between \texttt{render} and \texttt{normalize}.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{.47\linewidth}
+\small\textbf{Reference files}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+// helpers.js
+export function normalize(x) {
+  return x.trim().toLowerCase();
+}
+export function emphasize(x) {
+  return x.trim().toUpperCase();
+}
+// app.js
+import {normalize, emphasize}
+  from './helpers.js';
+function render(row) {
+  // Other anchor statements omitted.
+  return row.loud
+    ? emphasize(row.title)
+    : normalize(row.title);
+}
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\linewidth}
+\small\textbf{Stylized bundled code}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+// Bootstrap omitted; load.d
+// publishes export getters.
+factories[7] = (m, e, load) => {
+  load.d(e, {k:()=>q, h:()=>r});
+  function q(x) {
+    return x.trim().toLowerCase();
+  }
+  function r(x) {
+    return x.trim().toUpperCase();
+  }
+};
+const n = load(7);
+function a(t) {
+  // Other anchor statements omitted.
+  return t.loud ? n.h(t.title)
+                : n.k(t.title);
+}
+// Separate chunk, unrelated library
+function u(v) {
+  return v.trim().toLowerCase();
+}
+\end{lstlisting}
+\end{minipage}
+\caption{Illustrative recovery across an import/export boundary. The unrelated helper \texttt{u} resides in a separate chunk with no relation to \texttt{a}.}
+\label{fig:recovery-example}
+\end{figure}
+
+
+\subsection{Function relation graph construction}
+\label{sec:graph-construction}
+ReCall constructs $G_s=(S,E_s)$ and $G_b=(B,E_b)$ independently to locate candidate counterparts around accepted matches. A function relation graph has function definitions as nodes and typed edges $E\subseteq V\times\mathcal{R}\times V$, where $\mathcal{R}$ contains the six relations in Table~\ref{tab:function-relations}. Multiple relation types may connect the same pair. Neighborhood exploration uses the undirected projection, while subsequent filtering retains relation types and directions.
+
+The first four relations record uses of function values. The remaining two extend the search to nested and nearby definitions. In particular, ReCall links siblings up to two positions apart under the same parent in the same input unit. Any of the six relations can supply a candidate for AST comparison, even if the two neighborhoods connect their functions in different ways. For example, a call edge on the reference side and a proximity edge on the bundled side suffice to bring two bodies to the AST check. The stricter test for matching edge kinds and directions applies only to candidates that proceed to model comparison (Section~\ref{sec:semantic-recovery}).
+
+\paragraph{Resolving relationships across module boundaries.}
+\label{sec:local-context}
+\label{sec:bundler-adapters}
+Building on D-Bundlr's decomposition of module analysis~\cite{xu2026dbundlr}, ReCall interprets each supported loading and export protocol in terms of lexical bindings, module records, and object properties. It scopes each module record to its environment and loader or registry, so separate runtimes can reuse a numeric module ID. Following bindings through a scope-hoisted bundle or propagating values through a factory's exports can therefore expose the target of a function call. Runtime helpers participate in this analysis even when they are outside the matching inventory.
+
+In Figure~\ref{fig:recovery-example}, the reference import resolves the call in \texttt{render} to \texttt{normalize}. On the bundled side, \texttt{load(7)} returns the exports of module 7. The getter registered for property \texttt{k} returns \texttt{q}, so the call \texttt{n.k(t.title)} supplies the edge $\texttt{a}\rightarrow\texttt{q}$. Resolving \texttt{n.h} similarly connects \texttt{a} to \texttt{r}. The two graphs now expose the neighborhoods needed to use the anchor.
+
+ReCall resolves bindings statically within the supplied code and its declared local roots. Reference edges stay within each library scope, while bundled edges can cross supplied chunks. A missing chunk or an unresolved import can hide a relationship. Conversely, flow-insensitive propagation can introduce an extra neighbor. These approximations affect which candidates reach comparison. Appendix~\ref{sec:graph-details} gives the construction algorithm, bundler-specific rules, and analysis bounds.

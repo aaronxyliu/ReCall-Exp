@@ -1,0 +1,49 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{workflow-style}
+\begin{document}
+\begin{tikzpicture}[workflow]
+% Website input, library identification, and the versioned reference.
+\card{0}{0}{39}{15}{white}
+\draw[blue,line width=.8pt,rounded corners=.4mm] (3,4) rectangle (13,11);
+\draw[blue] (3,6) -- (13,6);
+\fill[blue] (4.5,5) circle (.4); \fill[blue] (6,5) circle (.4);
+\node[titletext] at (25,7.5) {Website};
+\card{55}{0}{94}{15}{white}
+\node[titletext] at (74.5,5) {DEBUN};
+\node[note] at (74.5,10.8) {Identify library + version};
+\card{110}{0}{150}{15}{white}
+\node[titletext] at (130,5) {npm};
+\node[note] at (130,10.8) {Fetch versioned source};
+\draw[flow] (39,7.5) -- (55,7.5); \draw[flow] (94,7.5) -- (110,7.5);
+\draw[flow] (19.5,15) -- (19.5,28);
+\draw[flow] (130,15) -- (130,28);
+\node[note,anchor=west] at (20.5,21.5) {Bundled JS files};
+\node[note,anchor=east] at (129,21.5) {Reference files};
+% Both inputs feed the recovery tool.
+\filldraw[draw=rulegray,fill=pale,rounded corners=2mm] (0,28) rectangle (150,81);
+\node[anchor=west,font=\sffamily\bfseries\large,text=blue] at (3,33) {ReCall};
+\card{3}{39}{46}{66}{white} \card{53.5}{39}{96.5}{66}{white} \card{104}{39}{147}{66}{white}
+% Paired definition nodes visualize anchors.
+\foreach \x in {18,26}{\foreach \y in {44,50}{\draw[teal,line width=.75pt] (\x,\y) -- (\x+4,\y);\fill[blue] (\x,\y) circle (1.15);\fill[teal] (\x+4,\y) rectangle +(2,1.6);}}
+\node[titletext] at (24.5,59) {Construct initial\\anchor set};
+% Source and bundled function relation graphs.
+\foreach \dx/\col in {0/blue,12/teal}{\begin{scope}[xshift=\dx mm]
+\draw[\col,line width=.7pt] (65,49) -- (69,43) -- (73,49) -- (65,49);
+\foreach \x/\y in {65/49,69/43,73/49}{\fill[\col] (\x,\y) circle (1.2);}
+\end{scope}}
+\node[titletext] at (75,59) {Build cross-file function\\relation graphs};
+% Matched anchor pair and neighboring candidates.
+\draw[blue] (115,44)--(119,47)--(115,50);\draw[teal] (135,44)--(131,47)--(135,50);
+\draw[densely dashed,rust,line width=.8pt] (119,47)--(131,47);
+\foreach \x/\y in {115/44,119/47,115/50}{\fill[blue] (\x,\y) circle (1.1);}
+\foreach \x/\y in {135/44,131/47,135/50}{\fill[teal] (\x,\y) circle (1.1);}
+\node[titletext] at (125.5,59) {Match function pairs in\\anchor neighborhoods};
+\draw[flow] (46,52.5)--(53.5,52.5); \draw[flow] (96.5,52.5)--(104,52.5);
+\draw[flow,teal] (137,66) -- (137,74) -- (114,74) -- (114,66);
+\node[note,anchor=east,text=teal] at (112.5,74) {New anchors: repeat neighborhood search};
+\draw[flow] (144,66) -- (144,90);
+\node[note,anchor=east] at (143,85.5) {No new anchors};
+\card{88}{90}{150}{102}{mint}
+\node[titletext,text=teal] at (119,96) {Partial function mapping $M$};
+\end{tikzpicture}
+\end{document}
