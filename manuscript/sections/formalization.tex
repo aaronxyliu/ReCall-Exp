@@ -3,9 +3,10 @@
 
 Given a JavaScript bundle and its reference source, we formulate function recovery as a mapping problem. We define when two functions match in Section~\ref{sec:formal-source-match}, describe how to explore possible matches in Section~\ref{sec:formal-relation-graph}, and present the overall mapping algorithm in Section~\ref{sec:formal-source-mapping}.
 
+
 \subsection{Source Matching}
 \label{sec:formal-source-match}
-Given a JavaScript bundle and its reference source, ReCall seeks to identify the source function from which each bundled function originated. Let $\mathcal{B}$ and $\mathcal{S}$ denote the sets of function-definition occurrences in the bundle and reference source, respectively. The recovery target is a partial one-to-one mapping $M\subseteq\mathcal{B}\times\mathcal{S}$. Each recovered pair links one bundled definition to one source definition, and functions on either side may remain unmatched. This formulation covers transformations that preserve individual function boundaries. Combining several source functions into one bundled function or splitting a source function across several bundled functions falls outside its scope. One-to-one correspondences were the most frequent category based on our later source-map analysis (Section~\ref{sec:data-collection}).
+Given a JavaScript bundle and its reference source, \textsc{ReCall} seeks to identify the source function from which each bundled function originated. Let $\mathcal{B}$ and $\mathcal{S}$ denote the sets of function-definition occurrences in the bundle and reference source, respectively. The recovery target is a partial one-to-one mapping $M\subseteq\mathcal{B}\times\mathcal{S}$. Each recovered pair links one bundled definition to one source definition, and functions on either side may remain unmatched. This formulation covers transformations that preserve individual function boundaries. Combining several source functions into one bundled function or splitting a source function across several bundled functions falls outside its scope. One-to-one correspondences were the most frequent category based on our later source-map analysis (Section~\ref{sec:data-collection}).
 
 To reduce the size of the JavaScript delivered to users, a production build can use a minifier to shorten identifiers and express the same computation in fewer characters~\cite{terserOptions}. We model the resulting changes to a source function in two steps: First, a consistent \textbf{variable renaming} accounts for shortened variable names; Second, semantics-preserving \textbf{function rewrites} account for changes in syntax, with representatives shown in Table~\ref{tab:validation-rewrites}.
 
@@ -146,9 +147,9 @@ The main limitation of above formalization concerns free variables---an extracte
 \label{fig:source-match-ambiguity}
 \end{figure}
 
-A pointer analysis could help identify the target of \texttt{p}, but it would add analysis cost and could still yield several possible targets. We therefore omit the enclosing context when comparing function bodies, and use function relationship graph to narrow the set of comparison candidates. As Section~\ref{sec:rq1} shows, ambiguity about external bindings accounted for less than 1.31\% precision loss. (ReCall overall matching precision reached 98.69\%). We consider this level of precision an acceptable tradeoff for avoiding the cost of resolving external bindings.
+A pointer analysis could help identify the target of \texttt{p}, but it would add analysis cost and could still yield several possible targets. We therefore omit the enclosing context when comparing function bodies, and use function relationship graph to narrow the set of comparison candidates. As Section~\ref{sec:rq1} shows, ambiguity about external bindings accounted for less than 1.31\% precision loss. (\textsc{ReCall} overall matching precision reached 98.69\%). We consider this level of precision an acceptable tradeoff for avoiding the cost of resolving external bindings.
 
-\subsection{Function Relation Graph}
+\subsection{Function Relation Graph (FRG)}
 \label{sec:formal-relation-graph}
 
 To narrow the search for a bundled function's source, we use relationships among function definitions to guide the search from known matches to nearby unmatched functions. We define \emph{function relation graph} as a directed, edge-labeled graph $G=(V,E)$, where each vertex in $V$ represents a function-definition occurrence and $E\subseteq V\times K\times V$. We write $f\xrightarrow{k}g$ for an edge of kind $k\in K$ from $f$ to $g$. Several kinds of edge may connect the same pair of functions.
