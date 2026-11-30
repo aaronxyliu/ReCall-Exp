@@ -13,7 +13,7 @@ We ablate the function graph (Exp4), the module graph (Exp5), and the embedding 
 
 Exp4 has two stages. Stage one blurs the function relationships: every bundled function is ranked against every eligible source function (code length at most 18,000 characters) by qwen3-embedding, and the top three unused sources are validated. Stage two removes both the graph and ranking and scans sources in file order under a per-function budget. Stage one is infeasible on the largest candidate spaces, so it covers the 29 subjects below 50 million pairs; the six excluded subjects (shadcn, LibreChat, drawdb, hoppscotch, akveo, freeCodeCamp) account for 34.4\% of targets.
 
-\begin{table}[t]
+\begin{table}[H]
 \centering
 \small
 \caption{Exp4 stage one: full reference pool on the 29-subject subset (38,149 pairs, 65.6\% of targets). All rows are recomputed on this subset; the Full row is 84.23\%, not the full-cohort 82.88\%.}
@@ -30,7 +30,7 @@ Full reference pool & 71.58 & 1,616.8 & 110.9$\times$ \\
 
 Table~\ref{tab:exp4-pool} shows the tradeoff is strictly negative. Replacing the graph-constrained neighborhood with the full pool lowers recovery by 12.65 percentage points and raises time from 14.6 to 1,616.8 hours (110.9$\times$). The pool dilutes the top-three ranking with cross-library and low-role candidates, while every non-target bundled function still consumes three checks.
 
-\begin{table}[t]
+\begin{table}[H]
 \centering
 \small
 \caption{Exp4 stage two: source-order scan on the full cohort (58,128 pairs). Budget is the maximum number of source functions examined per bundled function; ``all'' is the cost upper bound.}
@@ -53,7 +53,7 @@ Stage two (Table~\ref{tab:exp4-scan}) reaches 85.62\% only when every source is 
 
 Exp5 keeps local function edges but removes module edges. Table~\ref{tab:exp5} reports recovery, time, and precision (the fraction of accepted mappings that are correct; under the oracle the residual errors come from POG anchors).
 
-\begin{table}[t]
+\begin{table}[H]
 \centering
 \small
 \caption{Exp5: module graph ablation on the full cohort (35 subjects, 58,128 pairs). Precision is oracle-assessed; the oracle accepts only exact ground truth, so precision is near-saturated.}
@@ -74,7 +74,7 @@ Removing the module graph costs 12.14 percentage points of recovery but reduces 
 
 We compare Full with two no-ranking variants: one validates candidates in source order without a cap, and one keeps the three-candidate budget to isolate the ordering effect.
 
-\begin{table}[t]
+\begin{table}[H]
 \centering
 \small
 \caption{Ranking ablation on the full cohort (35 subjects, 58,128 pairs). Time is derived from fresh validation calls at 2.15\,s per call.}
