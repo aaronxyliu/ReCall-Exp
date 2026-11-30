@@ -7,15 +7,100 @@ To be filled.
 
 \subsubsection{Ablation study}
 
-To be filled.
+We ablate the function graph (Exp4), the module graph (Exp5), and the embedding ranker on the 35 repositories used in RQ1. All 58,128 ground-truth pairs align with the supplied inventories. Runs use the current \textsc{ReCall} main (commit \texttt{449d9924}), unrestricted source scope, and an oracle validator that accepts exactly the ground-truth pair. Time is fresh validation calls multiplied by RQ1's 2.15\,s per-call estimate. This section reports only the metrics each experiment is designed to answer: recovery and time for Exp4 and ranking; recovery, time, and precision for Exp5.
+
+\paragraph{Exp4: removing the function graph.}
+
+Exp4 has two stages. Stage one blurs the function relationships: every bundled function is ranked against every eligible source function (code length at most 18,000 characters) by qwen3-embedding, and the top three unused sources are validated. Stage two removes both the graph and ranking and scans sources in file order under a per-function budget. Stage one is infeasible on the largest candidate spaces, so it covers the 29 subjects below 50 million pairs; the six excluded subjects (shadcn, LibreChat, drawdb, hoppscotch, akveo, freeCodeCamp) account for 34.4\% of targets.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Exp4 stage one: full reference pool on the 29-subject subset (38,149 pairs, 65.6\% of targets). All rows are recomputed on this subset; the Full row is 84.23\%, not the full-cohort 82.88\%.}
+\label{tab:exp4-pool}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Configuration & Recovery (\%) & Time (h) & Cost vs Full \\
+\midrule
+Full (same subset) & 84.23 & 14.6 & 1.00$\times$ \\
+Full reference pool & 71.58 & 1,616.8 & 110.9$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:exp4-pool} shows the tradeoff is strictly negative. Replacing the graph-constrained neighborhood with the full pool lowers recovery by 12.65 percentage points and raises time from 14.6 to 1,616.8 hours (110.9$\times$). The pool dilutes the top-three ranking with cross-library and low-role candidates, while every non-target bundled function still consumes three checks.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Exp4 stage two: source-order scan on the full cohort (58,128 pairs). Budget is the maximum number of source functions examined per bundled function; ``all'' is the cost upper bound.}
+\label{tab:exp4-scan}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Budget per function & Recovery (\%) & Time (h) & Cost vs Full \\
+\midrule
+3   & 5.27  & 898.2     & 43.6$\times$ \\
+10  & 19.80 & 2,958.9   & 143.5$\times$ \\
+100 & 51.98 & 28,154.5  & 1,365.6$\times$ \\
+all & 85.62 & 454,894.1 & 22,063.4$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Stage two (Table~\ref{tab:exp4-scan}) reaches 85.62\% only when every source is scanned, at 761.7 million validation calls and 454,894 hours. A three-candidate budget recovers 5.27\%; even 100 candidates recover only 51.98\%. The full scan is a cost upper bound, not a deployable configuration.
+
+\paragraph{Exp5: removing the module graph.}
+
+Exp5 keeps local function edges but removes module edges. Table~\ref{tab:exp5} reports recovery, time, and precision (the fraction of accepted mappings that are correct; under the oracle the residual errors come from POG anchors).
+
+\begin{table}[t]
+\centering
+\small
+\caption{Exp5: module graph ablation on the full cohort (35 subjects, 58,128 pairs). Precision is oracle-assessed; the oracle accepts only exact ground truth, so precision is near-saturated.}
+\label{tab:exp5}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Configuration & Recovery (\%) & Time (h) & Precision (\%) \\
+\midrule
+Full             & 82.88 & 20.6 & 99.67 \\
+w/o module graph & 70.74 & 13.2 & 99.72 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Removing the module graph costs 12.14 percentage points of recovery but reduces time by 36\% (20.6 to 13.2 hours). Precision is essentially unchanged (99.67\% versus 99.72\%): the loss is reachability, not wrong acceptances. The loss is concentrated in libraries whose functions span many files: Parcel drops 51.77 points, Rollup 18.36, Turbopack 14.99, esbuild 11.40, and Webpack 9.24; Bun drops 3.91 and Vite 8.46.
+
+\paragraph{Ranking: cost versus recovery.}
+
+We compare Full with two no-ranking variants: one validates candidates in source order without a cap, and one keeps the three-candidate budget to isolate the ordering effect.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Ranking ablation on the full cohort (35 subjects, 58,128 pairs). Time is derived from fresh validation calls at 2.15\,s per call.}
+\label{tab:ranking}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Configuration & Recovery (\%) & Time (h) & Cost vs Full \\
+\midrule
+Full                  & 82.88 & 20.6 & 1.00$\times$ \\
+w/o ranking           & 83.35 & 69.3 & 3.36$\times$ \\
+w/o ranking, budget 3 & 81.18 & 23.9 & 1.16$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ranking} shows that ranking is a cost-saving component, not a recovery component. Removing it raises oracle recovery by only 0.47 points but multiplies time by 3.36 (20.6 to 69.3 hours). Capping the unranked scan at three candidates still costs 16\% more time and loses 1.70 points: without a ranker, the first three candidates are source-order candidates, not the three most similar ones.
 
 \par\medskip
 \noindent\begin{tikzpicture}
 \node[fill=black!4, inner xsep=11pt, inner ysep=9pt,
       text width=\dimexpr\linewidth-22pt\relax, align=justify] (rqanswer) {%
-\textbf{Answer to RQ3}\par\smallskip
-POG size threshold and validation model selection has effect on the performance of \textsc{ReCall}.};
+\textbf{Answer to RQ3 (ablation)}\par\smallskip
+Exp4 is dominated by cost: the full pool loses 12.65 points and costs 110.9$\times$, while a full source-order scan needs 22,063$\times$ the time. Exp5 trades reachability for time: removing the module graph loses 12.14 points but saves 36\% of time, with precision unchanged. Ranking trades time for recovery: removing it gains only 0.47 points at 3.36$\times$ time, and capping at three candidates loses 1.70 points.};
 \draw[black!45, line width=1.5pt]
   (rqanswer.north west) -- (rqanswer.south west);
 \end{tikzpicture}
 \par\medskip
+
+{\footnotesize Current \textsc{ReCall} main (commit \texttt{449d9924}), unrestricted source scope, oracle validation, 18,000-character cap. RQ1 used commit \texttt{3f4bda86} (bundle-first), so absolute rates are not directly comparable. Full-pool results cover 29 subjects / 38,149 pairs (65.6\%).}
