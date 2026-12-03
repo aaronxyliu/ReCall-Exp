@@ -1,0 +1,4 @@
+/root/autodl-tmp/funcpair/llama.cpp/build/bin/llama-server -m /root/autodl-tmp/funcpair/qwen.gguf -ngl all -c 16384 -np 1 --reasoning off --cache-ram 0 --host 127.0.0.1 --port 18421
+/root/autodl-tmp/funcpair/llama.cpp/build/bin/llama-server -m embed-ms.gguf -ngl all --embedding --pooling last -c 32768 -ub 8192 -b 8192 -np 1 --port 18422 --host 127.0.0.1
+v24.15.0
+Python 3.10.8

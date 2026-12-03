@@ -1,0 +1,17 @@
+{
+  "subject": "turbopack/CapSoftware--Cap",
+  "denominator": 1375,
+  "correctTargets": 1223,
+  "acceptedTargetsWithinOracle": 1245,
+  "incorrectAcceptedTargetsWithinOracle": 22,
+  "unacceptedOracleTargets": 130,
+  "targetRecoveryRate": 0.8894545454545455,
+  "predictedPairsWithinOracle": 1245,
+  "correctPairsWithinOracle": 1223,
+  "pairPrecisionWithinOracle": 0.9823293172690764,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 779,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

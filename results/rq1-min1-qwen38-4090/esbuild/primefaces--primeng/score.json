@@ -1,0 +1,17 @@
+{
+  "subject": "esbuild/primefaces--primeng",
+  "denominator": 251,
+  "correctTargets": 222,
+  "acceptedTargetsWithinOracle": 229,
+  "incorrectAcceptedTargetsWithinOracle": 7,
+  "unacceptedOracleTargets": 22,
+  "targetRecoveryRate": 0.8844621513944223,
+  "predictedPairsWithinOracle": 229,
+  "correctPairsWithinOracle": 222,
+  "pairPrecisionWithinOracle": 0.9694323144104804,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 64,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

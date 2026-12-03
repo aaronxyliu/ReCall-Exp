@@ -1,0 +1,37 @@
+{
+  "dataset_sha256": "8aef0338b026d8bb5bb1b2fd72a08f8682a1be21a6c4dbc25f7d4ec85c0a1418",
+  "model": "Qwen3.8-27B",
+  "weight_sha256": "1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529",
+  "explanation_prompt_sha256": "b5a31235f5bb82505bc3ffc7883d0cca667971e414143a8f92015033c0d0d244",
+  "server_command": [
+    "/root/autodl-tmp/funcpair/llama.cpp/build/bin/llama-server",
+    "-m",
+    "/root/autodl-tmp/funcpair/qwen.gguf",
+    "-ngl",
+    "all",
+    "-c",
+    "32768",
+    "-np",
+    "1",
+    "--reasoning",
+    "off",
+    "--cache-ram",
+    "0",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "18424"
+  ],
+  "llama_cpp_commit": "08dc1cea9e96f2f6fab5ba0dcb29d5f2b802090d",
+  "gpu": "NVIDIA GeForce RTX 4090, 580.142",
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 384,
+    "stream": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  },
+  "selection": "Every distinct assessed location pair incorrectly predicted by Qwen3.8-27B during the minFeatures=1 recovery run. Original input and Section 4.2.2 explanation prompt only; neither oracle label nor archived decision is sent."
+}

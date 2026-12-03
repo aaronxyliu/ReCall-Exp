@@ -6,7 +6,7 @@ We ran \textsc{ReCall} with its default settings on all 35 repositories in our g
 
 \subsubsection{Performance Evaluation}
 
-We assess recovery performance using \textbf{precision} and \textbf{recovery rate}. Precision measures the fraction of output mappings that are correct, while recovery rate measures the fraction of ground-truth pairs recovered. As shown in Table~\ref{tab:rq1-bundler-breakdown}, \textsc{ReCall} spent 14 hours and 38 minutes, averaging 1.06 seconds per correctly recovered function, to finish the recovery, and achieved strong recovery performance across all seven bundlers. Across the full dataset, \textsc{ReCall} correctly recovered 49,867 of 58,128 ground-truth pairs, achieving an overall 85.79\% recovery rate and 98.69\% precision. This combination is important for practical use: recovered mappings must be accurate enough to support subsequent analysis while covering as much of the bundled library code as possible. For the functions that we failed to recovery, we randomly pick some libraries and do manually code inspection, we find that if our model validation can correctly judge every function pairs, the improvement is still limited. The major problem lies in there are some separate files of library, have no function relationship with other recovered ones and no big function meet POG size requierment to become an anchor. So our anchor based exploration algorihtm fail to reach them.
+We assess recovery performance using \textbf{precision} and \textbf{recovery rate}. Precision is the fraction of evaluated source functions with exactly one reported counterpart that agrees with the ground truth, and recovery rate is the fraction of all distinct ground-truth pairs of source and bundled functions that appear in \textsc{ReCall}'s output. Each pair counts once. As shown in Table~\ref{tab:rq1-bundler-breakdown}, \textsc{ReCall} spent 14 hours and 38 minutes, averaging 1.06 seconds per correctly recovered function, to finish the recovery, and achieved strong recovery performance across all seven bundlers. Across the full dataset, \textsc{ReCall} correctly recovered 49,867 of 58,128 ground-truth pairs, achieving an overall 85.79\% recovery rate and 98.69\% precision. This combination is important for practical use: recovered mappings must be accurate enough to support subsequent analysis while covering as much of the bundled library code as possible. For the functions that we failed to recovery, we randomly pick some libraries and do manually code inspection, we find that if our model validation can correctly judge every function pairs, the improvement is still limited. The major problem lies in there are some separate files of library, have no function relationship with other recovered ones and no big function meet POG size requierment to become an anchor. So our anchor based exploration algorihtm fail to reach them.
 
 
 \begin{table}[htbp]
@@ -21,15 +21,15 @@ We assess recovery performance using \textbf{precision} and \textbf{recovery rat
 \cmidrule(lr){3-6}\cmidrule(l){8-9}
  & & \shortstack{POG\\Match} & \shortstack{AST\\Match} & \shortstack{Model\\Validation} & Overall & & \shortstack{Total\\(h:min:s)} & \shortstack{Per Lib\\(min)} \\
 \midrule
-Webpack & 16.31 & 99.85 & 99.29 & 96.21 & 99.06 & 90.40 & 04:12:33 & 3.37 \\
-Vite & 9.70 & 99.78 & 98.72 & 93.50 & 97.83 & 85.57 & 03:53:52 & 2.96 \\
-esbuild & 16.95 & 100.00 & 100.00 & 99.16 & 99.85 & 90.96 & 00:38:15 & 0.93 \\
-Rollup & 15.44 & 100.00 & 99.77 & 100.00 & 99.81 & 96.42 & 00:02:03 & 0.23 \\
-Turbopack & 14.96 & 100.00 & 99.23 & 98.48 & 99.14 & 72.47 & 04:02:32 & 4.04 \\
-Parcel & 2.47 & 100.00 & 99.72 & 96.78 & 97.36 & 75.45 & 01:37:23 & 10.82 \\
-Bun & 15.46 & 99.61 & 100.00 & 99.06 & 99.82 & 99.11 & 00:11:14 & 1.25 \\
+Webpack & 55.63 & 96.95 & 97.80 & 91.37 & 96.76 & 94.16 & 00:32:38 & 0.44 \\
+Vite & 47.01 & 90.21 & 93.26 & 89.61 & 91.20 & 89.51 & 00:44:27 & 0.56 \\
+esbuild & 67.15 & 98.09 & 99.85 & 95.76 & 98.45 & 97.43 & 00:03:55 & 0.10 \\
+Rollup & 63.75 & 98.83 & 100.00 & 100.00 & 99.24 & 98.78 & 00:00:38 & 0.07 \\
+Turbopack & 44.14 & 95.12 & 96.69 & 95.06 & 95.57 & 88.66 & 00:51:59 & 0.87 \\
+Parcel & 25.24 & 97.72 & 99.29 & 95.36 & 96.43 & 89.97 & 00:14:45 & 1.64 \\
+Bun & 58.65 & 98.61 & 100.00 & 98.48 & 99.11 & 98.40 & 00:01:25 & 0.16 \\
 \midrule
-\textbf{Overall} & \textbf{13.21} & \textbf{99.86} & \textbf{99.19} & \textbf{96.08} & \textbf{98.69} & \textbf{85.79} & \textbf{14:37:53} & \textbf{3.11} \\
+\textbf{Overall} & \textbf{50.78} & \textbf{94.75} & \textbf{96.23} & \textbf{92.73} & \textbf{94.95} & \textbf{92.07} & \textbf{02:29:48} & \textbf{0.53} \\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -41,7 +41,7 @@ Bun & 15.46 & 99.61 & 100.00 & 99.06 & 99.82 & 99.11 & 00:11:14 & 1.25 \\
 Table~\ref{tab:rq1-stage} reports the separate performance and time cost of four stages: POG matching, AST matching, neighborhood ranking, and model validation. Model validation accounts for 89.71\% of the total process time, making it the primary runtime bottleneck. Outside these stages, function relationship graph construction accounts for an estimated 4.88\%, and other processing accounts for 0.48\%.
 
 \begin{table}[htbp]
-\caption{\textsc{ReCall}'s stage-specific performance across 35 repositories. AST Match stage produced most number of correct pairs (34,080), and second is Model Validation stage (9,144). }
+\caption{\textsc{ReCall}'s stage-specific performance across 35 repositories. POG Match stage produced most number of correct pairs (29,518), and second is AST Match stage (17,043). Cross-module FRG construction took 427.93 seconds (4.76\%).}
 \label{tab:rq1-stage}
 \centering\small
 \setlength{\tabcolsep}{3pt}
@@ -50,10 +50,10 @@ Table~\ref{tab:rq1-stage} reports the separate performance and time cost of four
 \toprule
 \textbf{Key Stage} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{TN} & \begin{tabular}[c]{@{}c@{}}\textbf{Precision}\\\textbf{(\%)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Recall}\\\textbf{(\%)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Time Cost}\\\textbf{h:min:s (\%)}\end{tabular} \\
 \midrule
-POG Match & 6,643 & 9 & 2,811 & --- & 99.86 & 70.27 & 00:02:23 (0.27\%) \\
-AST Match & 34,080 & 279 & 10,914 & 347,553 & 99.19 & 75.74 & 00:38:15 (4.36\%) \\
-Neighbor Ranking & 13,088 & --- & 2,311 & --- & --- & 84.99 & 00:02:25 (0.28\%) \\
-Model Validation & 9,144 & 373 & 1,421 & 7,144 & 96.08 & 86.55 & 13:07:49 (89.74\%) \\
+POG Match & 29,518 & 339 & 17,917 & --- & 98.86 & 62.23 & 00:00:07 (0.07\%) \\
+AST Match & 17,043 & 303 & 7,406 & 215,204 & 98.25 & 69.71 & 00:03:20 (2.22\%) \\
+Neighbor Ranking & 7,292 & --- & 1,968 & --- & --- & 78.75 & 00:12:33 (8.38\%) \\
+Model Validation & 6,955 & 436 & 96 & 3,262 & 94.10 & 98.64 & 01:53:35 (75.83\%) \\
 
 \bottomrule
 \end{tabular*}
@@ -72,30 +72,27 @@ Table~\ref{tab:rq1-stage} reveals limitations at different stages of recovery. P
 
 
 \begin{table}[!htbp]
-\caption{Classified reasons for 373 false positives and 1,421 false negatives at model validation stage.}
+\caption{Qwen3.8-27B's explanations for 436 false positives (FP) and 96 false negatives (FN). Each pair is counted once. Shares use all original errors of the indicated type. A changed verdict refers to the first-line decision when the pair was presented again with the explanation prompt.}
 \label{tab:rq1-rejection-reasons}
 \centering\small
-\begin{tabular}{@{}w{c}{0.08\linewidth}>{\centering\arraybackslash}m{0.27\linewidth}>{\centering\arraybackslash}m{0.11\linewidth}>{\raggedright\arraybackslash}m{\dimexpr0.46\linewidth-6\tabcolsep\relax}@{}}
+\begin{tabular}{@{}llrrp{0.40\linewidth}@{}}
 \toprule
-\textbf{Error} & \multicolumn{1}{c}{\textbf{Reason}} & \multicolumn{1}{c}{\textbf{Share}} & \multicolumn{1}{c@{}}{\textbf{Description}} \\
+\textbf{Error} & \textbf{Reason or outcome} & \textbf{Pairs} & \textbf{Share} & \textbf{Description} \\
 \midrule
-FP & External bindings & 100.00\% & Accepted distinct external bindings as renamed versions of the same binding. \\
+FP & Similar function bodies & 142 & 32.57\% & Matched calls, bindings, or control flow after renaming and rewriting. \\
+ & Module identity & 72 & 16.51\% & Assumed that a bundle identifier loaded the same module as the source import. \\
+ & Partial function match & 22 & 5.05\% & Accepted a matching callback, method, or inlined block within a larger function. \\
+ & Inconclusive explanation & 38 & 8.72\% & The explanation challenged the verdict or ended before resolving it. \\
+ & Verdict changed & 162 & 37.16\% & Rejected the pair when asked to explain. \\
 \midrule
-FN & \multicolumn{3}{@{\hspace{\tabcolsep}}l@{}}{%
-\begin{tabular}[c]{@{}>{\centering\arraybackslash}m{0.27\linewidth}>{\centering\arraybackslash}m{0.11\linewidth}>{\raggedright\arraybackslash}m{\dimexpr0.46\linewidth-6\tabcolsep\relax}@{}}
-Changed behavior & 45.83\% & Inferred changes in control flow, return values, or executed operations. \\
-\addlinespace[2pt]
-External bindings & 20.31\% & Doubted that external names referred to corresponding functions or values. \\
-\addlinespace[2pt]
-Helper inlining or constant substitution & 14.92\% & Inferred different behavior from helper inlining or constant substitution. \\
-\addlinespace[2pt]
-Build or runtime specialization & 12.86\% & Expected a branch omitted under the bundle’s build or runtime conditions. \\
-\addlinespace[2pt]
-Scope or argument correspondence & 6.08\% & Inferred variable shadowing or a mismatch in argument positions. \\
-\end{tabular}} \\
+FN & Changed behavior & 33 & 34.38\% & Reported a difference in branches, return values, state updates, or other operations. \\
+ & Build or runtime specialization & 32 & 33.33\% & Expected behavior guarded by a build flag or an environment check. \\
+ & Scope or arguments & 8 & 8.33\% & Reported different bindings, argument values, or argument positions. \\
+ & Helper transformation & 8 & 8.33\% & Questioned whether a helper call and its expanded or substituted implementation agreed. \\
+ & Inconclusive explanation & 13 & 13.54\% & The explanation challenged the verdict or ended before resolving it. \\
+ & Verdict changed & 2 & 2.08\% & Accepted the pair when asked to explain. \\
 \bottomrule
 \end{tabular}
-\par\smallskip
 \end{table}
 
 As shown in Table~\ref{tab:rq1-rejection-reasons}, all false positives fall into the external bindings category: the model treats references to different external bindings as identifier renaming. For example, \texttt{return encodeURIComponent(x)} and \texttt{return escape(x)} have the same local structure but call functions with different behavior. Because \textsc{ReCall} validates function bodies without their surrounding context, the model cannot resolve external references to their definitions and may incorrectly accept such pairs. These errors account for less than 4\% of validated pairs, suggesting that function-body-only validation offers a practical tradeoff between accuracy and analysis cost. Resolving external bindings through additional context or pointer analysis could reduce these errors, but would introduce complexity and overhead.

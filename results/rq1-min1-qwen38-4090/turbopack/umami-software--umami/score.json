@@ -1,0 +1,17 @@
+{
+  "subject": "turbopack/umami-software--umami",
+  "denominator": 796,
+  "correctTargets": 658,
+  "acceptedTargetsWithinOracle": 677,
+  "incorrectAcceptedTargetsWithinOracle": 19,
+  "unacceptedOracleTargets": 119,
+  "targetRecoveryRate": 0.8266331658291457,
+  "predictedPairsWithinOracle": 677,
+  "correctPairsWithinOracle": 658,
+  "pairPrecisionWithinOracle": 0.9719350073855244,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 760,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

@@ -1,0 +1,17 @@
+{
+  "subject": "esbuild/primefaces--sakai-ng",
+  "denominator": 1309,
+  "correctTargets": 1301,
+  "acceptedTargetsWithinOracle": 1301,
+  "incorrectAcceptedTargetsWithinOracle": 0,
+  "unacceptedOracleTargets": 8,
+  "targetRecoveryRate": 0.9938884644766998,
+  "predictedPairsWithinOracle": 1301,
+  "correctPairsWithinOracle": 1301,
+  "pairPrecisionWithinOracle": 1.0,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 2,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

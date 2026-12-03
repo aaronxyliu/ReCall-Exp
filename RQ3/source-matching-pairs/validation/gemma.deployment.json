@@ -1,0 +1,24 @@
+{
+  "bytes": 16947541728,
+  "sha256": "f2c28b3dc4776931ac6f879e11f203dec637ea0f14267a86ec8f6165f63f293f",
+  "command": [
+    "/root/autodl-tmp/funcpair/llama.cpp/build/bin/llama-server",
+    "-m",
+    "/root/autodl-tmp/funcpair/gemma.gguf",
+    "-ngl",
+    "all",
+    "-c",
+    "32768",
+    "-np",
+    "1",
+    "--reasoning",
+    "off",
+    "--no-cache-prompt",
+    "--cache-ram",
+    "0",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "18409"
+  ]
+}

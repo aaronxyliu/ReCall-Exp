@@ -1,0 +1,17 @@
+{
+  "subject": "webpack/akveo--ngx-admin",
+  "denominator": 5838,
+  "correctTargets": 5690,
+  "acceptedTargetsWithinOracle": 5723,
+  "incorrectAcceptedTargetsWithinOracle": 33,
+  "unacceptedOracleTargets": 115,
+  "targetRecoveryRate": 0.9746488523466941,
+  "predictedPairsWithinOracle": 5723,
+  "correctPairsWithinOracle": 5690,
+  "pairPrecisionWithinOracle": 0.9942337934649659,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 161,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

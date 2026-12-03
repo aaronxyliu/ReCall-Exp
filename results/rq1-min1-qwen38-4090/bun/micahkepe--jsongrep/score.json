@@ -1,0 +1,17 @@
+{
+  "subject": "bun/micahkepe--jsongrep",
+  "denominator": 1208,
+  "correctTargets": 1198,
+  "acceptedTargetsWithinOracle": 1200,
+  "incorrectAcceptedTargetsWithinOracle": 2,
+  "unacceptedOracleTargets": 8,
+  "targetRecoveryRate": 0.9917218543046358,
+  "predictedPairsWithinOracle": 1200,
+  "correctPairsWithinOracle": 1198,
+  "pairPrecisionWithinOracle": 0.9983333333333333,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 3,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

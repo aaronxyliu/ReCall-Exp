@@ -1,0 +1,17 @@
+{
+  "subject": "vite/CorentinTh--it-tools",
+  "denominator": 2681,
+  "correctTargets": 2514,
+  "acceptedTargetsWithinOracle": 2570,
+  "incorrectAcceptedTargetsWithinOracle": 56,
+  "unacceptedOracleTargets": 111,
+  "targetRecoveryRate": 0.937709809772473,
+  "predictedPairsWithinOracle": 2570,
+  "correctPairsWithinOracle": 2514,
+  "pairPrecisionWithinOracle": 0.9782101167315175,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 92,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

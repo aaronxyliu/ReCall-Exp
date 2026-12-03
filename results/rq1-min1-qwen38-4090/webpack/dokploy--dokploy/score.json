@@ -1,0 +1,17 @@
+{
+  "subject": "webpack/dokploy--dokploy",
+  "denominator": 780,
+  "correctTargets": 674,
+  "acceptedTargetsWithinOracle": 693,
+  "incorrectAcceptedTargetsWithinOracle": 19,
+  "unacceptedOracleTargets": 87,
+  "targetRecoveryRate": 0.8641025641025641,
+  "predictedPairsWithinOracle": 693,
+  "correctPairsWithinOracle": 674,
+  "pairPrecisionWithinOracle": 0.9725829725829725,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 2856,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

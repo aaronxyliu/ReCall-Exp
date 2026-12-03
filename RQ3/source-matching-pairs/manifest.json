@@ -1,0 +1,309 @@
+{
+  "name": "Source Matching Pair Dataset",
+  "source": "RQ1 minFeatures=1 / Qwen3.8-27B / RTX 4090",
+  "subjects": [
+    {
+      "subject": "bun/RockwellShah--filekey",
+      "checks": 153,
+      "requests": 134,
+      "pairs": 139,
+      "evidence_sha256": "3b1817cc24298b749b56fcc016881a9219c89b41f450387104330992f11fed9c",
+      "ground_truth_sha256": "228731f3fd128acb57dfde34232673b3ab41e70740a7006b083169e0b095de6d"
+    },
+    {
+      "subject": "bun/micahkepe--jsongrep",
+      "checks": 23,
+      "requests": 23,
+      "pairs": 23,
+      "evidence_sha256": "bad662f055a1eaeec8512b27a9af68a09c61028df12f5e01172e1e32e32d2f3d",
+      "ground_truth_sha256": "5362f1687525e28196aac2bd13e51626d50d75c92632ed9d62507dddabf94a89"
+    },
+    {
+      "subject": "esbuild/mattlewis92--angular-calendar",
+      "checks": 35,
+      "requests": 29,
+      "pairs": 29,
+      "evidence_sha256": "27504b5f2e437e69508204e24c225e588338b06e6b0de82b68d5e71127435a75",
+      "ground_truth_sha256": "3315fad7822eb2180ad96e44eb2dfe7605b8ddea8e3b27d084ff48715772c653"
+    },
+    {
+      "subject": "esbuild/primefaces--primeng",
+      "checks": 115,
+      "requests": 102,
+      "pairs": 103,
+      "evidence_sha256": "afdab315275cf2a2292e6161c9ab3bd5ab1a73d6082100eabdb198fe8fb9f599",
+      "ground_truth_sha256": "114e16b3585fb862973e6020ffcad7d42bdad7a0f8b0c2eb50a3a77149a86986"
+    },
+    {
+      "subject": "esbuild/primefaces--sakai-ng",
+      "checks": 72,
+      "requests": 70,
+      "pairs": 72,
+      "evidence_sha256": "18d2640dd1cbf3bb2b71f1cdd6ea073679f27e6f8ebd83ce53d25c1c80873650",
+      "ground_truth_sha256": "81a5a91e92fada0d4dc44a265785ff8d2e6ec4d4bcf365e7c4a7781b13f3e8c2"
+    },
+    {
+      "subject": "esbuild/sissbruecker--linkding",
+      "checks": 44,
+      "requests": 44,
+      "pairs": 44,
+      "evidence_sha256": "00a7b4ce0c04bed1b701cef41e508eacdb063f2c4367e30b333c92d17d87662a",
+      "ground_truth_sha256": "ced83b7d88085b5cbf17f271cdbc84e623a3619d4594e66f25af5d6342eb16a6"
+    },
+    {
+      "subject": "esbuild/swimlane--ngx-charts",
+      "checks": 112,
+      "requests": 99,
+      "pairs": 100,
+      "evidence_sha256": "f5c16ef549386291f5083ff857314563ae5ba3f8d806ec5c9e8e4bd711f0146e",
+      "ground_truth_sha256": "4766a3fb7b0682a5ba85990f85459da9ca376e16fbb2fdf1230eb8e55c07debc"
+    },
+    {
+      "subject": "esbuild/swimlane--ngx-datatable",
+      "checks": 149,
+      "requests": 117,
+      "pairs": 118,
+      "evidence_sha256": "5dbdde3f0222a57e05b1f4997a1293a1d874563f5c58e74d8c29c1fc429ca156",
+      "ground_truth_sha256": "385a488b478b4d8f0f93e5abd1bc80f841756f37a28e169f970b0e997a14f0d5"
+    },
+    {
+      "subject": "parcel/parcel-bundler--website",
+      "checks": 197,
+      "requests": 166,
+      "pairs": 166,
+      "evidence_sha256": "4907a730c9f1a8e6f59313a2bf75e3c270cf7a23247061b1443383dcbfd69d0d",
+      "ground_truth_sha256": "5d94bf53fe13f25bed838111de3f7e7fd4b8793d528e4c38f8e08493d95873ea"
+    },
+    {
+      "subject": "parcel/tensorflow--tfjs",
+      "checks": 2208,
+      "requests": 1966,
+      "pairs": 2102,
+      "evidence_sha256": "60fa0b3c80458e7b303577fc850d6f0c7d791413c9063c0f30b78383be59ef72",
+      "ground_truth_sha256": "6ee79515a179b5252ca70b2acc0303a078581c5824269e3c2af39ee93cc30cd9"
+    },
+    {
+      "subject": "rollup/daybrush--scenejs",
+      "checks": 97,
+      "requests": 72,
+      "pairs": 72,
+      "evidence_sha256": "26c7f779201cf561bcb572b70a9c18ba83fd541b2eea49b8c98eabe9d7f75afe",
+      "ground_truth_sha256": "bdc040f4b57b8b117210361fdeb0b412817e0971ff60addb2d7ffe98924d673c"
+    },
+    {
+      "subject": "rollup/omnibrain--svguitar",
+      "checks": 4,
+      "requests": 4,
+      "pairs": 4,
+      "evidence_sha256": "9379a264ffc3920626e8c3e748de772dec0e7bcb9898d64f919aa97a2a908e55",
+      "ground_truth_sha256": "dace9c15750e757a012abf715aa61c353e7b59ae8ccc5a0ca2fbe438e0853a39"
+    },
+    {
+      "subject": "rollup/vega--vega-lite",
+      "checks": 0,
+      "requests": 0,
+      "pairs": 0,
+      "evidence_sha256": "f85060079b8036719647e41df02c2b8cfa80f84fd711dd835cad2dbfb54ed949",
+      "ground_truth_sha256": "ffce2a602044779caa088c0a9f8fa8697cf2519e304a7f7c7f0cfcc7d585ad2e"
+    },
+    {
+      "subject": "turbopack/CalCom--cal.com",
+      "checks": 1257,
+      "requests": 1083,
+      "pairs": 1091,
+      "evidence_sha256": "b7050833c079ba2d2454d57727c2921c7a3cd75469953145361d8af26f9f0288",
+      "ground_truth_sha256": "56fc47cbdfa2a54123a0fbbb3f8647bfd9400f175e845f29d8f11a175c62790c"
+    },
+    {
+      "subject": "turbopack/CapSoftware--Cap",
+      "checks": 1152,
+      "requests": 936,
+      "pairs": 939,
+      "evidence_sha256": "15abc5758adc6ecdadf2a7efd9112c0d079b033a3ede2a94ffb8bcbac1f70f59",
+      "ground_truth_sha256": "2415582a2e8f5d56515f54bb69dac45e7c5c5993c851c18f4f1bd0a487a88437"
+    },
+    {
+      "subject": "turbopack/DayuanJiang--next-ai-draw-io",
+      "checks": 1357,
+      "requests": 1165,
+      "pairs": 1171,
+      "evidence_sha256": "21e7d9f52983e5b34cc7c4f07e7c40825d4aa502162ecd2f3f8e8124da066429",
+      "ground_truth_sha256": "1b35cb9235b433c5b213b1e029706efbd733e84c87b021d8824d54292a9e01d6"
+    },
+    {
+      "subject": "turbopack/colinhacks--zod",
+      "checks": 1204,
+      "requests": 1026,
+      "pairs": 1036,
+      "evidence_sha256": "53f65699e960346523fd66ea9c677668e3b79d3162f079a22f6d4c22819c1851",
+      "ground_truth_sha256": "0fb55a2c702d385ec0dfbc6e3ddd9ebbf4892e002ab84659475a819507b96e81"
+    },
+    {
+      "subject": "turbopack/shadcn-ui--ui",
+      "checks": 1790,
+      "requests": 1481,
+      "pairs": 1487,
+      "evidence_sha256": "0ec64184287f4da7acd9a6cbbd788b8e13cb6045663509e68600a2751036c647",
+      "ground_truth_sha256": "d88f20ec7600b31fd936420a318c6145ac0730f6a17036ba625648d16cedc3c4"
+    },
+    {
+      "subject": "turbopack/umami-software--umami",
+      "checks": 525,
+      "requests": 404,
+      "pairs": 406,
+      "evidence_sha256": "f25b18e63429b8052640a7c8e2d4ff92764bd9d7b99a54156544dd2023c3f9c9",
+      "ground_truth_sha256": "800fea3f625224994e696d499a234d4993ff88ec1d136e7d49bdc0db0e7765c1"
+    },
+    {
+      "subject": "vite/CorentinTh--it-tools",
+      "checks": 808,
+      "requests": 674,
+      "pairs": 681,
+      "evidence_sha256": "bceecbc8e1560f6dac3358c6a61005f9ec1058eead58ec0bf5ad7147499e0603",
+      "ground_truth_sha256": "3c88f0b25371c4070cc807e6da4b70e207d2c38f9a8fc99c10432578f4cca063"
+    },
+    {
+      "subject": "vite/DavidHDev--react-bits",
+      "checks": 92,
+      "requests": 86,
+      "pairs": 86,
+      "evidence_sha256": "852d4e35f76c99d6fc087a6462350f965cf8d7fd35fd2d8fd7bc9e330bca3559",
+      "ground_truth_sha256": "380e9d6140025dac6dddac3e6ef286c9b753dd1b8e75178c4d4189703092e80d"
+    },
+    {
+      "subject": "vite/LibreChat-AI--LibreChat",
+      "checks": 535,
+      "requests": 500,
+      "pairs": 503,
+      "evidence_sha256": "2ed2dcaa4985aa73a4f15dc27407f7f843124fdf83e122b5fea3268fb353404a",
+      "ground_truth_sha256": "6e93af748c5cadbfcd5a1b206eaf18e6c9bb9bfde49a2a505320e896403596b3"
+    },
+    {
+      "subject": "vite/Lissy93--dashy",
+      "checks": 408,
+      "requests": 349,
+      "pairs": 361,
+      "evidence_sha256": "1ef7d4221612dbff161dfb9640ea4c189556b7a7dbb1cf933b2a242a9cd379e4",
+      "ground_truth_sha256": "2b0aa813a19bb0aefb97b89c4f965ab323042f64e9f322150601f8cbdf712659"
+    },
+    {
+      "subject": "vite/drawdb-io--drawdb",
+      "checks": 2959,
+      "requests": 2079,
+      "pairs": 2095,
+      "evidence_sha256": "5b85c3eff5a976b4f07acd5f068c9225cd3bec601f19f372b5b5372df4a60ab9",
+      "ground_truth_sha256": "eac25d03bf6dce8268b87feb23561a79ecf2ee42029a9f431386c3dc701bd079"
+    },
+    {
+      "subject": "vite/excalidraw--excalidraw",
+      "checks": 77,
+      "requests": 77,
+      "pairs": 77,
+      "evidence_sha256": "7f23bc712e6b7b5a41418bdd94a476fd8a59a161afa3f9b489de987366c90fdc",
+      "ground_truth_sha256": "e13f4072a97270291cb0dcb58067c6bf1b2cc9d71a404fda814a153a8e8812eb"
+    },
+    {
+      "subject": "vite/hoppscotch--hoppscotch",
+      "checks": 1740,
+      "requests": 1373,
+      "pairs": 1421,
+      "evidence_sha256": "0d43d64c27600031adaf38f925156cda0fd7c1a6b789f9309a5690ddb3287dd8",
+      "ground_truth_sha256": "ce844a86c4326c73f73164c86dd52cb482415b364e9961ff568a36d38ce7aa53"
+    },
+    {
+      "subject": "vite/immich-app--immich",
+      "checks": 255,
+      "requests": 239,
+      "pairs": 241,
+      "evidence_sha256": "6c49cc8f30b4d0a930c9fe65918cb276895555e473845a7e233f5dbef87b9b3e",
+      "ground_truth_sha256": "838ea1c8c3d918a766424fd7cc2a8b497faf16013008e018d7a136fab6751ef7"
+    },
+    {
+      "subject": "webpack/PanJiaChen--vue-element-admin",
+      "checks": 311,
+      "requests": 288,
+      "pairs": 298,
+      "evidence_sha256": "dd25d22e44d39c68ee23d5c1b481089dfb3a20af4de11c7f70f8fee7cef6632f",
+      "ground_truth_sha256": "60958c9fec4daffc7e1bc3d9781ef9b95bb6a92740764d9db30e364a6ac0418f"
+    },
+    {
+      "subject": "webpack/akveo--ngx-admin",
+      "checks": 754,
+      "requests": 738,
+      "pairs": 739,
+      "evidence_sha256": "d0b31fda2dd0cfc0c3bd47d336133b4eb06f47144a8596cd23038bea1f19cfaa",
+      "ground_truth_sha256": "a71e9fc4c81940bbd69b4a60c318a3153e7babc2502dd7289d967b953e4ae12b"
+    },
+    {
+      "subject": "webpack/bailicangdu--vue2-elm",
+      "checks": 46,
+      "requests": 46,
+      "pairs": 46,
+      "evidence_sha256": "b1a28b1edb28e18f130ebfafa49a999e13ecaba259d6cd056dec83c0bb75d42b",
+      "ground_truth_sha256": "c2111ae7441c96715283529202bfcd5e283f5e2047b6d4c4d94a9c508dce6323"
+    },
+    {
+      "subject": "webpack/dair-ai--Prompt-Engineering-Guide",
+      "checks": 435,
+      "requests": 378,
+      "pairs": 380,
+      "evidence_sha256": "fa1ee3665c557ebce8754b88e034d32d0d2e932fd028e76d36a80304c3d32ba9",
+      "ground_truth_sha256": "68e5709df9905e7441eb912dd181380994b1178cbdbd2c5a8f13510435903c0e"
+    },
+    {
+      "subject": "webpack/dokploy--dokploy",
+      "checks": 1276,
+      "requests": 1191,
+      "pairs": 1195,
+      "evidence_sha256": "ab6c41ffff84d5f2571cdce84d882bdf2fbfd9998569de911c568c3eb053d45e",
+      "ground_truth_sha256": "e6839fc89732e1d743f24c940c20d3e62af6bb1a82c830c07deb9ebf06f694a2"
+    },
+    {
+      "subject": "webpack/freeCodeCamp--freeCodeCamp",
+      "checks": 290,
+      "requests": 241,
+      "pairs": 242,
+      "evidence_sha256": "25b1b5ae46a6996616f3dc66ea0cbf2c10aa0082185f61c49defaa0200f7a88c",
+      "ground_truth_sha256": "d7018bfe3682b98bcc2fe5d0437b4d5c66e3340320270a6f404f36a7368bce29"
+    },
+    {
+      "subject": "webpack/supabase--supabase",
+      "checks": 1113,
+      "requests": 924,
+      "pairs": 939,
+      "evidence_sha256": "ececa5a18844ce25326558ecb853f75d6a3a07b9e1fd9bd9b2ba33a10a3a88dd",
+      "ground_truth_sha256": "5b71025311cfafb533e2ca53421dded2f4a49526ebdff0235677c56d1be59f4a"
+    },
+    {
+      "subject": "webpack/swagger-api--swagger-ui",
+      "checks": 449,
+      "requests": 410,
+      "pairs": 418,
+      "evidence_sha256": "e755967c058fa0cbb0aa7e80332c5a8e0429557f899467b2678bb1d417483aec",
+      "ground_truth_sha256": "3b101604673c707135bd7f48236f55c967813e722214d74048bd13a90859c56c"
+    }
+  ],
+  "model_checks": 22042,
+  "distinct_model_requests": 18514,
+  "evaluation": "full",
+  "ordering_seed": "recall-func-pair-v1-seed-42",
+  "system_prompt_sha256": "a2addb7f9d6b387872433ab22aaa4e47ec5552eb96e0ea737c61e4406774c34d",
+  "files": [
+    {
+      "file": "pairs.jsonl.gz",
+      "rows": 18824,
+      "matches": 7051,
+      "nonmatches": 3698,
+      "unassessed": 8075,
+      "sha256": "1b4cfe5eeccfe3e00ee12a981b5a7cec175ae1d8342beedab26439c27a8efd67"
+    },
+    {
+      "file": "evaluation.jsonl.gz",
+      "rows": 10749,
+      "matches": 7051,
+      "nonmatches": 3698,
+      "unassessed": 0,
+      "sha256": "8aef0338b026d8bb5bb1b2fd72a08f8682a1be21a6c4dbc25f7d4ec85c0a1418"
+    }
+  ]
+}

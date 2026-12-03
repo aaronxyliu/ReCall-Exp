@@ -1,12 +1,7 @@
-\section{Implementation}
+\subsection{Implementation}
 \label{sec:implementation}
 
-In this section, we implement the formalized algorithm in Section.~\ref{sec:formalization} into a tool named \textsc{ReCall}. 
-
-\subsection{Overall Workflow}
-\label{sec:overall-workflow}
-
-Figure~\ref{fig:webpage-workflow} shows how \textsc{ReCall} matches bundled JavaScript functions to their definitions in a library’s source code. The workflow takes two inputs derived from a web page. We obtain the bundled code by intercepting the JavaScript files served to the page. To obtain the reference source, we use DEBUN~\cite{kim2025debun} to identify the library and its version, then retrieve the corresponding source files from npm. \textsc{ReCall} parses both inputs into abstract syntax trees to extract all function definitions, including anonymous and nested functions. Afterwards, \textsc{ReCall} apply the following three steps to produce the function mapping between the source and bundled code, and realize the bundled library function recovery.
+In this section, we implement Algorithm~\ref{alg:source-mapping} into a tool named \textsc{ReCall}. Figure~\ref{fig:webpage-workflow} shows how \textsc{ReCall} matches bundled JavaScript functions to their definitions in a library’s source code. The workflow takes two inputs derived from a web page. We obtain the bundled code by intercepting the JavaScript files served to the page. To obtain the reference source, we use DEBUN~\cite{kim2025debun} to identify the library and its version, then retrieve the corresponding source files from npm. \textsc{ReCall} parses both inputs into abstract syntax trees to extract all function definitions, including anonymous and nested functions. Afterwards, \textsc{ReCall} apply the following three steps to produce the function mapping between the source and bundled code, and realize the bundled library function recovery.
 
 \begin{figure}[htbp]
 \centering
@@ -15,13 +10,26 @@ Figure~\ref{fig:webpage-workflow} shows how \textsc{ReCall} matches bundled Java
 \label{fig:webpage-workflow}
 \end{figure}
 
-\noindent\textbf{Step I. Initial anchor set construction.}
+In Stage~I, \textsc{ReCall} uses DEBUN's property-order graph (POG) extractor~\cite{kim2025debun} to compute fingerprints for source and bundled functions. It compares these fingerprints to identify an initial set $M_0$ of matched function pairs, called \emph{anchors}. In Stage~II, \textsc{ReCall} constructs cross-module FRGs for both source and bundled code. It explores the neighborhoods of each anchor in the corresponding graphs to identify candidate pairs. In Stage~III, \textsc{ReCall} checks whether the functions in each candidate pair are semantically equivalent under an admissible variable renaming. Each accepted pair becomes a new anchor for the next round of exploration in Stage~II. The process ends when a round yields no new anchors. Sections~\ref{sec:workflow-stage1}--\ref{sec:workflow-stage3} describe the three stages in detail.
+
+\subsubsection{Step I. Initial Anchor Set Construction.} 
+\label{sec:workflow-stage1}
 \textsc{ReCall} uses DEBUN's property-order graph (POG) extractor~\cite{kim2025debun} and compares POG fingerprints to identify an initial set of bundled and source function pairs, $M_0$. Each pair is an \emph{anchor} that provides a starting point for finding further matches.
 
-\noindent\textbf{Step II. FRG-based exploration.}
-\textsc{ReCall} builds a cross-file function relation graph (FRG) for the bundled code and another for the library source. For each anchor $(b,s)$, \textsc{ReCall} explores the one-hop neighborhoods of $b$ and $s$. For each unmatched neighbor of $s$, it collects unmatched neighbors of $b$ connected by the same relation type in the same direction. These bundled functions are the possible counterparts passed to Step~III.
+\subsubsection{Step II. FRG-Based Exploration.}
+\label{sec:workflow-stage2}
+\textsc{ReCall} constructs one FRG for each source library and a single FRG for all bundled code, following the definition in Section~\ref{sec:formal-relation-graph}. Specifically, we parse JavaScript with Meriyah and TypeScript with typescript-estree, then traverse the resulting ASTs to identify function definitions. Each definition becomes a vertex in the corresponding graph. Using the lexical bindings identified by eslint-scope, our flow-insensitive, inclusion-based pointer analysis tracks function values through variables and object properties. We use the resolved references and the structure of the ASTs to construct edges for the six relations in Table~\ref{tab:function-relations}.
 
-\noindent\textbf{Step III. Function-pair matching.}
+\noindent\textbf{Source modules.}
+A library function and its caller may reside in different modules/files. To trace function values across module boundaries, \textsc{ReCall} resolves module dependencies within each library while preserving each module's lexical scope. For ECMAScript modules, it links each imported name to its exported binding, following aliases and re-exports as needed. For CommonJS modules, it resolves local \texttt{require} calls to the target module's exports and tracks values assigned to \texttt{module.exports} or to properties of the exports object. It also resolves dynamic imports when the module path is a string literal. These links allow the pointer analysis to trace a function from its definition in one module to its use in another.
+
+\noindent\textbf{Bundled modules.}
+We adapt the module-dependency analysis component of D-Bundlr~\cite{xu2026dbundlr}, which resolves Webpack dependencies by matching module IDs in loader calls to entries in a factory table. Guided by the State of JS build-tools survey,\footnote{\label{fn:bundler-usage-survey}State of JS build-tools survey: \url{https://2025.stateofjs.com/en-US/libraries/build-tools/}} we extend this approach to seven most widely used bundlers: Webpack, Vite, esbuild, Rollup, Turbopack, Parcel, and Bun. We model how their emitted code loads modules and exposes exports. For Webpack, \textsc{ReCall} resolves loads through factory tables. For Turbopack, it interprets load requests made through the context object passed to each factory. For Parcel, it uses the requesting module's dependency map to translate a local request name into a module ID. In output from Vite, esbuild, Rollup, and Bun, it follows native imports and re-exports and recognizes common runtime patterns, including lazy CommonJS loaders and export getters. By tracing an imported function back to its definition, \textsc{ReCall} can record how functions in other modules use it, even when the bundler has renamed it. 
+
+For each anchor $(b,s)$, \textsc{ReCall} explores the one-hop neighborhoods of $b$ and $s$. For each unmatched neighbor of $s$, it collects unmatched neighbors of $b$ connected by the same relation type in the same direction. These bundled functions are the possible counterparts passed to Step~III.
+
+\subsubsection{Step III. Function-Pair Matching.}
+\label{sec:workflow-stage3}
 For each source function identified in Step~II, \textsc{ReCall} compares its normalized abstract syntax tree with those of its possible bundled counterparts (Figure~\ref{fig:pair-matching-workflow}). It accepts the first exact match. If none matches, it ranks the counterparts by similarity and validates the highest-ranked pairs in order until the model accepts one or the list is exhausted. Each accepted pair becomes a new anchor for Step~II. When a full round adds no anchors, \textsc{ReCall} returns the accumulated partial one-to-one mapping $M \subseteq \mathcal{B} \times \mathcal{S}$ from bundled definitions to source definitions.
 
 \begin{figure}[htbp]
@@ -33,13 +41,10 @@ For each source function identified in Step~II, \textsc{ReCall} compares its nor
 
 
 
-\subsection{Function Relation Graph Construction}
-\label{sec:graph-construction}
 
-\textsc{ReCall} constructs one FRG for each source library and a single FRG for all bundled code, following the definition in Section~\ref{sec:formal-relation-graph}. We parse JavaScript with Meriyah and TypeScript with typescript-estree, then traverse the resulting ASTs to identify function definitions. Each definition becomes a vertex in the corresponding graph. Using the lexical bindings identified by eslint-scope, our flow-insensitive, inclusion-based pointer analysis tracks function values through variables and object properties. We use the resolved references and the structure of the ASTs to construct edges for the six relations in Table~\ref{tab:function-relations}.
 
-\noindent\textbf{Source modules.}
-A library function and its caller may reside in different modules/files. To trace function values across module boundaries, \textsc{ReCall} resolves module dependencies within each library while preserving each module's lexical scope. For ECMAScript modules, it links each imported name to its exported binding, following aliases and re-exports as needed. For CommonJS modules, it resolves local \texttt{require} calls to the target module's exports and tracks values assigned to \texttt{module.exports} or to properties of the exports object. It also resolves dynamic imports when the module path is a string literal. These links allow the pointer analysis to trace a function from its definition in one module to its use in another.
+\noindent\textbf{Model prompt design.}
 
-\noindent\textbf{Bundled modules.}
-We adapt the module-dependency analysis component of D-Bundlr~\cite{xu2026dbundlr}, which resolves Webpack dependencies by matching module IDs in loader calls to entries in a factory table. Guided by the State of JS build-tools survey,\footnote{\label{fn:bundler-usage-survey}State of JS build-tools survey: \url{https://2025.stateofjs.com/en-US/libraries/build-tools/}} we extend this approach to seven most widely used bundlers: Webpack, Vite, esbuild, Rollup, Turbopack, Parcel, and Bun. We model how their emitted code loads modules and exposes exports. For Webpack, \textsc{ReCall} resolves loads through factory tables. For Turbopack, it interprets load requests made through the context object passed to each factory. For Parcel, it uses the requesting module's dependency map to translate a local request name into a module ID. In output from Vite, esbuild, Rollup, and Bun, it follows native imports and re-exports and recognizes common runtime patterns, including lazy CommonJS loaders and export getters. By tracing an imported function back to its definition, \textsc{ReCall} can record how functions in other modules use it, even when the bundler has renamed it. 
+For each candidate pair, \textsc{ReCall} provides the model with the source function, the candidate bundled function, and a minified version of the source function for comparison. The prompt asks the model to judge whether the bundled function could have been derived from the source function. First, we ask the model to infer an admissible renaming $\rho$ by matching parameters, local variables, and external bindings according to their scope, position, and use (Section~\ref{sec:formal-source-match}). Second, we ask the model to check whether the source and bundled functions are semantically equivalent under $\rho$ by assessing whether semantics-preserving rewrites can explain the remaining differences. The prompt also permits the bundled function to omit a development-only branch guarded by a condition such as \texttt{process.env.NODE\_ENV !== 'production'}.
+
+To help the model recognize equivalent JavaScript constructs, the prompt includes examples of common rewrites. For instance, \texttt{A; return B;} and \texttt{return (A, B);} both evaluate \texttt{A} before \texttt{B} and return the value of \texttt{B}, where \texttt{A} and \texttt{B} denote expressions. To limit output generation time, we ask the model to return a single character: \texttt{F} if it finds clear evidence of a mismatch, or \texttt{T} otherwise.

@@ -1,0 +1,249 @@
+{
+  "subjects": [
+    {
+      "subject": "bun/RockwellShah--filekey",
+      "files": 150,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "bun/micahkepe--jsongrep",
+      "files": 78,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "esbuild/mattlewis92--angular-calendar",
+      "files": 33,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "esbuild/primefaces--primeng",
+      "files": 75,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "esbuild/primefaces--sakai-ng",
+      "files": 2685,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "esbuild/sissbruecker--linkding",
+      "files": 88,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "esbuild/swimlane--ngx-charts",
+      "files": 592,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "esbuild/swimlane--ngx-datatable",
+      "files": 3450,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "parcel/parcel-bundler--website",
+      "files": 404,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "parcel/tensorflow--tfjs",
+      "files": 1236,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "rollup/daybrush--scenejs",
+      "files": 42,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "rollup/omnibrain--svguitar",
+      "files": 173,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "rollup/vega--vega-lite",
+      "files": 38,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "turbopack/CalCom--cal.com",
+      "files": 3386,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "turbopack/CapSoftware--Cap",
+      "files": 5416,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "turbopack/DayuanJiang--next-ai-draw-io",
+      "files": 3086,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "turbopack/colinhacks--zod",
+      "files": 2652,
+      "objects": 13,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "turbopack/shadcn-ui--ui",
+      "files": 2010,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "turbopack/umami-software--umami",
+      "files": 337,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "vite/CorentinTh--it-tools",
+      "files": 3355,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "vite/DavidHDev--react-bits",
+      "files": 3170,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "vite/LibreChat-AI--LibreChat",
+      "files": 817,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "vite/Lissy93--dashy",
+      "files": 367,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "vite/drawdb-io--drawdb",
+      "files": 1085,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "vite/excalidraw--excalidraw",
+      "files": 249,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "vite/hoppscotch--hoppscotch",
+      "files": 1926,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "vite/immich-app--immich",
+      "files": 827,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "webpack/PanJiaChen--vue-element-admin",
+      "files": 2632,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "webpack/akveo--ngx-admin",
+      "files": 5512,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "webpack/bailicangdu--vue2-elm",
+      "files": 376,
+      "objects": 2,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "webpack/dair-ai--Prompt-Engineering-Guide",
+      "files": 2136,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "webpack/dokploy--dokploy",
+      "files": 3420,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "webpack/freeCodeCamp--freeCodeCamp",
+      "files": 436,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "webpack/supabase--supabase",
+      "files": 3638,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    },
+    {
+      "subject": "webpack/swagger-api--swagger-ui",
+      "files": 1117,
+      "objects": 0,
+      "strings": 0,
+      "directives": 0
+    }
+  ]
+}

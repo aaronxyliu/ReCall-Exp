@@ -1,0 +1,17 @@
+{
+  "subject": "parcel/tensorflow--tfjs",
+  "denominator": 2428,
+  "correctTargets": 2163,
+  "acceptedTargetsWithinOracle": 2231,
+  "incorrectAcceptedTargetsWithinOracle": 68,
+  "unacceptedOracleTargets": 197,
+  "targetRecoveryRate": 0.8908566721581549,
+  "predictedPairsWithinOracle": 2231,
+  "correctPairsWithinOracle": 2163,
+  "pairPrecisionWithinOracle": 0.9695203944419543,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 222,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

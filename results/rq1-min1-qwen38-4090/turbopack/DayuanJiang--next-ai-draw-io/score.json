@@ -1,0 +1,17 @@
+{
+  "subject": "turbopack/DayuanJiang--next-ai-draw-io",
+  "denominator": 1193,
+  "correctTargets": 1072,
+  "acceptedTargetsWithinOracle": 1089,
+  "incorrectAcceptedTargetsWithinOracle": 17,
+  "unacceptedOracleTargets": 104,
+  "targetRecoveryRate": 0.8985750209555742,
+  "predictedPairsWithinOracle": 1089,
+  "correctPairsWithinOracle": 1072,
+  "pairPrecisionWithinOracle": 0.9843893480257117,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 1193,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

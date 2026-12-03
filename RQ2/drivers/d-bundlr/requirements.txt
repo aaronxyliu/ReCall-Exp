@@ -1,0 +1,5 @@
+torch==2.8.0
+transformers==4.45.2
+tree-sitter==0.21.3
+numpy==1.26.4
+sentencepiece==0.2.1

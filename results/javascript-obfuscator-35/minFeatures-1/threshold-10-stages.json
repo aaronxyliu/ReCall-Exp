@@ -1,0 +1,597 @@
+{
+  "bun/RockwellShah--filekey": {
+    "pog-anchor": [
+      1,
+      1,
+      1
+    ],
+    "ast-recovered": [
+      27,
+      23,
+      23
+    ],
+    "model-recovered": [
+      149,
+      149,
+      149
+    ]
+  },
+  "bun/micahkepe--jsongrep": {
+    "pog-anchor": [
+      3,
+      3,
+      3
+    ],
+    "ast-recovered": [
+      221,
+      188,
+      172
+    ],
+    "model-recovered": [
+      720,
+      720,
+      720
+    ]
+  },
+  "esbuild/mattlewis92--angular-calendar": {
+    "pog-anchor": [
+      0,
+      0,
+      0
+    ],
+    "ast-recovered": [
+      0,
+      0,
+      0
+    ],
+    "model-recovered": [
+      0,
+      0,
+      0
+    ]
+  },
+  "esbuild/primefaces--primeng": {
+    "pog-anchor": [
+      0,
+      0,
+      0
+    ],
+    "ast-recovered": [
+      0,
+      0,
+      0
+    ],
+    "model-recovered": [
+      0,
+      0,
+      0
+    ]
+  },
+  "esbuild/primefaces--sakai-ng": {
+    "pog-anchor": [
+      3,
+      3,
+      3
+    ],
+    "ast-recovered": [
+      55,
+      44,
+      44
+    ],
+    "model-recovered": [
+      130,
+      130,
+      130
+    ]
+  },
+  "esbuild/sissbruecker--linkding": {
+    "pog-anchor": [
+      1,
+      1,
+      1
+    ],
+    "ast-recovered": [
+      58,
+      28,
+      28
+    ],
+    "model-recovered": [
+      648,
+      648,
+      648
+    ]
+  },
+  "esbuild/swimlane--ngx-charts": {
+    "pog-anchor": [
+      7,
+      7,
+      7
+    ],
+    "ast-recovered": [
+      119,
+      78,
+      78
+    ],
+    "model-recovered": [
+      325,
+      325,
+      325
+    ]
+  },
+  "esbuild/swimlane--ngx-datatable": {
+    "pog-anchor": [
+      0,
+      0,
+      0
+    ],
+    "ast-recovered": [
+      0,
+      0,
+      0
+    ],
+    "model-recovered": [
+      0,
+      0,
+      0
+    ]
+  },
+  "parcel/parcel-bundler--website": {
+    "pog-anchor": [
+      0,
+      0,
+      0
+    ],
+    "ast-recovered": [
+      0,
+      0,
+      0
+    ],
+    "model-recovered": [
+      0,
+      0,
+      0
+    ]
+  },
+  "parcel/tensorflow--tfjs": {
+    "pog-anchor": [
+      0,
+      0,
+      0
+    ],
+    "ast-recovered": [
+      0,
+      0,
+      0
+    ],
+    "model-recovered": [
+      0,
+      0,
+      0
+    ]
+  },
+  "rollup/daybrush--scenejs": {
+    "pog-anchor": [
+      1,
+      1,
+      1
+    ],
+    "ast-recovered": [
+      0,
+      0,
+      0
+    ],
+    "model-recovered": [
+      0,
+      0,
+      0
+    ]
+  },
+  "rollup/omnibrain--svguitar": {
+    "pog-anchor": [
+      13,
+      13,
+      13
+    ],
+    "ast-recovered": [
+      103,
+      91,
+      89
+    ],
+    "model-recovered": [
+      607,
+      607,
+      607
+    ]
+  },
+  "rollup/vega--vega-lite": {
+    "pog-anchor": [
+      1,
+      1,
+      1
+    ],
+    "ast-recovered": [
+      14,
+      13,
+      13
+    ],
+    "model-recovered": [
+      69,
+      69,
+      69
+    ]
+  },
+  "turbopack/CalCom--cal.com": {
+    "pog-anchor": [
+      4,
+      2,
+      2
+    ],
+    "ast-recovered": [
+      50,
+      40,
+      40
+    ],
+    "model-recovered": [
+      186,
+      186,
+      186
+    ]
+  },
+  "turbopack/CapSoftware--Cap": {
+    "pog-anchor": [
+      2,
+      2,
+      2
+    ],
+    "ast-recovered": [
+      126,
+      107,
+      107
+    ],
+    "model-recovered": [
+      532,
+      532,
+      532
+    ]
+  },
+  "turbopack/DayuanJiang--next-ai-draw-io": {
+    "pog-anchor": [
+      7,
+      1,
+      1
+    ],
+    "ast-recovered": [
+      148,
+      114,
+      114
+    ],
+    "model-recovered": [
+      559,
+      559,
+      559
+    ]
+  },
+  "turbopack/colinhacks--zod": {
+    "pog-anchor": [
+      3,
+      1,
+      1
+    ],
+    "ast-recovered": [
+      117,
+      98,
+      98
+    ],
+    "model-recovered": [
+      444,
+      444,
+      444
+    ]
+  },
+  "turbopack/shadcn-ui--ui": {
+    "pog-anchor": [
+      16,
+      11,
+      11
+    ],
+    "ast-recovered": [
+      42,
+      29,
+      29
+    ],
+    "model-recovered": [
+      152,
+      152,
+      152
+    ]
+  },
+  "turbopack/umami-software--umami": {
+    "pog-anchor": [
+      5,
+      0,
+      0
+    ],
+    "ast-recovered": [
+      18,
+      8,
+      7
+    ],
+    "model-recovered": [
+      17,
+      17,
+      17
+    ]
+  },
+  "vite/CorentinTh--it-tools": {
+    "pog-anchor": [
+      57,
+      57,
+      57
+    ],
+    "ast-recovered": [
+      86,
+      59,
+      59
+    ],
+    "model-recovered": [
+      293,
+      293,
+      293
+    ]
+  },
+  "vite/DavidHDev--react-bits": {
+    "pog-anchor": [
+      1,
+      1,
+      1
+    ],
+    "ast-recovered": [
+      129,
+      107,
+      106
+    ],
+    "model-recovered": [
+      463,
+      463,
+      463
+    ]
+  },
+  "vite/LibreChat-AI--LibreChat": {
+    "pog-anchor": [
+      4,
+      4,
+      4
+    ],
+    "ast-recovered": [
+      148,
+      127,
+      125
+    ],
+    "model-recovered": [
+      467,
+      467,
+      467
+    ]
+  },
+  "vite/Lissy93--dashy": {
+    "pog-anchor": [
+      3,
+      3,
+      3
+    ],
+    "ast-recovered": [
+      22,
+      20,
+      20
+    ],
+    "model-recovered": [
+      143,
+      143,
+      143
+    ]
+  },
+  "vite/drawdb-io--drawdb": {
+    "pog-anchor": [
+      10,
+      8,
+      8
+    ],
+    "ast-recovered": [
+      1046,
+      644,
+      631
+    ],
+    "model-recovered": [
+      2694,
+      2694,
+      2694
+    ]
+  },
+  "vite/excalidraw--excalidraw": {
+    "pog-anchor": [
+      3,
+      3,
+      3
+    ],
+    "ast-recovered": [
+      135,
+      110,
+      110
+    ],
+    "model-recovered": [
+      503,
+      503,
+      503
+    ]
+  },
+  "vite/hoppscotch--hoppscotch": {
+    "pog-anchor": [
+      10,
+      9,
+      9
+    ],
+    "ast-recovered": [
+      268,
+      219,
+      217
+    ],
+    "model-recovered": [
+      825,
+      825,
+      825
+    ]
+  },
+  "vite/immich-app--immich": {
+    "pog-anchor": [
+      6,
+      6,
+      6
+    ],
+    "ast-recovered": [
+      246,
+      209,
+      208
+    ],
+    "model-recovered": [
+      726,
+      726,
+      726
+    ]
+  },
+  "webpack/PanJiaChen--vue-element-admin": {
+    "pog-anchor": [
+      15,
+      14,
+      14
+    ],
+    "ast-recovered": [
+      420,
+      282,
+      281
+    ],
+    "model-recovered": [
+      2621,
+      2621,
+      2621
+    ]
+  },
+  "webpack/akveo--ngx-admin": {
+    "pog-anchor": [
+      26,
+      24,
+      24
+    ],
+    "ast-recovered": [
+      120,
+      98,
+      96
+    ],
+    "model-recovered": [
+      1084,
+      1084,
+      1084
+    ]
+  },
+  "webpack/bailicangdu--vue2-elm": {
+    "pog-anchor": [
+      1,
+      1,
+      1
+    ],
+    "ast-recovered": [
+      111,
+      39,
+      39
+    ],
+    "model-recovered": [
+      366,
+      366,
+      366
+    ]
+  },
+  "webpack/dair-ai--Prompt-Engineering-Guide": {
+    "pog-anchor": [
+      1,
+      1,
+      1
+    ],
+    "ast-recovered": [
+      111,
+      58,
+      56
+    ],
+    "model-recovered": [
+      339,
+      339,
+      339
+    ]
+  },
+  "webpack/dokploy--dokploy": {
+    "pog-anchor": [
+      9,
+      1,
+      1
+    ],
+    "ast-recovered": [
+      148,
+      91,
+      91
+    ],
+    "model-recovered": [
+      414,
+      414,
+      414
+    ]
+  },
+  "webpack/freeCodeCamp--freeCodeCamp": {
+    "pog-anchor": [
+      2,
+      1,
+      1
+    ],
+    "ast-recovered": [
+      100,
+      62,
+      60
+    ],
+    "model-recovered": [
+      342,
+      342,
+      342
+    ]
+  },
+  "webpack/supabase--supabase": {
+    "pog-anchor": [
+      1,
+      1,
+      1
+    ],
+    "ast-recovered": [
+      123,
+      97,
+      97
+    ],
+    "model-recovered": [
+      488,
+      488,
+      488
+    ]
+  },
+  "webpack/swagger-api--swagger-ui": {
+    "pog-anchor": [
+      6,
+      5,
+      5
+    ],
+    "ast-recovered": [
+      65,
+      50,
+      50
+    ],
+    "model-recovered": [
+      178,
+      178,
+      178
+    ]
+  }
+}

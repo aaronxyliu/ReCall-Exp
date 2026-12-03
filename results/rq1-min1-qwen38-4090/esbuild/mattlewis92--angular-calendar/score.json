@@ -1,0 +1,17 @@
+{
+  "subject": "esbuild/mattlewis92--angular-calendar",
+  "denominator": 37,
+  "correctTargets": 31,
+  "acceptedTargetsWithinOracle": 31,
+  "incorrectAcceptedTargetsWithinOracle": 0,
+  "unacceptedOracleTargets": 6,
+  "targetRecoveryRate": 0.8378378378378378,
+  "predictedPairsWithinOracle": 31,
+  "correctPairsWithinOracle": 31,
+  "pairPrecisionWithinOracle": 1.0,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 13,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

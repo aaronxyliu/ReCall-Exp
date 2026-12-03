@@ -1,0 +1,17 @@
+{
+  "subject": "esbuild/swimlane--ngx-datatable",
+  "denominator": 336,
+  "correctTargets": 301,
+  "acceptedTargetsWithinOracle": 304,
+  "incorrectAcceptedTargetsWithinOracle": 3,
+  "unacceptedOracleTargets": 32,
+  "targetRecoveryRate": 0.8958333333333334,
+  "predictedPairsWithinOracle": 304,
+  "correctPairsWithinOracle": 301,
+  "pairPrecisionWithinOracle": 0.9901315789473685,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 18,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

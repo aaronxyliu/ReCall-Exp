@@ -1,0 +1,32 @@
+Wed Dec  2 14:34:57 UTC 2026
+08dc1cea9e96f2f6fab5ba0dcb29d5f2b802090d
+version: 1.1.0-dev (build 1, commit 08dc1ce)
+built with GNU 11.3.0 for Linux x86_64
+Wed Dec  2 22:34:58 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.142                Driver Version: 580.142        CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 4090        On  |   00000000:57:00.0 Off |                  Off |
+| 30%   31C    P2             57W /  450W |   23160MiB /  24564MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A           39976      C   ...ma.cpp/build/bin/llama-server      17588MiB |
+|    0   N/A  N/A           40191      C   ...ma.cpp/build/bin/llama-server       5556MiB |
++-----------------------------------------------------------------------------------------+
+63c3fda896eaae6bdcb8092fc45e64d9c5df087e0e8981bae49bdd2074bc2e85  experiment/adapter-initial.py
+f0570e87adadc4cf8db9844fbd0fbab4e96dd3bb72f3fe731495214399e69cb2  experiment/adapter.py
+2b485f811e35ee7d11cd184a8bcb55e46090086811cf9dbe2e6461eb9999e97f  experiment/cohort.py
+a26784a73edbbc39896d9985f440aa0b460a97d9f3a7cdea8ec3fd85f9d1c088  experiment/report.py
+8525db3808c96cec9b643fbc54182e354943a705e112366e97a027c2dd1c51c0  experiment/observe.mjs
+9fdce7958eb1446b490c1b6eafb2a971cf6709df544037492ccc7f627cb0980f  experiment/config.json
+a2addb7f9d6b387872433ab22aaa4e47ec5552eb96e0ea737c61e4406774c34d  ReCall/src/analysis/validator-system-prompt.txt

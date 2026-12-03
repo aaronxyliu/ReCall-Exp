@@ -1,0 +1,1 @@
+{"recovery":{"minFeatures":1},"models":{"validationModel":"Mellum2.1-12B-A2.5B","numCtx":32768,"endpoint":"http://127.0.0.1:18423"}}

@@ -1,0 +1,17 @@
+{
+  "subject": "vite/DavidHDev--react-bits",
+  "denominator": 881,
+  "correctTargets": 817,
+  "acceptedTargetsWithinOracle": 826,
+  "incorrectAcceptedTargetsWithinOracle": 9,
+  "unacceptedOracleTargets": 55,
+  "targetRecoveryRate": 0.927355278093076,
+  "predictedPairsWithinOracle": 826,
+  "correctPairsWithinOracle": 817,
+  "pairPrecisionWithinOracle": 0.9891041162227603,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 21,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

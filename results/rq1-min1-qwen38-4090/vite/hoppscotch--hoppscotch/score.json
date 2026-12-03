@@ -1,0 +1,17 @@
+{
+  "subject": "vite/hoppscotch--hoppscotch",
+  "denominator": 3244,
+  "correctTargets": 2323,
+  "acceptedTargetsWithinOracle": 2394,
+  "incorrectAcceptedTargetsWithinOracle": 71,
+  "unacceptedOracleTargets": 850,
+  "targetRecoveryRate": 0.7160912453760789,
+  "predictedPairsWithinOracle": 2394,
+  "correctPairsWithinOracle": 2323,
+  "pairPrecisionWithinOracle": 0.970342522974102,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 1038,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

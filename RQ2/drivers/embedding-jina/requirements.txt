@@ -1,0 +1,4 @@
+mlx==0.32.4
+mlx-lm==0.30.7
+numpy==2.5.5
+transformers==5.2.0

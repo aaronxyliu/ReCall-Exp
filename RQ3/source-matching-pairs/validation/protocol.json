@@ -1,0 +1,48 @@
+{
+  "systemPromptSHA256": "a2addb7f9d6b387872433ab22aaa4e47ec5552eb96e0ea737c61e4406774c34d",
+  "llamaCppCommit": "08dc1cea9e96f2f6fab5ba0dcb29d5f2b802090d",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "driver": "580.142",
+  "cudaToolkit": "11.8",
+  "gpuCount": 1,
+  "parallelRequests": 1,
+  "contextTokens": 32768,
+  "outputTokenLimit": 384,
+  "temperature": 0,
+  "seed": 42,
+  "reasoning": false,
+  "promptCache": false,
+  "warmup": "One untimed request using the first sample input before each run or resume.",
+  "modelsInExecutionOrder": [
+    {
+      "id": "Qwen3.5-4B",
+      "artifact": "unsloth/Qwen3.5-4B-GGUF/Qwen3.5-4B-Q4_K_M.gguf",
+      "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+      "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+    },
+    {
+      "id": "mellum",
+      "artifact": "JetBrains/Mellum2.1-12B-A2.5B-Instruct-GGUF/Mellum2.1-12B-A2.5B-Instruct-Q4_K_M.gguf",
+      "sha256": "38bddfb1d61e8a57cb2b8c6a5abd0b5ea01f0402c664f06925cdacbe0e1d6183"
+    },
+    {
+      "id": "Qwen3.5-9B",
+      "artifact": "unsloth/Qwen3.5-9B-GGUF/Qwen3.5-9B-Q4_K_M.gguf",
+      "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+      "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+    },
+    {
+      "id": "gemma-4-E4B-it",
+      "artifact": "unsloth/gemma-4-E4B-it-GGUF/gemma-4-E4B-it-Q4_K_M.gguf",
+      "revision": "bfc15c382204943c3a8fff0c750b94ae2364d7a3",
+      "sha256": "85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87"
+    },
+    {
+      "id": "gemma",
+      "artifact": "unsloth/gemma-4-26B-A4B-it-GGUF/gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+      "sha256": "f2c28b3dc4776931ac6f879e11f203dec637ea0f14267a86ec8f6165f63f293f"
+    }
+  ],
+  "evaluationSet": "../evaluation.jsonl.gz (identities, ordering, and checksum in ../manifest.json)",
+  "metrics": "Accept exact T only. Other responses are nonacceptance. Report invalid strings and both confusion counts and mean per-pair latency."
+}

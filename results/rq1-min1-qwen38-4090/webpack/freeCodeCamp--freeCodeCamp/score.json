@@ -1,0 +1,17 @@
+{
+  "subject": "webpack/freeCodeCamp--freeCodeCamp",
+  "denominator": 852,
+  "correctTargets": 711,
+  "acceptedTargetsWithinOracle": 727,
+  "incorrectAcceptedTargetsWithinOracle": 16,
+  "unacceptedOracleTargets": 125,
+  "targetRecoveryRate": 0.8345070422535211,
+  "predictedPairsWithinOracle": 727,
+  "correctPairsWithinOracle": 711,
+  "pairPrecisionWithinOracle": 0.9779917469050894,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 686,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

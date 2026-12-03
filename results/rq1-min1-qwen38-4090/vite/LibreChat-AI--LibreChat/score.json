@@ -1,0 +1,17 @@
+{
+  "subject": "vite/LibreChat-AI--LibreChat",
+  "denominator": 2188,
+  "correctTargets": 1961,
+  "acceptedTargetsWithinOracle": 2003,
+  "incorrectAcceptedTargetsWithinOracle": 42,
+  "unacceptedOracleTargets": 185,
+  "targetRecoveryRate": 0.8962522851919561,
+  "predictedPairsWithinOracle": 2003,
+  "correctPairsWithinOracle": 1961,
+  "pairPrecisionWithinOracle": 0.9790314528207689,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 134,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

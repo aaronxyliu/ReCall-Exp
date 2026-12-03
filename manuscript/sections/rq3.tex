@@ -3,7 +3,18 @@
 
 \subsubsection{Setting trade-offs}
 
-To be filled.
+\noindent\textbf{Validation model selection.}
+All six local validators in Figure~\ref{fig:rq3-validator-selection} were evaluated on the same 10,749 labeled pairs from the Source Matching Pair Dataset. To construct the dataset, we collected every source--bundle function pair that reached Qwen3.8-27B validation in the 35-repository RQ1 run with the minimum POG feature count set to one. We counted each combination of repository, source function location, and bundled function location once, yielding 18,824 distinct pairs. We labeled a pair as a match if the RQ1 ground truth mapped the bundled function to the candidate source function, and as a nonmatch if it mapped to a different source function. We excluded the 8,075 pairs whose bundled function had no ground-truth mapping and retained all 7,051 matches and 3,698 nonmatches. The dataset's \texttt{build.py} script reconstructs this evaluation set from the archived RQ1 traces and ground-truth mappings with the \texttt{--evaluation full} option.
+
+For Qwen3.8-27B, we used the verdicts and request times recorded during RQ1. We evaluated the other five local models on the archived inputs, using the same validation prompt with thinking disabled. Qwen3.5-4B was the fastest local model at 0.258 seconds per pair. Qwen3.8-27B achieved the highest recall (98.64\%), missing 96 of the 7,051 matches, while Gemma~4 26B-A4B-IT achieved the highest precision (96.81\%). Figure~\ref{fig:rq3-validator-selection} also shows the earlier hosted GPT-6.2-Sol result for reference. Its precision of 96.56\% and recall of 97.81\% were measured on a separate sample of 3,617 pairs.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/validator-selection.pdf}
+  \caption{Six local validators are shown for the 10,749 labeled pairs (7,051 matches and 3,698 nonmatches) among the 18,824 distinct RQ1 validation pairs. For Qwen3.8-27B, each pair uses its verdict and request latency recorded during recovery on the RTX~4090; pairs sharing a request inherit its latency. The other five local models were timed after warm-up with prompt caching disabled. The hosted GPT-6.2-Sol result comes from the earlier 3,617-pair sample and includes network and service latency.}
+  \Description{Seven rows show weight size, mean latency, precision, and recall. Qwen3.8-27B achieved 94.10\% precision and 98.64\% recall on the current labeled pairs. On the earlier sample, GPT-6.2-Sol achieved 96.56\% precision and 97.81\% recall.}
+  \label{fig:rq3-validator-selection}
+\end{figure}
 
 \subsubsection{Ablation study}
 

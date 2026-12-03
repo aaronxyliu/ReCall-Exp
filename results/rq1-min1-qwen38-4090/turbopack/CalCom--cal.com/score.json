@@ -1,0 +1,17 @@
+{
+  "subject": "turbopack/CalCom--cal.com",
+  "denominator": 1620,
+  "correctTargets": 1437,
+  "acceptedTargetsWithinOracle": 1471,
+  "incorrectAcceptedTargetsWithinOracle": 34,
+  "unacceptedOracleTargets": 149,
+  "targetRecoveryRate": 0.8870370370370371,
+  "predictedPairsWithinOracle": 1471,
+  "correctPairsWithinOracle": 1437,
+  "pairPrecisionWithinOracle": 0.9768864717878993,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 1290,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

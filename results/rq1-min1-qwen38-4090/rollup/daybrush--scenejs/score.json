@@ -1,0 +1,17 @@
+{
+  "subject": "rollup/daybrush--scenejs",
+  "denominator": 124,
+  "correctTargets": 114,
+  "acceptedTargetsWithinOracle": 117,
+  "incorrectAcceptedTargetsWithinOracle": 3,
+  "unacceptedOracleTargets": 7,
+  "targetRecoveryRate": 0.9193548387096774,
+  "predictedPairsWithinOracle": 117,
+  "correctPairsWithinOracle": 114,
+  "pairPrecisionWithinOracle": 0.9743589743589743,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 15,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

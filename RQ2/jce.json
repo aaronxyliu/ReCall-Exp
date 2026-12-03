@@ -1,0 +1,1801 @@
+{
+  "protocol": {
+    "model": "jinaai/jina-code-embeddings-0.5b",
+    "revision": "4db235132dafbe56a8b9c5f59b59795ecf58a4a7",
+    "weightsSHA256": "e4be672e203959409ac76ded4387f324d17539f3456cab628bd66bd5d0439675",
+    "backend": "MLX Qwen2Model with original BF16 weights",
+    "prefix": {
+      "source": "Candidate code snippet:\n",
+      "bundle": "Find an equivalent code snippet given the following code snippet:\n"
+    },
+    "maxLength": 8192,
+    "dimensions": 896,
+    "search": "exact float32 cosine (MLX_ENABLE_TF32=0)",
+    "tieEpsilon": 1e-06,
+    "acceptance": "unique reciprocal top-1",
+    "batchTokens": 16384,
+    "searchBlock": 256
+  },
+  "aggregate": {
+    "completedSubjects": 35,
+    "totalSubjects": 35,
+    "correctPairs": 5326,
+    "scoredGroundTruthPairs": 58128,
+    "cohortGroundTruthPairs": 58128,
+    "recoveryOnScoredSubjects": 0.09162537847508946,
+    "fullCohortRecovery": 0.09162537847508946,
+    "assessedPredictions": 24766,
+    "assessedPrecision": 0.2150528950981184,
+    "unassessedPredictions": 27524,
+    "eligibleGroundTruthPairs": 46767,
+    "hitCounts": {
+      "1": 6899,
+      "3": 15583,
+      "10": 25488
+    },
+    "hitRates": {
+      "1": 0.14751854940449463,
+      "3": 0.333205037740287,
+      "10": 0.5449996792610173
+    },
+    "mrrAt10": 0.26597354802820156,
+    "topScoreTies": 142430,
+    "queries": 513465,
+    "embeddingSeconds": 15225.932816163055,
+    "searchSeconds": 51.49417141813319,
+    "recoverySeconds": 15277.620220875833,
+    "wallClockSecondsIncludingRestart": 15635.191244125366
+  },
+  "subjects": [
+    {
+      "subject": "bun/RockwellShah--filekey",
+      "denominator": 480,
+      "correctTargets": 157,
+      "acceptedTargetsWithinOracle": 271,
+      "incorrectAcceptedTargetsWithinOracle": 114,
+      "unacceptedOracleTargets": 209,
+      "targetRecoveryRate": 0.32708333333333334,
+      "predictedPairsWithinOracle": 271,
+      "correctPairsWithinOracle": 157,
+      "pairPrecisionWithinOracle": 0.5793357933579336,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 0,
+      "predictedTargetsOutsideOracle": 141,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 412,
+      "retrieval": {
+        "eligible": 480,
+        "hitCounts": {
+          "1": 179,
+          "3": 289,
+          "10": 365
+        },
+        "mrrAt10Sum": 242.60277777777765,
+        "queries": 3535,
+        "topScoreTies": 690
+      },
+      "timing": {
+        "subject": "bun/RockwellShah--filekey",
+        "status": "ranked",
+        "accepted": 412,
+        "embedding": {
+          "source": {
+            "embedded": 0,
+            "tokens": 0,
+            "truncated": 0,
+            "seconds": 0.0034590830327942967
+          },
+          "bundle": {
+            "embedded": 0,
+            "tokens": 0,
+            "truncated": 0,
+            "seconds": 8.425000123679638e-05
+          }
+        },
+        "searchSeconds": 0.17156837502261624,
+        "elapsedSeconds": 0.17583829199429601
+      }
+    },
+    {
+      "subject": "bun/micahkepe--jsongrep",
+      "denominator": 1208,
+      "correctTargets": 19,
+      "acceptedTargetsWithinOracle": 67,
+      "incorrectAcceptedTargetsWithinOracle": 48,
+      "unacceptedOracleTargets": 1141,
+      "targetRecoveryRate": 0.015728476821192054,
+      "predictedPairsWithinOracle": 67,
+      "correctPairsWithinOracle": 19,
+      "pairPrecisionWithinOracle": 0.2835820895522388,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 0,
+      "predictedTargetsOutsideOracle": 11,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 78,
+      "retrieval": {
+        "eligible": 1208,
+        "hitCounts": {
+          "1": 25,
+          "3": 333,
+          "10": 608
+        },
+        "mrrAt10Sum": 225.5781746031742,
+        "queries": 1794,
+        "topScoreTies": 1482
+      },
+      "timing": {
+        "subject": "bun/micahkepe--jsongrep",
+        "status": "ranked",
+        "accepted": 78,
+        "embedding": {
+          "source": {
+            "embedded": 0,
+            "tokens": 0,
+            "truncated": 0,
+            "seconds": 0.00015287502901628613
+          },
+          "bundle": {
+            "embedded": 0,
+            "tokens": 0,
+            "truncated": 0,
+            "seconds": 5.024997517466545e-05
+          }
+        },
+        "searchSeconds": 0.03931766701862216,
+        "elapsedSeconds": 0.04005083296215162
+      }
+    },
+    {
+      "subject": "esbuild/mattlewis92--angular-calendar",
+      "denominator": 37,
+      "correctTargets": 0,
+      "acceptedTargetsWithinOracle": 4,
+      "incorrectAcceptedTargetsWithinOracle": 4,
+      "unacceptedOracleTargets": 33,
+      "targetRecoveryRate": 0.0,
+      "predictedPairsWithinOracle": 4,
+      "correctPairsWithinOracle": 0,
+      "pairPrecisionWithinOracle": 0.0,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 0,
+      "predictedTargetsOutsideOracle": 42,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 46,
+      "retrieval": {
+        "eligible": 37,
+        "hitCounts": {
+          "1": 0,
+          "3": 13,
+          "10": 24
+        },
+        "mrrAt10Sum": 6.561111111111112,
+        "queries": 5731,
+        "topScoreTies": 3702
+      },
+      "timing": {
+        "subject": "esbuild/mattlewis92--angular-calendar",
+        "status": "ranked",
+        "accepted": 46,
+        "embedding": {
+          "source": {
+            "embedded": 0,
+            "tokens": 0,
+            "truncated": 0,
+            "seconds": 5.3374969866126776e-05
+          },
+          "bundle": {
+            "embedded": 0,
+            "tokens": 0,
+            "truncated": 0,
+            "seconds": 0.0002156250411644578
+          }
+        },
+        "searchSeconds": 0.04500933300005272,
+        "elapsedSeconds": 0.0457791670341976
+      }
+    },
+    {
+      "subject": "esbuild/primefaces--primeng",
+      "denominator": 251,
+      "correctTargets": 0,
+      "acceptedTargetsWithinOracle": 155,
+      "incorrectAcceptedTargetsWithinOracle": 155,
+      "unacceptedOracleTargets": 96,
+      "targetRecoveryRate": 0.0,
+      "predictedPairsWithinOracle": 155,
+      "correctPairsWithinOracle": 0,
+      "pairPrecisionWithinOracle": 0.0,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 251,
+      "predictedTargetsOutsideOracle": 138,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 293,
+      "retrieval": {
+        "eligible": 0,
+        "hitCounts": {
+          "1": 0,
+          "3": 0,
+          "10": 0
+        },
+        "mrrAt10Sum": 0.0,
+        "queries": 11380,
+        "topScoreTies": 7
+      },
+      "timing": {
+        "subject": "esbuild/primefaces--primeng",
+        "status": "ranked",
+        "accepted": 293,
+        "embedding": {
+          "source": {
+            "embedded": 0,
+            "tokens": 0,
+            "truncated": 0,
+            "seconds": 4.691601498052478e-05
+          },
+          "bundle": {
+            "embedded": 9827,
+            "tokens": 1012566,
+            "truncated": 7,
+            "seconds": 98.34945224999683
+          }
+        },
+        "searchSeconds": 0.09461675002239645,
+        "elapsedSeconds": 98.44466262502829
+      }
+    },
+    {
+      "subject": "esbuild/primefaces--sakai-ng",
+      "denominator": 1309,
+      "correctTargets": 0,
+      "acceptedTargetsWithinOracle": 984,
+      "incorrectAcceptedTargetsWithinOracle": 984,
+      "unacceptedOracleTargets": 325,
+      "targetRecoveryRate": 0.0,
+      "predictedPairsWithinOracle": 984,
+      "correctPairsWithinOracle": 0,
+      "pairPrecisionWithinOracle": 0.0,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 1309,
+      "predictedTargetsOutsideOracle": 1487,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 2471,
+      "retrieval": {
+        "eligible": 0,
+        "hitCounts": {
+          "1": 0,
+          "3": 0,
+          "10": 0
+        },
+        "mrrAt10Sum": 0.0,
+        "queries": 8076,
+        "topScoreTies": 847
+      },
+      "timing": {
+        "subject": "esbuild/primefaces--sakai-ng",
+        "status": "ranked",
+        "accepted": 2471,
+        "embedding": {
+          "source": {
+            "embedded": 13917,
+            "tokens": 1714994,
+            "truncated": 5,
+            "seconds": 153.498354499985
+          },
+          "bundle": {
+            "embedded": 6280,
+            "tokens": 610591,
+            "truncated": 2,
+            "seconds": 54.89620941603789
+          }
+        },
+        "searchSeconds": 0.44002591696335003,
+        "elapsedSeconds": 208.8375972500071
+      }
+    },
+    {
+      "subject": "esbuild/sissbruecker--linkding",
+      "denominator": 911,
+      "correctTargets": 463,
+      "acceptedTargetsWithinOracle": 642,
+      "incorrectAcceptedTargetsWithinOracle": 179,
+      "unacceptedOracleTargets": 269,
+      "targetRecoveryRate": 0.5082327113062569,
+      "predictedPairsWithinOracle": 642,
+      "correctPairsWithinOracle": 463,
+      "pairPrecisionWithinOracle": 0.721183800623053,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 0,
+      "predictedTargetsOutsideOracle": 30,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 672,
+      "retrieval": {
+        "eligible": 911,
+        "hitCounts": {
+          "1": 487,
+          "3": 724,
+          "10": 827
+        },
+        "mrrAt10Sum": 620.4948412698415,
+        "queries": 1261,
+        "topScoreTies": 193
+      },
+      "timing": {
+        "subject": "esbuild/sissbruecker--linkding",
+        "status": "ranked",
+        "accepted": 672,
+        "embedding": {
+          "source": {
+            "embedded": 2135,
+            "tokens": 208673,
+            "truncated": 3,
+            "seconds": 30.770673000020906
+          },
+          "bundle": {
+            "embedded": 1211,
+            "tokens": 68540,
+            "truncated": 1,
+            "seconds": 8.224130458023865
+          }
+        },
+        "searchSeconds": 0.010600749985314906,
+        "elapsedSeconds": 39.0067338750232
+      }
+    },
+    {
+      "subject": "esbuild/swimlane--ngx-charts",
+      "denominator": 2364,
+      "correctTargets": 326,
+      "acceptedTargetsWithinOracle": 1038,
+      "incorrectAcceptedTargetsWithinOracle": 712,
+      "unacceptedOracleTargets": 1326,
+      "targetRecoveryRate": 0.13790186125211507,
+      "predictedPairsWithinOracle": 1038,
+      "correctPairsWithinOracle": 326,
+      "pairPrecisionWithinOracle": 0.3140655105973025,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 0,
+      "predictedTargetsOutsideOracle": 363,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 1401,
+      "retrieval": {
+        "eligible": 2364,
+        "hitCounts": {
+          "1": 429,
+          "3": 951,
+          "10": 1351
+        },
+        "mrrAt10Sum": 733.9694444444459,
+        "queries": 13380,
+        "topScoreTies": 2500
+      },
+      "timing": {
+        "subject": "esbuild/swimlane--ngx-charts",
+        "status": "ranked",
+        "accepted": 1401,
+        "embedding": {
+          "source": {
+            "embedded": 10495,
+            "tokens": 2188227,
+            "truncated": 24,
+            "seconds": 196.32479366700863
+          },
+          "bundle": {
+            "embedded": 11392,
+            "tokens": 1238482,
+            "truncated": 10,
+            "seconds": 112.58687791699776
+          }
+        },
+        "searchSeconds": 0.4234974160208367,
+        "elapsedSeconds": 309.35444808303146
+      }
+    },
+    {
+      "subject": "esbuild/swimlane--ngx-datatable",
+      "denominator": 336,
+      "correctTargets": 7,
+      "acceptedTargetsWithinOracle": 148,
+      "incorrectAcceptedTargetsWithinOracle": 141,
+      "unacceptedOracleTargets": 188,
+      "targetRecoveryRate": 0.020833333333333332,
+      "predictedPairsWithinOracle": 148,
+      "correctPairsWithinOracle": 7,
+      "pairPrecisionWithinOracle": 0.0472972972972973,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 29,
+      "predictedTargetsOutsideOracle": 1212,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 1360,
+      "retrieval": {
+        "eligible": 307,
+        "hitCounts": {
+          "1": 7,
+          "3": 40,
+          "10": 80
+        },
+        "mrrAt10Sum": 28.440079365079367,
+        "queries": 3523,
+        "topScoreTies": 356
+      },
+      "timing": {
+        "subject": "esbuild/swimlane--ngx-datatable",
+        "status": "ranked",
+        "accepted": 1360,
+        "embedding": {
+          "source": {
+            "embedded": 10555,
+            "tokens": 1036939,
+            "truncated": 2,
+            "seconds": 90.85044716700213
+          },
+          "bundle": {
+            "embedded": 3048,
+            "tokens": 213153,
+            "truncated": 0,
+            "seconds": 19.866243208001833
+          }
+        },
+        "searchSeconds": 0.23655754199717194,
+        "elapsedSeconds": 110.96922904101666
+      }
+    },
+    {
+      "subject": "parcel/parcel-bundler--website",
+      "denominator": 452,
+      "correctTargets": 0,
+      "acceptedTargetsWithinOracle": 286,
+      "incorrectAcceptedTargetsWithinOracle": 286,
+      "unacceptedOracleTargets": 166,
+      "targetRecoveryRate": 0.0,
+      "predictedPairsWithinOracle": 286,
+      "correctPairsWithinOracle": 0,
+      "pairPrecisionWithinOracle": 0.0,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 0,
+      "predictedTargetsOutsideOracle": 40,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 326,
+      "retrieval": {
+        "eligible": 452,
+        "hitCounts": {
+          "1": 0,
+          "3": 33,
+          "10": 183
+        },
+        "mrrAt10Sum": 40.27222222222224,
+        "queries": 526,
+        "topScoreTies": 52
+      },
+      "timing": {
+        "subject": "parcel/parcel-bundler--website",
+        "status": "ranked",
+        "accepted": 326,
+        "embedding": {
+          "source": {
+            "embedded": 8435,
+            "tokens": 1242321,
+            "truncated": 21,
+            "seconds": 113.26311983296182
+          },
+          "bundle": {
+            "embedded": 472,
+            "tokens": 29038,
+            "truncated": 0,
+            "seconds": 5.270874208013993
+          }
+        },
+        "searchSeconds": 0.04290579096414149,
+        "elapsedSeconds": 118.58463587501319
+      }
+    },
+    {
+      "subject": "parcel/tensorflow--tfjs",
+      "denominator": 2428,
+      "correctTargets": 0,
+      "acceptedTargetsWithinOracle": 492,
+      "incorrectAcceptedTargetsWithinOracle": 492,
+      "unacceptedOracleTargets": 1936,
+      "targetRecoveryRate": 0.0,
+      "predictedPairsWithinOracle": 492,
+      "correctPairsWithinOracle": 0,
+      "pairPrecisionWithinOracle": 0.0,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 2428,
+      "predictedTargetsOutsideOracle": 372,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 864,
+      "retrieval": {
+        "eligible": 0,
+        "hitCounts": {
+          "1": 0,
+          "3": 0,
+          "10": 0
+        },
+        "mrrAt10Sum": 0.0,
+        "queries": 6277,
+        "topScoreTies": 4305
+      },
+      "timing": {
+        "subject": "parcel/tensorflow--tfjs",
+        "status": "ranked",
+        "accepted": 864,
+        "embedding": {
+          "source": {
+            "embedded": 26068,
+            "tokens": 4822512,
+            "truncated": 29,
+            "seconds": 430.9693937909906
+          },
+          "bundle": {
+            "embedded": 4520,
+            "tokens": 925415,
+            "truncated": 1,
+            "seconds": 84.34564133296954
+          }
+        },
+        "searchSeconds": 0.7136248750030063,
+        "elapsedSeconds": 516.0519047920243
+      }
+    },
+    {
+      "subject": "rollup/daybrush--scenejs",
+      "denominator": 124,
+      "correctTargets": 19,
+      "acceptedTargetsWithinOracle": 67,
+      "incorrectAcceptedTargetsWithinOracle": 48,
+      "unacceptedOracleTargets": 57,
+      "targetRecoveryRate": 0.1532258064516129,
+      "predictedPairsWithinOracle": 67,
+      "correctPairsWithinOracle": 19,
+      "pairPrecisionWithinOracle": 0.2835820895522388,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 0,
+      "predictedTargetsOutsideOracle": 42,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 109,
+      "retrieval": {
+        "eligible": 124,
+        "hitCounts": {
+          "1": 19,
+          "3": 54,
+          "10": 106
+        },
+        "mrrAt10Sum": 43.452380952380956,
+        "queries": 613,
+        "topScoreTies": 140
+      },
+      "timing": {
+        "subject": "rollup/daybrush--scenejs",
+        "status": "ranked",
+        "accepted": 109,
+        "embedding": {
+          "source": {
+            "embedded": 619,
+            "tokens": 99736,
+            "truncated": 1,
+            "seconds": 13.039499291975517
+          },
+          "bundle": {
+            "embedded": 594,
+            "tokens": 71227,
+            "truncated": 2,
+            "seconds": 10.343586500035599
+          }
+        },
+        "searchSeconds": 0.00830241700168699,
+        "elapsedSeconds": 23.393946832977235
+      }
+    },
+    {
+      "subject": "rollup/omnibrain--svguitar",
+      "denominator": 851,
+      "correctTargets": 354,
+      "acceptedTargetsWithinOracle": 479,
+      "incorrectAcceptedTargetsWithinOracle": 125,
+      "unacceptedOracleTargets": 372,
+      "targetRecoveryRate": 0.41598119858989424,
+      "predictedPairsWithinOracle": 479,
+      "correctPairsWithinOracle": 354,
+      "pairPrecisionWithinOracle": 0.7390396659707724,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 0,
+      "predictedTargetsOutsideOracle": 13,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 492,
+      "retrieval": {
+        "eligible": 851,
+        "hitCounts": {
+          "1": 354,
+          "3": 662,
+          "10": 841
+        },
+        "mrrAt10Sum": 530.5833333333325,
+        "queries": 1006,
+        "topScoreTies": 407
+      },
+      "timing": {
+        "subject": "rollup/omnibrain--svguitar",
+        "status": "ranked",
+        "accepted": 492,
+        "embedding": {
+          "source": {
+            "embedded": 4016,
+            "tokens": 379109,
+            "truncated": 4,
+            "seconds": 34.65565633302322
+          },
+          "bundle": {
+            "embedded": 977,
+            "tokens": 115059,
+            "truncated": 2,
+            "seconds": 14.043982041999698
+          }
+        },
+        "searchSeconds": 0.025890707969665527,
+        "elapsedSeconds": 48.72683204198256
+      }
+    },
+    {
+      "subject": "rollup/vega--vega-lite",
+      "denominator": 87,
+      "correctTargets": 49,
+      "acceptedTargetsWithinOracle": 64,
+      "incorrectAcceptedTargetsWithinOracle": 15,
+      "unacceptedOracleTargets": 23,
+      "targetRecoveryRate": 0.5632183908045977,
+      "predictedPairsWithinOracle": 64,
+      "correctPairsWithinOracle": 49,
+      "pairPrecisionWithinOracle": 0.765625,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 0,
+      "predictedTargetsOutsideOracle": 129,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 193,
+      "retrieval": {
+        "eligible": 87,
+        "hitCounts": {
+          "1": 49,
+          "3": 87,
+          "10": 87
+        },
+        "mrrAt10Sum": 68.0,
+        "queries": 6245,
+        "topScoreTies": 1771
+      },
+      "timing": {
+        "subject": "rollup/vega--vega-lite",
+        "status": "ranked",
+        "accepted": 193,
+        "embedding": {
+          "source": {
+            "embedded": 623,
+            "tokens": 71547,
+            "truncated": 0,
+            "seconds": 10.806080874986947
+          },
+          "bundle": {
+            "embedded": 6054,
+            "tokens": 679402,
+            "truncated": 2,
+            "seconds": 63.887711707968265
+          }
+        },
+        "searchSeconds": 0.12803366704611108,
+        "elapsedSeconds": 74.82499954098603
+      }
+    },
+    {
+      "subject": "turbopack/CalCom--cal.com",
+      "denominator": 1620,
+      "correctTargets": 24,
+      "acceptedTargetsWithinOracle": 529,
+      "incorrectAcceptedTargetsWithinOracle": 505,
+      "unacceptedOracleTargets": 1091,
+      "targetRecoveryRate": 0.014814814814814815,
+      "predictedPairsWithinOracle": 529,
+      "correctPairsWithinOracle": 24,
+      "pairPrecisionWithinOracle": 0.045368620037807186,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 721,
+      "predictedTargetsOutsideOracle": 1463,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 1992,
+      "retrieval": {
+        "eligible": 899,
+        "hitCounts": {
+          "1": 30,
+          "3": 169,
+          "10": 516
+        },
+        "mrrAt10Sum": 152.60396825396788,
+        "queries": 10713,
+        "topScoreTies": 6231
+      },
+      "timing": {
+        "subject": "turbopack/CalCom--cal.com",
+        "status": "ranked",
+        "accepted": 1992,
+        "embedding": {
+          "source": {
+            "embedded": 41883,
+            "tokens": 8086071,
+            "truncated": 136,
+            "seconds": 723.8895681250142
+          },
+          "bundle": {
+            "embedded": 8408,
+            "tokens": 1185878,
+            "truncated": 13,
+            "seconds": 105.58287533401744
+          }
+        },
+        "searchSeconds": 2.3972957090009004,
+        "elapsedSeconds": 831.8949127499945
+      }
+    },
+    {
+      "subject": "turbopack/CapSoftware--Cap",
+      "denominator": 1375,
+      "correctTargets": 24,
+      "acceptedTargetsWithinOracle": 757,
+      "incorrectAcceptedTargetsWithinOracle": 733,
+      "unacceptedOracleTargets": 618,
+      "targetRecoveryRate": 0.017454545454545455,
+      "predictedPairsWithinOracle": 757,
+      "correctPairsWithinOracle": 24,
+      "pairPrecisionWithinOracle": 0.031704095112285335,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 1192,
+      "predictedTargetsOutsideOracle": 1279,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 2036,
+      "retrieval": {
+        "eligible": 183,
+        "hitCounts": {
+          "1": 34,
+          "3": 88,
+          "10": 103
+        },
+        "mrrAt10Sum": 60.990079365079396,
+        "queries": 6709,
+        "topScoreTies": 2778
+      },
+      "timing": {
+        "subject": "turbopack/CapSoftware--Cap",
+        "status": "ranked",
+        "accepted": 2036,
+        "embedding": {
+          "source": {
+            "embedded": 31567,
+            "tokens": 8147853,
+            "truncated": 184,
+            "seconds": 729.9611411669757
+          },
+          "bundle": {
+            "embedded": 5160,
+            "tokens": 845089,
+            "truncated": 15,
+            "seconds": 75.05016366700875
+          }
+        },
+        "searchSeconds": 2.0282359170378186,
+        "elapsedSeconds": 807.0453998749726
+      }
+    },
+    {
+      "subject": "turbopack/DayuanJiang--next-ai-draw-io",
+      "denominator": 1193,
+      "correctTargets": 6,
+      "acceptedTargetsWithinOracle": 671,
+      "incorrectAcceptedTargetsWithinOracle": 665,
+      "unacceptedOracleTargets": 522,
+      "targetRecoveryRate": 0.005029337803855826,
+      "predictedPairsWithinOracle": 671,
+      "correctPairsWithinOracle": 6,
+      "pairPrecisionWithinOracle": 0.00894187779433681,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 995,
+      "predictedTargetsOutsideOracle": 1367,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 2038,
+      "retrieval": {
+        "eligible": 198,
+        "hitCounts": {
+          "1": 9,
+          "3": 33,
+          "10": 83
+        },
+        "mrrAt10Sum": 27.931746031746027,
+        "queries": 9138,
+        "topScoreTies": 4076
+      },
+      "timing": {
+        "subject": "turbopack/DayuanJiang--next-ai-draw-io",
+        "status": "ranked",
+        "accepted": 2038,
+        "embedding": {
+          "source": {
+            "embedded": 13607,
+            "tokens": 6269047,
+            "truncated": 183,
+            "seconds": 566.0231110000168
+          },
+          "bundle": {
+            "embedded": 7541,
+            "tokens": 1133929,
+            "truncated": 9,
+            "seconds": 99.62217645801138
+          }
+        },
+        "searchSeconds": 2.5031516670132987,
+        "elapsedSeconds": 668.1517489999533
+      }
+    },
+    {
+      "subject": "turbopack/colinhacks--zod",
+      "denominator": 1970,
+      "correctTargets": 33,
+      "acceptedTargetsWithinOracle": 716,
+      "incorrectAcceptedTargetsWithinOracle": 683,
+      "unacceptedOracleTargets": 1254,
+      "targetRecoveryRate": 0.016751269035532996,
+      "predictedPairsWithinOracle": 716,
+      "correctPairsWithinOracle": 33,
+      "pairPrecisionWithinOracle": 0.046089385474860335,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 1817,
+      "predictedTargetsOutsideOracle": 816,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 1532,
+      "retrieval": {
+        "eligible": 153,
+        "hitCounts": {
+          "1": 44,
+          "3": 81,
+          "10": 120
+        },
+        "mrrAt10Sum": 66.51746031746038,
+        "queries": 14037,
+        "topScoreTies": 6636
+      },
+      "timing": {
+        "subject": "turbopack/colinhacks--zod",
+        "status": "ranked",
+        "accepted": 1532,
+        "embedding": {
+          "source": {
+            "embedded": 14613,
+            "tokens": 5052832,
+            "truncated": 113,
+            "seconds": 455.44846191600664
+          },
+          "bundle": {
+            "embedded": 9749,
+            "tokens": 1582336,
+            "truncated": 16,
+            "seconds": 140.89517375000287
+          }
+        },
+        "searchSeconds": 2.6921864169999026,
+        "elapsedSeconds": 599.0394789159764
+      }
+    },
+    {
+      "subject": "turbopack/shadcn-ui--ui",
+      "denominator": 1651,
+      "correctTargets": 71,
+      "acceptedTargetsWithinOracle": 245,
+      "incorrectAcceptedTargetsWithinOracle": 174,
+      "unacceptedOracleTargets": 1406,
+      "targetRecoveryRate": 0.04300423985463356,
+      "predictedPairsWithinOracle": 245,
+      "correctPairsWithinOracle": 71,
+      "pairPrecisionWithinOracle": 0.2897959183673469,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 142,
+      "predictedTargetsOutsideOracle": 619,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 864,
+      "retrieval": {
+        "eligible": 1509,
+        "hitCounts": {
+          "1": 120,
+          "3": 553,
+          "10": 861
+        },
+        "mrrAt10Sum": 382.4047619047619,
+        "queries": 75445,
+        "topScoreTies": 18679
+      },
+      "timing": {
+        "subject": "turbopack/shadcn-ui--ui",
+        "status": "ranked",
+        "accepted": 864,
+        "embedding": {
+          "source": {
+            "embedded": 6991,
+            "tokens": 1380593,
+            "truncated": 2,
+            "seconds": 118.26722029101802
+          },
+          "bundle": {
+            "embedded": 39216,
+            "tokens": 10522273,
+            "truncated": 156,
+            "seconds": 938.2424448750098
+          }
+        },
+        "searchSeconds": 1.6761172089609317,
+        "elapsedSeconds": 1058.1910414999584
+      }
+    },
+    {
+      "subject": "turbopack/umami-software--umami",
+      "denominator": 796,
+      "correctTargets": 0,
+      "acceptedTargetsWithinOracle": 60,
+      "incorrectAcceptedTargetsWithinOracle": 60,
+      "unacceptedOracleTargets": 736,
+      "targetRecoveryRate": 0.0,
+      "predictedPairsWithinOracle": 60,
+      "correctPairsWithinOracle": 0,
+      "pairPrecisionWithinOracle": 0.0,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 781,
+      "predictedTargetsOutsideOracle": 461,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 521,
+      "retrieval": {
+        "eligible": 15,
+        "hitCounts": {
+          "1": 0,
+          "3": 1,
+          "10": 5
+        },
+        "mrrAt10Sum": 1.1333333333333333,
+        "queries": 12966,
+        "topScoreTies": 8912
+      },
+      "timing": {
+        "subject": "turbopack/umami-software--umami",
+        "status": "ranked",
+        "accepted": 521,
+        "embedding": {
+          "source": {
+            "embedded": 6854,
+            "tokens": 735671,
+            "truncated": 2,
+            "seconds": 64.45409924996784
+          },
+          "bundle": {
+            "embedded": 9341,
+            "tokens": 1228114,
+            "truncated": 14,
+            "seconds": 112.38925662497059
+          }
+        },
+        "searchSeconds": 1.399932375003118,
+        "elapsedSeconds": 178.2473917080206
+      }
+    },
+    {
+      "subject": "vite/CorentinTh--it-tools",
+      "denominator": 2681,
+      "correctTargets": 2,
+      "acceptedTargetsWithinOracle": 1486,
+      "incorrectAcceptedTargetsWithinOracle": 1484,
+      "unacceptedOracleTargets": 1195,
+      "targetRecoveryRate": 0.0007459903021260724,
+      "predictedPairsWithinOracle": 1486,
+      "correctPairsWithinOracle": 2,
+      "pairPrecisionWithinOracle": 0.0013458950201884253,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 0,
+      "predictedTargetsOutsideOracle": 874,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 2360,
+      "retrieval": {
+        "eligible": 2681,
+        "hitCounts": {
+          "1": 2,
+          "3": 329,
+          "10": 874
+        },
+        "mrrAt10Sum": 231.47341269841306,
+        "queries": 7030,
+        "topScoreTies": 778
+      },
+      "timing": {
+        "subject": "vite/CorentinTh--it-tools",
+        "status": "ranked",
+        "accepted": 2360,
+        "embedding": {
+          "source": {
+            "embedded": 28931,
+            "tokens": 4111845,
+            "truncated": 34,
+            "seconds": 356.0474904580042
+          },
+          "bundle": {
+            "embedded": 6739,
+            "tokens": 523573,
+            "truncated": 5,
+            "seconds": 50.12759470898891
+          }
+        },
+        "searchSeconds": 0.7204065829864703,
+        "elapsedSeconds": 406.90096679195995
+      }
+    },
+    {
+      "subject": "vite/DavidHDev--react-bits",
+      "denominator": 881,
+      "correctTargets": 56,
+      "acceptedTargetsWithinOracle": 124,
+      "incorrectAcceptedTargetsWithinOracle": 68,
+      "unacceptedOracleTargets": 757,
+      "targetRecoveryRate": 0.06356413166855845,
+      "predictedPairsWithinOracle": 124,
+      "correctPairsWithinOracle": 56,
+      "pairPrecisionWithinOracle": 0.45161290322580644,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 0,
+      "predictedTargetsOutsideOracle": 149,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 273,
+      "retrieval": {
+        "eligible": 881,
+        "hitCounts": {
+          "1": 64,
+          "3": 187,
+          "10": 357
+        },
+        "mrrAt10Sum": 153.42579365079362,
+        "queries": 2624,
+        "topScoreTies": 1182
+      },
+      "timing": {
+        "subject": "vite/DavidHDev--react-bits",
+        "status": "ranked",
+        "accepted": 273,
+        "embedding": {
+          "source": {
+            "embedded": 53211,
+            "tokens": 32703834,
+            "truncated": 97,
+            "seconds": 2928.633571124985
+          },
+          "bundle": {
+            "embedded": 2378,
+            "tokens": 229770,
+            "truncated": 1,
+            "seconds": 23.921818832983263
+          }
+        },
+        "searchSeconds": 1.2684195000329055,
+        "elapsedSeconds": 2953.8304700000444
+      }
+    },
+    {
+      "subject": "vite/LibreChat-AI--LibreChat",
+      "denominator": 2188,
+      "correctTargets": 552,
+      "acceptedTargetsWithinOracle": 1198,
+      "incorrectAcceptedTargetsWithinOracle": 646,
+      "unacceptedOracleTargets": 990,
+      "targetRecoveryRate": 0.2522851919561243,
+      "predictedPairsWithinOracle": 1198,
+      "correctPairsWithinOracle": 552,
+      "pairPrecisionWithinOracle": 0.4607679465776294,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 0,
+      "predictedTargetsOutsideOracle": 1823,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 3021,
+      "retrieval": {
+        "eligible": 2188,
+        "hitCounts": {
+          "1": 644,
+          "3": 1072,
+          "10": 1528
+        },
+        "mrrAt10Sum": 920.2904761904773,
+        "queries": 38692,
+        "topScoreTies": 8645
+      },
+      "timing": {
+        "subject": "vite/LibreChat-AI--LibreChat",
+        "status": "ranked",
+        "accepted": 3021,
+        "embedding": {
+          "source": {
+            "embedded": 16242,
+            "tokens": 2393535,
+            "truncated": 35,
+            "seconds": 208.70393887499813
+          },
+          "bundle": {
+            "embedded": 32758,
+            "tokens": 3318323,
+            "truncated": 11,
+            "seconds": 286.31369245797396
+          }
+        },
+        "searchSeconds": 2.767442915996071,
+        "elapsedSeconds": 497.7894311249838
+      }
+    },
+    {
+      "subject": "vite/Lissy93--dashy",
+      "denominator": 2063,
+      "correctTargets": 229,
+      "acceptedTargetsWithinOracle": 1177,
+      "incorrectAcceptedTargetsWithinOracle": 948,
+      "unacceptedOracleTargets": 886,
+      "targetRecoveryRate": 0.11100339311682017,
+      "predictedPairsWithinOracle": 1177,
+      "correctPairsWithinOracle": 229,
+      "pairPrecisionWithinOracle": 0.19456244689889549,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 0,
+      "predictedTargetsOutsideOracle": 247,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 1424,
+      "retrieval": {
+        "eligible": 2063,
+        "hitCounts": {
+          "1": 259,
+          "3": 593,
+          "10": 1022
+        },
+        "mrrAt10Sum": 493.646031746032,
+        "queries": 8541,
+        "topScoreTies": 1310
+      },
+      "timing": {
+        "subject": "vite/Lissy93--dashy",
+        "status": "ranked",
+        "accepted": 1424,
+        "embedding": {
+          "source": {
+            "embedded": 8273,
+            "tokens": 1323073,
+            "truncated": 23,
+            "seconds": 113.92212604201632
+          },
+          "bundle": {
+            "embedded": 8112,
+            "tokens": 523604,
+            "truncated": 0,
+            "seconds": 44.334202333993744
+          }
+        },
+        "searchSeconds": 0.2583128330297768,
+        "elapsedSeconds": 158.51764162495965
+      }
+    },
+    {
+      "subject": "vite/drawdb-io--drawdb",
+      "denominator": 6206,
+      "correctTargets": 1165,
+      "acceptedTargetsWithinOracle": 3684,
+      "incorrectAcceptedTargetsWithinOracle": 2519,
+      "unacceptedOracleTargets": 2522,
+      "targetRecoveryRate": 0.18772155978085722,
+      "predictedPairsWithinOracle": 3684,
+      "correctPairsWithinOracle": 1165,
+      "pairPrecisionWithinOracle": 0.31623235613463624,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 33,
+      "predictedTargetsOutsideOracle": 2488,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 6172,
+      "retrieval": {
+        "eligible": 6173,
+        "hitCounts": {
+          "1": 1282,
+          "3": 2270,
+          "10": 3949
+        },
+        "mrrAt10Sum": 2027.5523809523659,
+        "queries": 68052,
+        "topScoreTies": 9879
+      },
+      "timing": {
+        "subject": "vite/drawdb-io--drawdb",
+        "status": "ranked",
+        "accepted": 6172,
+        "embedding": {
+          "source": {
+            "embedded": 31264,
+            "tokens": 4568251,
+            "truncated": 28,
+            "seconds": 399.606581458007
+          },
+          "bundle": {
+            "embedded": 43216,
+            "tokens": 7319386,
+            "truncated": 105,
+            "seconds": 654.1601050840109
+          }
+        },
+        "searchSeconds": 7.879297458974179,
+        "elapsedSeconds": 1061.6473070419743
+      }
+    },
+    {
+      "subject": "vite/excalidraw--excalidraw",
+      "denominator": 809,
+      "correctTargets": 20,
+      "acceptedTargetsWithinOracle": 146,
+      "incorrectAcceptedTargetsWithinOracle": 126,
+      "unacceptedOracleTargets": 663,
+      "targetRecoveryRate": 0.024721878862793572,
+      "predictedPairsWithinOracle": 146,
+      "correctPairsWithinOracle": 20,
+      "pairPrecisionWithinOracle": 0.136986301369863,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 0,
+      "predictedTargetsOutsideOracle": 718,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 864,
+      "retrieval": {
+        "eligible": 809,
+        "hitCounts": {
+          "1": 23,
+          "3": 120,
+          "10": 225
+        },
+        "mrrAt10Sum": 88.05079365079366,
+        "queries": 9009,
+        "topScoreTies": 2849
+      },
+      "timing": {
+        "subject": "vite/excalidraw--excalidraw",
+        "status": "ranked",
+        "accepted": 864,
+        "embedding": {
+          "source": {
+            "embedded": 20252,
+            "tokens": 2240799,
+            "truncated": 38,
+            "seconds": 210.15742112498265
+          },
+          "bundle": {
+            "embedded": 8378,
+            "tokens": 817246,
+            "truncated": 2,
+            "seconds": 75.9728167920257
+          }
+        },
+        "searchSeconds": 0.7374664170201868,
+        "elapsedSeconds": 286.8702204169822
+      }
+    },
+    {
+      "subject": "vite/hoppscotch--hoppscotch",
+      "denominator": 3244,
+      "correctTargets": 349,
+      "acceptedTargetsWithinOracle": 800,
+      "incorrectAcceptedTargetsWithinOracle": 451,
+      "unacceptedOracleTargets": 2444,
+      "targetRecoveryRate": 0.10758323057953144,
+      "predictedPairsWithinOracle": 800,
+      "correctPairsWithinOracle": 349,
+      "pairPrecisionWithinOracle": 0.43625,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 91,
+      "predictedTargetsOutsideOracle": 3275,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 4075,
+      "retrieval": {
+        "eligible": 3153,
+        "hitCounts": {
+          "1": 754,
+          "3": 1333,
+          "10": 1803
+        },
+        "mrrAt10Sum": 1107.6761904761906,
+        "queries": 71317,
+        "topScoreTies": 13897
+      },
+      "timing": {
+        "subject": "vite/hoppscotch--hoppscotch",
+        "status": "ranked",
+        "accepted": 4075,
+        "embedding": {
+          "source": {
+            "embedded": 14695,
+            "tokens": 2110830,
+            "truncated": 10,
+            "seconds": 179.22866162500577
+          },
+          "bundle": {
+            "embedded": 64017,
+            "tokens": 7207678,
+            "truncated": 65,
+            "seconds": 625.9557779580355
+          }
+        },
+        "searchSeconds": 4.360630040988326,
+        "elapsedSeconds": 809.5513920419617
+      }
+    },
+    {
+      "subject": "vite/immich-app--immich",
+      "denominator": 1558,
+      "correctTargets": 86,
+      "acceptedTargetsWithinOracle": 482,
+      "incorrectAcceptedTargetsWithinOracle": 396,
+      "unacceptedOracleTargets": 1076,
+      "targetRecoveryRate": 0.055198973042362,
+      "predictedPairsWithinOracle": 482,
+      "correctPairsWithinOracle": 86,
+      "pairPrecisionWithinOracle": 0.17842323651452283,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 202,
+      "predictedTargetsOutsideOracle": 353,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 835,
+      "retrieval": {
+        "eligible": 1356,
+        "hitCounts": {
+          "1": 98,
+          "3": 477,
+          "10": 783
+        },
+        "mrrAt10Sum": 311.23492063492125,
+        "queries": 8219,
+        "topScoreTies": 1933
+      },
+      "timing": {
+        "subject": "vite/immich-app--immich",
+        "status": "ranked",
+        "accepted": 835,
+        "embedding": {
+          "source": {
+            "embedded": 4871,
+            "tokens": 652422,
+            "truncated": 14,
+            "seconds": 60.51879487500992
+          },
+          "bundle": {
+            "embedded": 6842,
+            "tokens": 467767,
+            "truncated": 0,
+            "seconds": 42.49713004200021
+          }
+        },
+        "searchSeconds": 0.18444954202277586,
+        "elapsedSeconds": 103.20428191695828
+      }
+    },
+    {
+      "subject": "webpack/PanJiaChen--vue-element-admin",
+      "denominator": 5578,
+      "correctTargets": 103,
+      "acceptedTargetsWithinOracle": 2858,
+      "incorrectAcceptedTargetsWithinOracle": 2755,
+      "unacceptedOracleTargets": 2720,
+      "targetRecoveryRate": 0.01846539978486913,
+      "predictedPairsWithinOracle": 2858,
+      "correctPairsWithinOracle": 103,
+      "pairPrecisionWithinOracle": 0.03603918824352694,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 99,
+      "predictedTargetsOutsideOracle": 319,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 3177,
+      "retrieval": {
+        "eligible": 5479,
+        "hitCounts": {
+          "1": 131,
+          "3": 1157,
+          "10": 2761
+        },
+        "mrrAt10Sum": 779.8940476190454,
+        "queries": 7415,
+        "topScoreTies": 1384
+      },
+      "timing": {
+        "subject": "webpack/PanJiaChen--vue-element-admin",
+        "status": "ranked",
+        "accepted": 3177,
+        "embedding": {
+          "source": {
+            "embedded": 15410,
+            "tokens": 2504553,
+            "truncated": 31,
+            "seconds": 219.34887333400548
+          },
+          "bundle": {
+            "embedded": 6137,
+            "tokens": 704654,
+            "truncated": 8,
+            "seconds": 61.6022792920121
+          }
+        },
+        "searchSeconds": 0.6198392090154812,
+        "elapsedSeconds": 281.5764804590144
+      }
+    },
+    {
+      "subject": "webpack/akveo--ngx-admin",
+      "denominator": 5838,
+      "correctTargets": 18,
+      "acceptedTargetsWithinOracle": 1430,
+      "incorrectAcceptedTargetsWithinOracle": 1412,
+      "unacceptedOracleTargets": 4408,
+      "targetRecoveryRate": 0.003083247687564234,
+      "predictedPairsWithinOracle": 1430,
+      "correctPairsWithinOracle": 18,
+      "pairPrecisionWithinOracle": 0.012587412587412588,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 0,
+      "predictedTargetsOutsideOracle": 794,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 2224,
+      "retrieval": {
+        "eligible": 5838,
+        "hitCounts": {
+          "1": 21,
+          "3": 728,
+          "10": 1912
+        },
+        "mrrAt10Sum": 454.09603174602427,
+        "queries": 21201,
+        "topScoreTies": 14685
+      },
+      "timing": {
+        "subject": "webpack/akveo--ngx-admin",
+        "status": "ranked",
+        "accepted": 2224,
+        "embedding": {
+          "source": {
+            "embedded": 44935,
+            "tokens": 7637590,
+            "truncated": 93,
+            "seconds": 659.7464653330389
+          },
+          "bundle": {
+            "embedded": 18394,
+            "tokens": 2533376,
+            "truncated": 17,
+            "seconds": 223.15219970798353
+          }
+        },
+        "searchSeconds": 5.866273750027176,
+        "elapsedSeconds": 888.7694762920146
+      }
+    },
+    {
+      "subject": "webpack/bailicangdu--vue2-elm",
+      "denominator": 492,
+      "correctTargets": 0,
+      "acceptedTargetsWithinOracle": 210,
+      "incorrectAcceptedTargetsWithinOracle": 210,
+      "unacceptedOracleTargets": 282,
+      "targetRecoveryRate": 0.0,
+      "predictedPairsWithinOracle": 210,
+      "correctPairsWithinOracle": 0,
+      "pairPrecisionWithinOracle": 0.0,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 492,
+      "predictedTargetsOutsideOracle": 287,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 497,
+      "retrieval": {
+        "eligible": 0,
+        "hitCounts": {
+          "1": 0,
+          "3": 0,
+          "10": 0
+        },
+        "mrrAt10Sum": 0.0,
+        "queries": 1663,
+        "topScoreTies": 656
+      },
+      "timing": {
+        "subject": "webpack/bailicangdu--vue2-elm",
+        "status": "ranked",
+        "accepted": 497,
+        "embedding": {
+          "source": {
+            "embedded": 2994,
+            "tokens": 623770,
+            "truncated": 13,
+            "seconds": 57.524747249961365
+          },
+          "bundle": {
+            "embedded": 1394,
+            "tokens": 168671,
+            "truncated": 4,
+            "seconds": 17.239609416981693
+          }
+        },
+        "searchSeconds": 0.07084254099754617,
+        "elapsedSeconds": 74.83776791702257
+      }
+    },
+    {
+      "subject": "webpack/dair-ai--Prompt-Engineering-Guide",
+      "denominator": 1427,
+      "correctTargets": 595,
+      "acceptedTargetsWithinOracle": 764,
+      "incorrectAcceptedTargetsWithinOracle": 169,
+      "unacceptedOracleTargets": 663,
+      "targetRecoveryRate": 0.416958654519972,
+      "predictedPairsWithinOracle": 764,
+      "correctPairsWithinOracle": 595,
+      "pairPrecisionWithinOracle": 0.7787958115183246,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 52,
+      "predictedTargetsOutsideOracle": 356,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 1120,
+      "retrieval": {
+        "eligible": 1375,
+        "hitCounts": {
+          "1": 618,
+          "3": 964,
+          "10": 1072
+        },
+        "mrrAt10Sum": 806.0821428571435,
+        "queries": 3666,
+        "topScoreTies": 1325
+      },
+      "timing": {
+        "subject": "webpack/dair-ai--Prompt-Engineering-Guide",
+        "status": "ranked",
+        "accepted": 1120,
+        "embedding": {
+          "source": {
+            "embedded": 19230,
+            "tokens": 5076122,
+            "truncated": 121,
+            "seconds": 461.1601941669942
+          },
+          "bundle": {
+            "embedded": 3068,
+            "tokens": 566531,
+            "truncated": 12,
+            "seconds": 50.934757540991995
+          }
+        },
+        "searchSeconds": 0.8302827500156127,
+        "elapsedSeconds": 512.9306664169999
+      }
+    },
+    {
+      "subject": "webpack/dokploy--dokploy",
+      "denominator": 780,
+      "correctTargets": 24,
+      "acceptedTargetsWithinOracle": 424,
+      "incorrectAcceptedTargetsWithinOracle": 400,
+      "unacceptedOracleTargets": 356,
+      "targetRecoveryRate": 0.03076923076923077,
+      "predictedPairsWithinOracle": 424,
+      "correctPairsWithinOracle": 24,
+      "pairPrecisionWithinOracle": 0.05660377358490566,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 18,
+      "predictedTargetsOutsideOracle": 1996,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 2420,
+      "retrieval": {
+        "eligible": 762,
+        "hitCounts": {
+          "1": 26,
+          "3": 33,
+          "10": 77
+        },
+        "mrrAt10Sum": 36.678174603174625,
+        "queries": 8373,
+        "topScoreTies": 3990
+      },
+      "timing": {
+        "subject": "webpack/dokploy--dokploy",
+        "status": "ranked",
+        "accepted": 2420,
+        "embedding": {
+          "source": {
+            "embedded": 34585,
+            "tokens": 6228963,
+            "truncated": 130,
+            "seconds": 560.4675470829825
+          },
+          "bundle": {
+            "embedded": 6195,
+            "tokens": 896300,
+            "truncated": 10,
+            "seconds": 79.4680409579887
+          }
+        },
+        "searchSeconds": 4.557912624964956,
+        "elapsedSeconds": 644.4958089580177
+      }
+    },
+    {
+      "subject": "webpack/freeCodeCamp--freeCodeCamp",
+      "denominator": 852,
+      "correctTargets": 70,
+      "acceptedTargetsWithinOracle": 443,
+      "incorrectAcceptedTargetsWithinOracle": 373,
+      "unacceptedOracleTargets": 409,
+      "targetRecoveryRate": 0.08215962441314555,
+      "predictedPairsWithinOracle": 443,
+      "correctPairsWithinOracle": 70,
+      "pairPrecisionWithinOracle": 0.1580135440180587,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 49,
+      "predictedTargetsOutsideOracle": 692,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 1135,
+      "retrieval": {
+        "eligible": 803,
+        "hitCounts": {
+          "1": 80,
+          "3": 275,
+          "10": 483
+        },
+        "mrrAt10Sum": 206.388888888889,
+        "queries": 35692,
+        "topScoreTies": 7747
+      },
+      "timing": {
+        "subject": "webpack/freeCodeCamp--freeCodeCamp",
+        "status": "ranked",
+        "accepted": 1135,
+        "embedding": {
+          "source": {
+            "embedded": 3899,
+            "tokens": 588074,
+            "truncated": 7,
+            "seconds": 51.684940416016616
+          },
+          "bundle": {
+            "embedded": 24443,
+            "tokens": 3363639,
+            "truncated": 39,
+            "seconds": 294.2885176249547
+          }
+        },
+        "searchSeconds": 1.2143367499811575,
+        "elapsedSeconds": 347.19130474998383
+      }
+    },
+    {
+      "subject": "webpack/supabase--supabase",
+      "denominator": 1358,
+      "correctTargets": 6,
+      "acceptedTargetsWithinOracle": 732,
+      "incorrectAcceptedTargetsWithinOracle": 726,
+      "unacceptedOracleTargets": 626,
+      "targetRecoveryRate": 0.004418262150220913,
+      "predictedPairsWithinOracle": 732,
+      "correctPairsWithinOracle": 6,
+      "pairPrecisionWithinOracle": 0.00819672131147541,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 660,
+      "predictedTargetsOutsideOracle": 2602,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 3334,
+      "retrieval": {
+        "eligible": 698,
+        "hitCounts": {
+          "1": 7,
+          "3": 130,
+          "10": 246
+        },
+        "mrrAt10Sum": 84.1210317460319,
+        "queries": 17705,
+        "topScoreTies": 7530
+      },
+      "timing": {
+        "subject": "webpack/supabase--supabase",
+        "status": "ranked",
+        "accepted": 3334,
+        "embedding": {
+          "source": {
+            "embedded": 8737,
+            "tokens": 2248826,
+            "truncated": 76,
+            "seconds": 208.03674124996178
+          },
+          "bundle": {
+            "embedded": 12350,
+            "tokens": 2116309,
+            "truncated": 32,
+            "seconds": 190.54782583302585
+          }
+        },
+        "searchSeconds": 4.7998643750324845,
+        "elapsedSeconds": 403.39133541600313
+      }
+    },
+    {
+      "subject": "webpack/swagger-api--swagger-ui",
+      "denominator": 2730,
+      "correctTargets": 499,
+      "acceptedTargetsWithinOracle": 1133,
+      "incorrectAcceptedTargetsWithinOracle": 634,
+      "unacceptedOracleTargets": 1597,
+      "targetRecoveryRate": 0.18278388278388277,
+      "predictedPairsWithinOracle": 1133,
+      "correctPairsWithinOracle": 499,
+      "pairPrecisionWithinOracle": 0.440423654015887,
+      "oracleTargetsAbsentFromInventory": 0,
+      "oracleSourcesAbsentFromInventory": 0,
+      "predictedTargetsOutsideOracle": 526,
+      "multipleSourceTargets": 0,
+      "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping.",
+      "predictions": 1659,
+      "retrieval": {
+        "eligible": 2730,
+        "hitCounts": {
+          "1": 1104,
+          "3": 1804,
+          "10": 2236
+        },
+        "mrrAt10Sum": 1506.6388888888907,
+        "queries": 11911,
+        "topScoreTies": 876
+      },
+      "timing": {
+        "subject": "webpack/swagger-api--swagger-ui",
+        "status": "ranked",
+        "accepted": 1659,
+        "embedding": {
+          "source": {
+            "embedded": 4304,
+            "tokens": 616529,
+            "truncated": 14,
+            "seconds": 54.70524583302904
+          },
+          "bundle": {
+            "embedded": 10423,
+            "tokens": 1065830,
+            "truncated": 11,
+            "seconds": 100.10062500002095
+          }
+        },
+        "searchSeconds": 0.2815236250171438,
+        "elapsedSeconds": 155.08903770899633
+      }
+    }
+  ]
+}

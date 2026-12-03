@@ -1,0 +1,17 @@
+{
+  "subject": "webpack/PanJiaChen--vue-element-admin",
+  "denominator": 5578,
+  "correctTargets": 5304,
+  "acceptedTargetsWithinOracle": 5500,
+  "incorrectAcceptedTargetsWithinOracle": 196,
+  "unacceptedOracleTargets": 78,
+  "targetRecoveryRate": 0.9508784510577268,
+  "predictedPairsWithinOracle": 5500,
+  "correctPairsWithinOracle": 5304,
+  "pairPrecisionWithinOracle": 0.9643636363636363,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 34,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

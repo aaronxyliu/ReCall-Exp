@@ -1,0 +1,10 @@
+{
+  "implementationDigest": "ecf21c324d236d2f947948a4774e943f9351fd6104c633889336d95aef7bd7f3",
+  "node": "v24.15.0",
+  "modelDigestsInArchivedTraces": {
+    "qwen3-embedding:0.6b": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "qwen3.5:27b": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59"
+  },
+  "sourceArchive": "results/autodl-rq1-strict-2026-11-14/ReCall Exp/results",
+  "finalTraces": "results/autodl-rq1-prompt-recheck"
+}

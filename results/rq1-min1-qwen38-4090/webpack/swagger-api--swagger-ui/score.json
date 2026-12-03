@@ -1,0 +1,17 @@
+{
+  "subject": "webpack/swagger-api--swagger-ui",
+  "denominator": 2730,
+  "correctTargets": 2580,
+  "acceptedTargetsWithinOracle": 2632,
+  "incorrectAcceptedTargetsWithinOracle": 52,
+  "unacceptedOracleTargets": 98,
+  "targetRecoveryRate": 0.945054945054945,
+  "predictedPairsWithinOracle": 2632,
+  "correctPairsWithinOracle": 2580,
+  "pairPrecisionWithinOracle": 0.9802431610942249,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 233,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

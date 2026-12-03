@@ -1,0 +1,17 @@
+{
+  "subject": "rollup/omnibrain--svguitar",
+  "denominator": 851,
+  "correctTargets": 849,
+  "acceptedTargetsWithinOracle": 850,
+  "incorrectAcceptedTargetsWithinOracle": 1,
+  "unacceptedOracleTargets": 1,
+  "targetRecoveryRate": 0.9976498237367802,
+  "predictedPairsWithinOracle": 850,
+  "correctPairsWithinOracle": 849,
+  "pairPrecisionWithinOracle": 0.9988235294117647,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 0,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

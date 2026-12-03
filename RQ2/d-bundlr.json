@@ -1,0 +1,431 @@
+{
+  "aggregate": {
+    "completedSubjects": 8,
+    "groundTruth": 19055,
+    "groundTruthWithBothEndpoints": 17685,
+    "supportedPackagePairs": 3174,
+    "supportedPackageWithBothEndpoints": 2754,
+    "resolvableSourcePairs": 316,
+    "labelHitAt1": 258,
+    "labelHitAt5": 286,
+    "eligibleGroundTruth": 316,
+    "unassessed": 105,
+    "assessed": 512,
+    "correct": 248,
+    "crossLibrary": 12,
+    "assessedEligible": 260,
+    "correctEligible": 248,
+    "crossLibraryEligible": 0,
+    "webpackRecovery": 0.013014956704277093,
+    "webpackPrecision": 0.484375,
+    "webpackCLMR": 0.0234375,
+    "eligibleRecovery": 0.7848101265822784,
+    "eligiblePrecision": 0.9538461538461539,
+    "eligibleCLMR": 0.0,
+    "eligibleLabelHitAt1": 0.8164556962025317,
+    "eligibleLabelHitAt5": 0.9050632911392406,
+    "processingSeconds": 1318.39368179502,
+    "modelLoadSeconds": 1.3208601670339704
+  },
+  "subjects": [
+    {
+      "subject": "webpack/PanJiaChen--vue-element-admin",
+      "counts": {
+        "groundTruth": 5578,
+        "groundTruthWithBothEndpoints": 5479,
+        "supportedPackagePairs": 465,
+        "supportedPackageWithBothEndpoints": 465,
+        "resolvableSourcePairs": 277,
+        "labelHitAt1": 239,
+        "labelHitAt5": 256,
+        "eligibleGroundTruth": 277,
+        "unassessed": 4,
+        "assessed": 258,
+        "correct": 230,
+        "crossLibrary": 8,
+        "assessedEligible": 242,
+        "correctEligible": 230,
+        "crossLibraryEligible": 0
+      },
+      "rates": {
+        "webpackRecovery": 0.041233416995338834,
+        "webpackPrecision": 0.8914728682170543,
+        "webpackCLMR": 0.031007751937984496,
+        "eligibleRecovery": 0.8303249097472925,
+        "eligiblePrecision": 0.9504132231404959,
+        "eligibleCLMR": 0.0,
+        "eligibleLabelHitAt1": 0.8628158844765343,
+        "eligibleLabelHitAt5": 0.924187725631769
+      },
+      "timing": {
+        "subject": "webpack/PanJiaChen--vue-element-admin",
+        "query_seconds": 133.5523573749815,
+        "source_index_seconds": 0.06090845800000001,
+        "resolution_seconds": 0.03601683396846056,
+        "processing_seconds": 133.64928266694997
+      },
+      "resolution": {
+        "subject": "webpack/PanJiaChen--vue-element-admin",
+        "resolvedTop1": 1145,
+        "acceptedPairs": 262,
+        "unresolvedSourceLabel": 6153,
+        "ambiguousSourceLabel": 117,
+        "sourceConflicts": 883,
+        "resolutionSeconds": 0.03601683396846056
+      },
+      "inference": {
+        "subject": "webpack/PanJiaChen--vue-element-admin",
+        "seconds": 133.5523573749815,
+        "queries": 7415,
+        "newDistinctTexts": 6235,
+        "failures": 0
+      }
+    },
+    {
+      "subject": "webpack/akveo--ngx-admin",
+      "counts": {
+        "groundTruth": 5838,
+        "groundTruthWithBothEndpoints": 5838,
+        "eligibleGroundTruth": 0,
+        "assessed": 0,
+        "correct": 0,
+        "crossLibrary": 0,
+        "unassessed": 0
+      },
+      "rates": {
+        "webpackRecovery": 0.0,
+        "webpackPrecision": null,
+        "webpackCLMR": null,
+        "eligibleRecovery": null,
+        "eligiblePrecision": null,
+        "eligibleCLMR": null,
+        "eligibleLabelHitAt1": null,
+        "eligibleLabelHitAt5": null
+      },
+      "timing": {
+        "subject": "webpack/akveo--ngx-admin",
+        "query_seconds": 0.0016893749707378447,
+        "source_index_seconds": 0.07795525,
+        "resolution_seconds": 0.12356749997707084,
+        "processing_seconds": 0.2032121249478087
+      },
+      "resolution": {
+        "subject": "webpack/akveo--ngx-admin",
+        "resolvedTop1": 0,
+        "acceptedPairs": 0,
+        "noResolvableSourceLabel": 21201,
+        "resolutionSeconds": 0.12356749997707084
+      },
+      "inference": {
+        "subject": "webpack/akveo--ngx-admin",
+        "seconds": 0.0016893749707378447,
+        "queries": 0,
+        "newDistinctTexts": 0,
+        "failures": 0,
+        "noResolvableSourceLabel": 21201
+      }
+    },
+    {
+      "subject": "webpack/bailicangdu--vue2-elm",
+      "counts": {
+        "groundTruth": 492,
+        "groundTruthWithBothEndpoints": 0,
+        "supportedPackagePairs": 420,
+        "supportedPackageWithBothEndpoints": 0,
+        "eligibleGroundTruth": 0,
+        "unassessed": 33,
+        "assessed": 231,
+        "correct": 0,
+        "crossLibrary": 0
+      },
+      "rates": {
+        "webpackRecovery": 0.0,
+        "webpackPrecision": 0.0,
+        "webpackCLMR": 0.0,
+        "eligibleRecovery": null,
+        "eligiblePrecision": null,
+        "eligibleCLMR": null,
+        "eligibleLabelHitAt1": null,
+        "eligibleLabelHitAt5": null
+      },
+      "timing": {
+        "subject": "webpack/bailicangdu--vue2-elm",
+        "query_seconds": 29.77923300000839,
+        "source_index_seconds": 0.032326625000000005,
+        "resolution_seconds": 0.04297133401269093,
+        "processing_seconds": 29.85453095902108
+      },
+      "resolution": {
+        "subject": "webpack/bailicangdu--vue2-elm",
+        "resolvedTop1": 512,
+        "acceptedPairs": 264,
+        "unresolvedSourceLabel": 1100,
+        "ambiguousSourceLabel": 51,
+        "sourceConflicts": 248,
+        "resolutionSeconds": 0.04297133401269093
+      },
+      "inference": {
+        "subject": "webpack/bailicangdu--vue2-elm",
+        "seconds": 29.77923300000839,
+        "queries": 1663,
+        "newDistinctTexts": 1405,
+        "failures": 0
+      }
+    },
+    {
+      "subject": "webpack/dair-ai--Prompt-Engineering-Guide",
+      "counts": {
+        "groundTruth": 1427,
+        "groundTruthWithBothEndpoints": 1375,
+        "supportedPackagePairs": 435,
+        "supportedPackageWithBothEndpoints": 435,
+        "resolvableSourcePairs": 8,
+        "labelHitAt1": 5,
+        "labelHitAt5": 6,
+        "eligibleGroundTruth": 8,
+        "unassessed": 4,
+        "assessed": 6,
+        "correct": 5,
+        "crossLibrary": 1,
+        "assessedEligible": 5,
+        "correctEligible": 5,
+        "crossLibraryEligible": 0
+      },
+      "rates": {
+        "webpackRecovery": 0.00350385423966363,
+        "webpackPrecision": 0.8333333333333334,
+        "webpackCLMR": 0.16666666666666666,
+        "eligibleRecovery": 0.625,
+        "eligiblePrecision": 1.0,
+        "eligibleCLMR": 0.0,
+        "eligibleLabelHitAt1": 0.625,
+        "eligibleLabelHitAt5": 0.75
+      },
+      "timing": {
+        "subject": "webpack/dair-ai--Prompt-Engineering-Guide",
+        "query_seconds": 74.3813626250485,
+        "source_index_seconds": 0.03105008300000003,
+        "resolution_seconds": 0.038139124982990324,
+        "processing_seconds": 74.45055183303148
+      },
+      "resolution": {
+        "subject": "webpack/dair-ai--Prompt-Engineering-Guide",
+        "resolvedTop1": 22,
+        "acceptedPairs": 10,
+        "unresolvedSourceLabel": 3644,
+        "sourceConflicts": 12,
+        "resolutionSeconds": 0.038139124982990324
+      },
+      "inference": {
+        "subject": "webpack/dair-ai--Prompt-Engineering-Guide",
+        "seconds": 74.3813626250485,
+        "queries": 3666,
+        "newDistinctTexts": 3248,
+        "failures": 0
+      }
+    },
+    {
+      "subject": "webpack/dokploy--dokploy",
+      "counts": {
+        "groundTruth": 780,
+        "groundTruthWithBothEndpoints": 762,
+        "supportedPackagePairs": 618,
+        "supportedPackageWithBothEndpoints": 618,
+        "resolvableSourcePairs": 9,
+        "labelHitAt1": 2,
+        "labelHitAt5": 6,
+        "eligibleGroundTruth": 9,
+        "assessed": 2,
+        "correct": 1,
+        "crossLibrary": 0,
+        "assessedEligible": 1,
+        "correctEligible": 1,
+        "crossLibraryEligible": 0,
+        "unassessed": 0
+      },
+      "rates": {
+        "webpackRecovery": 0.001282051282051282,
+        "webpackPrecision": 0.5,
+        "webpackCLMR": 0.0,
+        "eligibleRecovery": 0.1111111111111111,
+        "eligiblePrecision": 1.0,
+        "eligibleCLMR": 0.0,
+        "eligibleLabelHitAt1": 0.2222222222222222,
+        "eligibleLabelHitAt5": 0.6666666666666666
+      },
+      "timing": {
+        "subject": "webpack/dokploy--dokploy",
+        "query_seconds": 151.1334912920138,
+        "source_index_seconds": 0.093150959,
+        "resolution_seconds": 0.09196200000587851,
+        "processing_seconds": 151.31860425101968
+      },
+      "resolution": {
+        "subject": "webpack/dokploy--dokploy",
+        "resolvedTop1": 6,
+        "acceptedPairs": 2,
+        "unresolvedSourceLabel": 8367,
+        "sourceConflicts": 4,
+        "resolutionSeconds": 0.09196200000587851
+      },
+      "inference": {
+        "subject": "webpack/dokploy--dokploy",
+        "seconds": 151.1334912920138,
+        "queries": 8373,
+        "newDistinctTexts": 7202,
+        "failures": 0
+      }
+    },
+    {
+      "subject": "webpack/freeCodeCamp--freeCodeCamp",
+      "counts": {
+        "groundTruth": 852,
+        "groundTruthWithBothEndpoints": 803,
+        "supportedPackagePairs": 470,
+        "supportedPackageWithBothEndpoints": 470,
+        "resolvableSourcePairs": 16,
+        "labelHitAt1": 6,
+        "labelHitAt5": 12,
+        "eligibleGroundTruth": 16,
+        "unassessed": 13,
+        "assessed": 9,
+        "correct": 6,
+        "crossLibrary": 3,
+        "assessedEligible": 6,
+        "correctEligible": 6,
+        "crossLibraryEligible": 0
+      },
+      "rates": {
+        "webpackRecovery": 0.007042253521126761,
+        "webpackPrecision": 0.6666666666666666,
+        "webpackCLMR": 0.3333333333333333,
+        "eligibleRecovery": 0.375,
+        "eligiblePrecision": 1.0,
+        "eligibleCLMR": 0.0,
+        "eligibleLabelHitAt1": 0.375,
+        "eligibleLabelHitAt5": 0.75
+      },
+      "timing": {
+        "subject": "webpack/freeCodeCamp--freeCodeCamp",
+        "query_seconds": 622.9637530000182,
+        "source_index_seconds": 0.02726916700000004,
+        "resolution_seconds": 0.05095787503523752,
+        "processing_seconds": 623.0419800420534
+      },
+      "resolution": {
+        "subject": "webpack/freeCodeCamp--freeCodeCamp",
+        "resolvedTop1": 61,
+        "acceptedPairs": 22,
+        "unresolvedSourceLabel": 35625,
+        "ambiguousSourceLabel": 6,
+        "sourceConflicts": 39,
+        "resolutionSeconds": 0.05095787503523752
+      },
+      "inference": {
+        "subject": "webpack/freeCodeCamp--freeCodeCamp",
+        "seconds": 622.9637530000182,
+        "queries": 35692,
+        "newDistinctTexts": 30337,
+        "failures": 0
+      }
+    },
+    {
+      "subject": "webpack/supabase--supabase",
+      "counts": {
+        "groundTruth": 1358,
+        "groundTruthWithBothEndpoints": 698,
+        "supportedPackagePairs": 6,
+        "supportedPackageWithBothEndpoints": 6,
+        "resolvableSourcePairs": 6,
+        "labelHitAt1": 6,
+        "labelHitAt5": 6,
+        "eligibleGroundTruth": 6,
+        "unassessed": 51,
+        "assessed": 6,
+        "correct": 6,
+        "crossLibrary": 0,
+        "assessedEligible": 6,
+        "correctEligible": 6,
+        "crossLibraryEligible": 0
+      },
+      "rates": {
+        "webpackRecovery": 0.004418262150220913,
+        "webpackPrecision": 1.0,
+        "webpackCLMR": 0.0,
+        "eligibleRecovery": 1.0,
+        "eligiblePrecision": 1.0,
+        "eligibleCLMR": 0.0,
+        "eligibleLabelHitAt1": 1.0,
+        "eligibleLabelHitAt5": 1.0
+      },
+      "timing": {
+        "subject": "webpack/supabase--supabase",
+        "query_seconds": 304.38721679197624,
+        "source_index_seconds": 0.064710416,
+        "resolution_seconds": 0.07724866701755673,
+        "processing_seconds": 304.5291758749938
+      },
+      "resolution": {
+        "subject": "webpack/supabase--supabase",
+        "resolvedTop1": 175,
+        "acceptedPairs": 57,
+        "unresolvedSourceLabel": 17530,
+        "sourceConflicts": 118,
+        "resolutionSeconds": 0.07724866701755673
+      },
+      "inference": {
+        "subject": "webpack/supabase--supabase",
+        "seconds": 304.38721679197624,
+        "queries": 17705,
+        "newDistinctTexts": 13670,
+        "failures": 0
+      }
+    },
+    {
+      "subject": "webpack/swagger-api--swagger-ui",
+      "counts": {
+        "groundTruth": 2730,
+        "groundTruthWithBothEndpoints": 2730,
+        "supportedPackagePairs": 760,
+        "supportedPackageWithBothEndpoints": 760,
+        "eligibleGroundTruth": 0,
+        "assessed": 0,
+        "correct": 0,
+        "crossLibrary": 0,
+        "unassessed": 0
+      },
+      "rates": {
+        "webpackRecovery": 0.0,
+        "webpackPrecision": null,
+        "webpackCLMR": null,
+        "eligibleRecovery": null,
+        "eligiblePrecision": null,
+        "eligibleCLMR": null,
+        "eligibleLabelHitAt1": null,
+        "eligibleLabelHitAt5": null
+      },
+      "timing": {
+        "subject": "webpack/swagger-api--swagger-ui",
+        "query_seconds": 0.001191166986245662,
+        "source_index_seconds": 0.006915166999999996,
+        "resolution_seconds": 0.0173775419825688,
+        "processing_seconds": 0.02548387596881446
+      },
+      "resolution": {
+        "subject": "webpack/swagger-api--swagger-ui",
+        "resolvedTop1": 0,
+        "acceptedPairs": 0,
+        "noResolvableSourceLabel": 11911,
+        "resolutionSeconds": 0.0173775419825688
+      },
+      "inference": {
+        "subject": "webpack/swagger-api--swagger-ui",
+        "seconds": 0.001191166986245662,
+        "queries": 0,
+        "newDistinctTexts": 0,
+        "failures": 0,
+        "noResolvableSourceLabel": 11911
+      }
+    }
+  ]
+}

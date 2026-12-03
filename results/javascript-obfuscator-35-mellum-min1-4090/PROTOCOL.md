@@ -1,0 +1,7 @@
+# Mellum validation on obfuscated JavaScript
+
+The cohort comprises all 35 subjects in the javascript-obfuscator dataset. The released transfer rule gives 51,609 labeled pairs across the cohort. The runner verifies the archived RQ1 inputs and the manifest and byte digests for each transformed bundle. It retains the original reference inputs and chunk paths, replaces each captured bundle with its obfuscated bytes, and updates its content identifier. Source maps and transferred labels are excluded from recovery inputs.
+
+The run uses the current ReCall source, Node 24.15.0, minFeatures=1, source-first exploration, AST prechecks and top-three ranking. Both models use llama.cpp on the RTX 4090. The validator is the same Mellum2.1-12B-A2.5B GGUF used in Fig. 5. Ranking uses Qwen3-Embedding-0.6B. The model servers, model hashes, context limits and adapter settings are recorded in start.sh and config.json. Completion requires a fixed-point status for every subject.
+
+Each evidence archive contains the inputs, resolved configuration, stage events, model responses, recovery output and score. For each repository, recovery is the number of correct transferred targets divided by all transferred targets. Matched-source precision uses promotions whose source is in the transferred ground truth. Assessed-target precision uses promotions whose target is in the transferred ground truth. Pooled metrics use summed counts.

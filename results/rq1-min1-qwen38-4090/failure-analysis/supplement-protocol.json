@@ -1,0 +1,13 @@
+{
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 2048,
+    "stream": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  },
+  "selected": 230,
+  "policy": "Selected every primary length stop, missing explanation or malformed first-line verdict. Independent replay of the exact same prompt and user input, with a larger output budget. The primary replay remains the basis for all original-to-replay comparisons."
+}

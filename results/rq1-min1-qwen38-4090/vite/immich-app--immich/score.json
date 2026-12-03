@@ -1,0 +1,17 @@
+{
+  "subject": "vite/immich-app--immich",
+  "denominator": 1558,
+  "correctTargets": 1442,
+  "acceptedTargetsWithinOracle": 1472,
+  "incorrectAcceptedTargetsWithinOracle": 30,
+  "unacceptedOracleTargets": 86,
+  "targetRecoveryRate": 0.9255455712451861,
+  "predictedPairsWithinOracle": 1472,
+  "correctPairsWithinOracle": 1442,
+  "pairPrecisionWithinOracle": 0.9796195652173914,
+  "oracleTargetsAbsentFromInventory": 0,
+  "oracleSourcesAbsentFromInventory": 0,
+  "predictedTargetsOutsideOracle": 75,
+  "multipleSourceTargets": 0,
+  "policy": "Distinct target any-correct scoring over every released one-to-one pair. Predictions outside this partial oracle are unassessed. Raw reference byte hashes/spans required; transformed sources need an explicit original-ID mapping."
+}

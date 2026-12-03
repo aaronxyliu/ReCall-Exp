@@ -1,0 +1,180 @@
+{
+  "staged": [
+    {
+      "subject": "bun/RockwellShah--filekey",
+      "files": 150,
+      "sourceMapDirectivesRemoved": 43
+    },
+    {
+      "subject": "bun/micahkepe--jsongrep",
+      "files": 78,
+      "sourceMapDirectivesRemoved": 1
+    },
+    {
+      "subject": "esbuild/mattlewis92--angular-calendar",
+      "files": 33,
+      "sourceMapDirectivesRemoved": 26
+    },
+    {
+      "subject": "esbuild/primefaces--primeng",
+      "files": 75,
+      "sourceMapDirectivesRemoved": 75
+    },
+    {
+      "subject": "esbuild/primefaces--sakai-ng",
+      "files": 2685,
+      "sourceMapDirectivesRemoved": 1903
+    },
+    {
+      "subject": "esbuild/sissbruecker--linkding",
+      "files": 88,
+      "sourceMapDirectivesRemoved": 78
+    },
+    {
+      "subject": "esbuild/swimlane--ngx-charts",
+      "files": 592,
+      "sourceMapDirectivesRemoved": 2
+    },
+    {
+      "subject": "esbuild/swimlane--ngx-datatable",
+      "files": 3450,
+      "sourceMapDirectivesRemoved": 2416
+    },
+    {
+      "subject": "parcel/parcel-bundler--website",
+      "files": 404,
+      "sourceMapDirectivesRemoved": 2
+    },
+    {
+      "subject": "parcel/tensorflow--tfjs",
+      "files": 1236,
+      "sourceMapDirectivesRemoved": 1228
+    },
+    {
+      "subject": "rollup/daybrush--scenejs",
+      "files": 42,
+      "sourceMapDirectivesRemoved": 18
+    },
+    {
+      "subject": "rollup/omnibrain--svguitar",
+      "files": 173,
+      "sourceMapDirectivesRemoved": 6
+    },
+    {
+      "subject": "rollup/vega--vega-lite",
+      "files": 38,
+      "sourceMapDirectivesRemoved": 2
+    },
+    {
+      "subject": "turbopack/CalCom--cal.com",
+      "files": 3386,
+      "sourceMapDirectivesRemoved": 2583
+    },
+    {
+      "subject": "turbopack/CapSoftware--Cap",
+      "files": 5416,
+      "sourceMapDirectivesRemoved": 5054
+    },
+    {
+      "subject": "turbopack/DayuanJiang--next-ai-draw-io",
+      "files": 3086,
+      "sourceMapDirectivesRemoved": 2724
+    },
+    {
+      "subject": "turbopack/colinhacks--zod",
+      "files": 2652,
+      "sourceMapDirectivesRemoved": 2431
+    },
+    {
+      "subject": "turbopack/shadcn-ui--ui",
+      "files": 2010,
+      "sourceMapDirectivesRemoved": 178
+    },
+    {
+      "subject": "turbopack/umami-software--umami",
+      "files": 337,
+      "sourceMapDirectivesRemoved": 167
+    },
+    {
+      "subject": "vite/CorentinTh--it-tools",
+      "files": 3355,
+      "sourceMapDirectivesRemoved": 31
+    },
+    {
+      "subject": "vite/DavidHDev--react-bits",
+      "files": 3170,
+      "sourceMapDirectivesRemoved": 1905
+    },
+    {
+      "subject": "vite/LibreChat-AI--LibreChat",
+      "files": 817,
+      "sourceMapDirectivesRemoved": 443
+    },
+    {
+      "subject": "vite/Lissy93--dashy",
+      "files": 367,
+      "sourceMapDirectivesRemoved": 124
+    },
+    {
+      "subject": "vite/drawdb-io--drawdb",
+      "files": 1085,
+      "sourceMapDirectivesRemoved": 21
+    },
+    {
+      "subject": "vite/excalidraw--excalidraw",
+      "files": 249,
+      "sourceMapDirectivesRemoved": 113
+    },
+    {
+      "subject": "vite/hoppscotch--hoppscotch",
+      "files": 1926,
+      "sourceMapDirectivesRemoved": 791
+    },
+    {
+      "subject": "vite/immich-app--immich",
+      "files": 827,
+      "sourceMapDirectivesRemoved": 85
+    },
+    {
+      "subject": "webpack/PanJiaChen--vue-element-admin",
+      "files": 2632,
+      "sourceMapDirectivesRemoved": 6
+    },
+    {
+      "subject": "webpack/akveo--ngx-admin",
+      "files": 5512,
+      "sourceMapDirectivesRemoved": 2072
+    },
+    {
+      "subject": "webpack/bailicangdu--vue2-elm",
+      "files": 376,
+      "sourceMapDirectivesRemoved": 6
+    },
+    {
+      "subject": "webpack/dair-ai--Prompt-Engineering-Guide",
+      "files": 2136,
+      "sourceMapDirectivesRemoved": 1863
+    },
+    {
+      "subject": "webpack/dokploy--dokploy",
+      "files": 3420,
+      "sourceMapDirectivesRemoved": 2903
+    },
+    {
+      "subject": "webpack/freeCodeCamp--freeCodeCamp",
+      "files": 436,
+      "sourceMapDirectivesRemoved": 14
+    },
+    {
+      "subject": "webpack/supabase--supabase",
+      "files": 3638,
+      "sourceMapDirectivesRemoved": 2971
+    },
+    {
+      "subject": "webpack/swagger-api--swagger-ui",
+      "files": 1117,
+      "sourceMapDirectivesRemoved": 12
+    }
+  ],
+  "missingIndependentExports": []
+}
