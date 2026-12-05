@@ -1,20 +1,39 @@
 \subsection{RQ3: What tradeoffs do \textsc{ReCall}'s settings introduce, and how much does each component contribute?}
 \label{sec:rq3}
 
-\subsubsection{Setting trade-offs}
+\subsubsection{POG Size Threshold.}
 
-\noindent\textbf{Validation model selection.}
-All six local validators in Figure~\ref{fig:rq3-validator-selection} were evaluated on the same 10,749 labeled pairs from the Source Matching Pair Dataset. To construct the dataset, we collected every source--bundle function pair that reached Qwen3.8-27B validation in the 35-repository RQ1 run with the minimum POG feature count set to one. We counted each combination of repository, source function location, and bundled function location once, yielding 18,824 distinct pairs. We labeled a pair as a match if the RQ1 ground truth mapped the bundled function to the candidate source function, and as a nonmatch if it mapped to a different source function. We excluded the 8,075 pairs whose bundled function had no ground-truth mapping and retained all 7,051 matches and 3,698 nonmatches. The dataset's \texttt{build.py} script reconstructs this evaluation set from the archived RQ1 traces and ground-truth mappings with the \texttt{--evaluation full} option.
+A property-order graph (POG) captures property operations to differentiate functions. When a POG contains few property operations, unrelated functions may share the same fingerprint, leading to incorrect anchor pairs. We define the size of a POG as the number of property operations it represents. The \emph{POG size threshold} $\tau$ is the minimum size that both POGs in a source--bundle function pair must meet for the pair to be eligible for the initial anchor set. We vary $\tau$ to examine how improving the precision of the initial anchor set affects overall recovery. Figure~\ref{fig:rq3-minfeatures} shows the results on the RQ1 dataset across a range of thresholds, where RQ1 experiment corresponds to the case $\tau=1$.
 
-For Qwen3.8-27B, we used the verdicts and request times recorded during RQ1. We evaluated the other five local models on the archived inputs, using the same validation prompt with thinking disabled. Qwen3.5-4B was the fastest local model at 0.258 seconds per pair. Qwen3.8-27B achieved the highest recall (98.64\%), missing 96 of the 7,051 matches, while Gemma~4 26B-A4B-IT achieved the highest precision (96.81\%). Figure~\ref{fig:rq3-validator-selection} also shows the earlier hosted GPT-6.2-Sol result for reference. Its precision of 96.56\% and recall of 97.81\% were measured on a separate sample of 3,617 pairs.
+
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/minfeatures-sensitivity.pdf}
+  \caption{\texttt{ReCall} performance under different POG size threshold $\tau$.}
+  \label{fig:rq3-minfeatures}
+\end{figure}
+
+As the threshold $\tau$ increases from 1 to 15, the share of ground-truth function pairs recovered by POG matching falls from 50.78\% to 6.50\%, while POG matching precision rises from 94.75\% to 98.85\%. Overall precision also improves, but gains are small beyond $\tau=3$, with precision remaining near 97\%. Overall recovery peaks at $\tau=2$ and generally declines thereafter. With fewer initial anchors, FRG-based exploration can reach fewer functions. The time cost rises from 149.8 to 203.9 minutes as more candidate pairs require model validation.
+
+
+
+\subsubsection{Validation Model Selection.}
+
+In its validation stage, \texttt{ReCall} uses a LLM to determine whether two functions are semantically equivalent under identifier renaming. To identify a suitable model for this task, we evaluate five of the latest open-source models designed for code understanding, ranging in size from 4B to 27B parameters. We also evaluate GPT-6.2 Sol as a commercial point of comparison. Our evaluation uses 10,749 function pairs that reached the validation stage in RQ1 and could be labeled using our ground truth. Of these, 7,051 are matches and 3,698 are nonmatches. We give all six models the same prompt, disable thinking, and set reasoning effort to low for GPT-6.2 Sol. We compare each model's predictions with the ground-truth labels.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/validator-selection.pdf}
-  \caption{Six local validators are shown for the 10,749 labeled pairs (7,051 matches and 3,698 nonmatches) among the 18,824 distinct RQ1 validation pairs. For Qwen3.8-27B, each pair uses its verdict and request latency recorded during recovery on the RTX~4090; pairs sharing a request inherit its latency. The other five local models were timed after warm-up with prompt caching disabled. The hosted GPT-6.2-Sol result comes from the earlier 3,617-pair sample and includes network and service latency.}
-  \Description{Seven rows show weight size, mean latency, precision, and recall. Qwen3.8-27B achieved 94.10\% precision and 98.64\% recall on the current labeled pairs. On the earlier sample, GPT-6.2-Sol achieved 96.56\% precision and 97.81\% recall.}
+  \caption{Model performance comparasion in \texttt{ReCall} validation stage.}
   \label{fig:rq3-validator-selection}
 \end{figure}
+
+Figure~\ref{fig:rq3-validator-selection} shows that the local models took between 0.258 and 0.582 seconds per function pair on average. Qwen3.5-4B was the fastest, with 84.4\% precision and 90.7\% recall. Among the local models, Qwen3.8-27B achieved the highest F1 score (96.30\%), combining 94.1\% precision with 98.64\% recall and missing only 96 of the 7,051 ground-truth matches. GPT-6.2-Sol achieved very high precision and recall in the same time, but it was substantially slower, averaging 3.72 seconds per pair.
+
+
+
+
 
 \subsubsection{Ablation study}
 
