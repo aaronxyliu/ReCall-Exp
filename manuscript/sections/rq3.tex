@@ -126,11 +126,9 @@ Table~\ref{tab:ranking} shows that ranking is a cost-saving component, not a rec
 \noindent\begin{tikzpicture}
 \node[fill=black!4, inner xsep=11pt, inner ysep=9pt,
       text width=\dimexpr\linewidth-22pt\relax, align=justify] (rqanswer) {%
-\textbf{Answer to RQ3 (ablation)}\par\smallskip
-Exp4 is dominated by cost: the full pool loses 12.65 points and costs 110.9$\times$, while a full source-order scan needs 22,063$\times$ the time. Exp5 trades reachability for time: removing the module graph loses 12.14 points but saves 36\% of time, with precision unchanged. Ranking trades time for recovery: removing it gains only 0.47 points at 3.36$\times$ time, and capping at three candidates loses 1.70 points.};
+\textbf{Answer to RQ3}\par\smallskip
+};
 \draw[black!45, line width=1.5pt]
   (rqanswer.north west) -- (rqanswer.south west);
 \end{tikzpicture}
 \par\medskip
-
-{\footnotesize Current \textsc{ReCall} main (commit \texttt{449d9924}), unrestricted source scope, oracle validation, 18,000-character cap. RQ1 used commit \texttt{3f4bda86} (bundle-first), so absolute rates are not directly comparable. Full-pool results cover 29 subjects / 38,149 pairs (65.6\%).}

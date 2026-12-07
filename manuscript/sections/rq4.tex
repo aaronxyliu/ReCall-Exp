@@ -1,67 +1,36 @@
 \subsection{RQ4: How does \textsc{ReCall} perform on obfuscated code?}
 \label{sec:rq4}
 
-We used the 35 repositories and 282 library instances from RQ1. We transformed each of the 636 captured bundle assets with \texttt{javascript-obfuscator} 4.1.1 using its default browser preset and seed 42. This preset renames identifiers and introduces string-array lookups. It leaves control-flow flattening and dead-code injection disabled. The library source files were unchanged. We used the obfuscator's source maps to transfer a label when the mapped body tokens identified a unique corresponding function in both directions. This yielded 51,609 evaluable pairs from the original 58,128. We also transformed the same assets with JS-Confuser 2.1.3 using variable renaming and string concealment. The same transfer rule yielded 54,233 evaluable pairs for JS-Confuser. For Terser 5.43.1, we enabled compression and property mangling with \texttt{keep\_quoted=true} and shared a name cache across each repository’s assets. The same transfer rule yielded 56,333 evaluable pairs. Only the evaluator used the transferred labels and maps.
 
-On the RTX 4090, we ran \textsc{ReCall} with \texttt{minFeatures=1}, Qwen3-Embedding-0.6B for neighbor ranking, and Mellum2.1-12B-A2.5B for validation of up to three candidates per query. The unobfuscated baseline from Table~\ref{tab:rq1-bundler-breakdown} used Qwen3.8-27B and all 58,128 original pairs. Both the validator and the evaluation population therefore differ between the unobfuscated baseline and the three obfuscated runs.
-
-\begin{table}[htbp]
-\caption{Overall recovery across 35 repositories on the original bundles and on bundles transformed by \texttt{javascript-obfuscator}, JS-Confuser, or Terser.}
-\label{tab:rq4-bundler}
-\centering\small
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.1}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}
-\toprule
-\multirow{2}{*}{Bundle condition} & \multirow{2}{*}{\shortstack{Initial\\anchor (\%)}} & \multicolumn{4}{c}{Precision (\%)} & \multirow{2}{*}{\shortstack{Recovery\\(\%)}} & \multicolumn{2}{c}{Time cost} \\
-\cmidrule(lr){3-6}\cmidrule(l){8-9}
- & & POG & AST & Model & Overall & & \shortstack{Total\\(h:min:s)} & \shortstack{Per library\\(min)} \\
-\midrule
-Unobfuscated & 50.78 & 94.75 & 96.23 & 92.73 & 94.95 & 92.07 & 02:29:48 & 0.53 \\
-Terser & 16.81 & 88.65 & 95.72 & 90.50 & 91.35 & 59.79 & 06:35:26 & 1.40 \\
-\texttt{javascript-obfuscator} & 6.33 & 76.31 & 94.68 & 84.27 & 84.65 & 57.08 & 07:08:31 & 1.52 \\
-JS-Confuser & 1.32 & 59.73 & 94.48 & 77.36 & 78.75 & 23.67 & 07:16:12 & 1.55 \\
-\bottomrule
-\end{tabular*}
-\end{table}
+Beyond the variable renaming and semantics-preserving rewrites common in bundled JavaScript, some scripts use obfuscation to make their behavior harder to understand. For example, an obfuscator may move string literals into a shared array and replace their occurrences with array lookups. Obfuscation was rare in the wild studied by Skolka et al.~\cite{skolka2019anything}, appearing in only 0.67\% of the unique scripts they analyzed. Given this low prevalence, recovery under deliberate obfuscation is outside the design goals of \textsc{ReCall}. We nevertheless evaluate how well its default matching procedure performs on obfuscated bundles, without tuning it for this deobfuscation task. To do so, we transform the bundles with three freely available obfuscators used in prior work~\cite{jiang2026cascade,jiang2026obsmith,zhou2026obvious}: javascript-obfuscator, JS-Confuser, and Terser, with their default setting.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/rq4-stage-comparison.pdf}
-  \caption{Recovery across the four bundle conditions. JS-Obf. denotes \texttt{javascript-obfuscator}. The left panel shows the percentage of correctly recovered pairs contributed by each matching stage. The right panel shows recall among the cases evaluated by each stage. Its final column gives the percentage of all ground-truth pairs recovered.}
-  \Description{Stacked bars show model validation contributing 13.0\% of correct recoveries on unobfuscated bundles, 44.2\% on Terser, 74.3\% on javascript-obfuscator, and 75.6\% on JS-Confuser. The heatmap compares five stages and shows overall recovery of 92.1\%, 59.8\%, 57.1\%, and 23.7\%, respectively.}
+  \caption{Recovery and runtime of \textsc{ReCall} on unobfuscated bundles and bundles transformed by three obfuscators. Under obfuscation, POG matching stage recovers a much smaller share of function pairs, reducing overall recovery. More pairs require model validation, substantially increasing runtime.}
   \label{fig:rq4-stage-comparison}
 \end{figure}
 
-Table~\ref{tab:rq4-bundler} uses the same scoring rules as Table~\ref{tab:rq1-bundler-breakdown}. On the \texttt{javascript-obfuscator} bundles, correctly admitted POG anchors cover 3,267 of the 51,609 ground-truth pairs (6.33\%). After exploration and validation, \textsc{ReCall} recovers 29,459 pairs. Overall precision is 29,459 correct matches among 34,802 reported matches for labeled source functions (84.65\%).
+Figure~\ref{fig:rq4-stage-comparison} shows how obfuscation affects recovery across the 35 repositories and 282 library instances from RQ1. Overall recovery fell under all three obfuscators, reaching its lowest rate (50.14\%) on bundles transformed with JS-Confuser. The largest loss occurred at the POG matching stage. POG matching recovered far fewer function pairs, leaving fewer initial anchors from which FRG-based exploration could reach additional functions. Model validation recovered more pairs than it did on the unobfuscated bundles, but these gains only partly offset the loss of initial anchors. The additional model processing also increased the total runtime to roughly two to four times that of the unobfuscated run.
 
-\begin{table}[htbp]
-\caption{Stage performance and time on the 35 repositories transformed by \texttt{javascript-obfuscator}. Time shares use the pooled run time of 7~h 8~min 31~s.}
-\label{tab:rq4-stages}
-\centering\small
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.1}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
-\toprule
-Stage & TP & FP & FN & TN & \shortstack{Precision\\(\%)} & \shortstack{Recall\\(\%)} & \shortstack{Time cost\\h:min:s (\%)} \\
-\midrule
-POG Match & 3,267 & 267 & 40,909 & --- & 92.44 & 7.40 & 00:00:07 (0.03\%) \\
-FRG Explore & --- & --- & --- & --- & --- & 68.02 & 00:06:45 (1.57\%) \\
-AST Match & 4,291 & 188 & 28,471 & 222,609 & 95.80 & 13.10 & 00:06:28 (1.51\%) \\
-Neighbor Ranking & 33,640 & --- & 2,776 & --- & --- & 92.38 & 00:46:53 (10.94\%) \\
-Model Validation & 21,901 & 3,157 & 4,351 & 21,224 & 87.40 & 83.43 & 05:33:45 (77.88\%) \\
-\bottomrule
-\end{tabular*}
-\end{table}
 
-Table~\ref{tab:rq4-stages} evaluates each stage on the cases it examines. FRG exploration reaches a correct bundled neighbor on 98,910 of 145,416 visits to labeled source functions with an already matched neighbor (68.02\%). A visit counts as a hit even when later ownership or eligibility checks remove the target. Once a correct counterpart enters the ranking pool, it appears in the top three on 33,640 of 36,416 assessed queries (92.38\%). Thus, reaching the counterpart is the larger limitation at these two stages. FRG time includes module resolution and graph construction on both sides, plus neighborhood traversal measured by replaying the recorded decisions on the same server. Neighbor-ranking time includes embedding retrieval and cache lookups.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/rq4-precision-recall.pdf}
+  \caption{Precision and recall by \textsc{ReCall} stage under different obfuscators.}
+  \Description{Two aligned heatmaps compare four bundle conditions. POG precision ranges from 94.75 percent on unobfuscated bundles to 59.73 percent on JS-Confuser bundles. Model validation recall exceeds 97 percent in every condition.}
+  \label{fig:rq4-precision-recall}
+\end{figure}
+
+Figure~\ref{fig:rq4-precision-recall} reports precision and recall at each stage of \textsc{ReCall}. Model validation maintained suprisingly similarly high precision and recall across the unobfuscated bundles and all three obfuscation settings, even though we used the same prompt throughout. AST matching retained high precision, so it could still resolve pairs reliably without model validation. Its low recall, however, limited the number of validation calls it could save. POG matching was the most sensitive to obfuscation. On bundles transformed with JS-Confuser, its precision fell to 59.7\% and its recall to 1.3\%. These results suggest that obfuscation disrupts the property-operation patterns on which POG fingerprints rely. The main challenge for recovery under obfuscation is therefore to identify function-level features that remain stable enough to produce a sufficiently large and reliable initial anchor set.
+
 
 \par\medskip
 \noindent\begin{tikzpicture}
 \node[fill=black!4, inner xsep=11pt, inner ysep=9pt,
       text width=\dimexpr\linewidth-22pt\relax, align=justify] (rqanswer) {%
 \textbf{Answer to RQ4}\par\smallskip
-With Mellum validation, \textsc{ReCall} recovers 57.08\% of the labeled pairs in \texttt{javascript-obfuscator} bundles at 84.65\% precision. On JS-Confuser bundles it recovers 12,835 of 54,233 pairs (23.67\%) at 78.75\% precision. For \texttt{javascript-obfuscator}, model validation accounts for 21,901 of the 29,459 correct recoveries (74.34\%) and 77.88\% of the run time.};
+Under obfuscation, \textsc{ReCall} maintains overall high precision, but its recovery rate drops. The main bottleneck is the sharp decline in correct initial anchors mathcing by POG fingerprint, which leaves much fewer starting points for graph exploration.};
 \draw[black!45, line width=1.5pt]
   (rqanswer.north west) -- (rqanswer.south west);
 \end{tikzpicture}

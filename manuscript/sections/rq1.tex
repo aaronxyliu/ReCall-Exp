@@ -36,7 +36,7 @@ Bun & 58.65 & 98.61 & 100.00 & 98.48 & 99.11 & 98.40 & 00:01:25 & 0.16 \\
 
 % \input{data/rq1-repository-breakdown}
 
-\textsc{ReCall} first uses POG matching to identify an initial set of function correspondences. The ``Initial Anchor (\%)'' column in Table~\ref{tab:rq1-bundler-breakdown} compares the size of this set with the number of ground-truth function pairs. The overall ratio is only 13.21\%, highlighting the need for subsequent recovery stages to identify functions that POG matching cannot resolve.
+\textsc{ReCall} first uses POG matching to identify an initial set of function correspondences. The ``Initial Anchor (\%)'' column in Table~\ref{tab:rq1-bundler-breakdown} reports the share of ground-truth pairs correctly recovered as initial anchors. This share is 50.78\%, highlighting the need for subsequent recovery stages to identify functions that POG matching cannot resolve.
 
 Table~\ref{tab:rq1-stage} reports the separate performance and time cost of five stages: POG matching, FRG exploration, AST matching, neighborhood ranking, and model validation. Model validation accounts for 75.83\% of the total run time.
 
@@ -50,7 +50,7 @@ Table~\ref{tab:rq1-stage} reports the separate performance and time cost of five
 \toprule
 \textbf{Key Stage} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{TN} & \begin{tabular}[c]{@{}c@{}}\textbf{Precision}\\\textbf{(\%)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Recall}\\\textbf{(\%)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Time Cost}\\\textbf{h:min:s (\%)}\end{tabular} \\
 \midrule
-POG Match & 29,518 & 339 & 17,917 & --- & 98.86 & 62.23 & 00:00:07 (0.07\%) \\
+POG Match & 29,518 & 339 & 28,610 & --- & 98.86 & 50.78 & 00:00:07 (0.07\%) \\
 FRG Explore & --- & --- & --- & --- & --- & 87.36 & 00:05:28 (3.65\%)$^{*}$ \\
 AST Match & 17,043 & 303 & 7,406 & 215,204 & 98.25 & 69.71 & 00:03:20 (2.22\%) \\
 Neighbor Ranking & 7,292 & --- & 618 & --- & --- & 92.19 & 00:12:33 (8.38\%) \\
@@ -64,7 +64,7 @@ Model Validation & 6,955 & 436 & 96 & 3,262 & 94.10 & 98.64 & 01:53:35 (75.83\%)
 
 For FRG Explore, each visit to a labeled source function with an already matched neighbor counts once per recovery round. The matched neighbor may be an initial anchor or a later accepted match. Recall measures how often a correct counterpart is a one-hop neighbor in the bundle graph. A visit counts as a hit even if ownership, reservation, or another candidate filter later removes that target. Of 32,930 visits, 28,769 reach a correct counterpart. $^{*}$The FRG time includes module resolution (310.19 seconds) and graph construction (15.34 seconds) for both source and bundle, plus neighborhood exploration (2.37 seconds). The first two timings come from the original run. We measured exploration by replaying its recorded decisions on the same server.
 
-For matching and validation, an accepted function pair is a positive prediction, and the ground-truth mapping determines whether it is correct. Each stage is evaluated on the pairs it examines, so the confusion matrices describe stage-specific decisions rather than a shared set of comparisons. All three stages achieve high precision. However, POG matching misses approximately 30\% of the correct pairs, and AST matching rejects approximately 25\% of the correct pairs it examines. These unresolved pairs are left for semantic checking in the later stage.
+For matching and validation, an accepted function pair is a positive prediction, and the ground-truth mapping determines whether it is correct. POG recall uses all ground-truth pairs as its denominator. The other stages use their stage-specific evaluation sets. All three stages achieve high precision. However, POG matching leaves 49.22\% of the ground-truth pairs for later stages, and AST matching rejects approximately 25\% of the correct pairs it examines. These unresolved pairs are left for semantic checking in the later stage.
 
 
 Neighborhood ranking selects up to three candidates for model validation. We evaluate ranking recall only on queries whose candidate pool contains the ground-truth counterpart. Of these 7,910 queries, 7,292 place the counterpart in the top three and 618 rank it lower. The remaining 1,350 assessed queries lack the counterpart in the pool and are excluded from ranking recall. Model validation produces 373 false positives and 1,421 false negatives, representing incorrect acceptances and rejections, respectively. 

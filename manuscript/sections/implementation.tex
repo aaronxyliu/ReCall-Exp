@@ -14,7 +14,7 @@ In Stage~I, \textsc{ReCall} uses DEBUN's property-order graph (POG) extractor~\c
 
 \subsubsection{Step I. Initial Anchor Set Construction.} 
 \label{sec:workflow-stage1}
-\textsc{ReCall} uses DEBUN's property-order graph (POG) extractor~\cite{kim2025debun} and compares POG fingerprints to identify an initial set of bundled and source function pairs, $M_0$. Each pair is an \emph{anchor} that provides a starting point for finding further matches.
+\textsc{ReCall} uses DEBUN's property-order graph (POG) extractor~\cite{kim2025debun} to compute fingerprints for library source functions and bundled functions. For each source function, \textsc{ReCall} compares its fingerprint with those of the bundled functions. It adds a pair to the initial anchor set $M_0$ only if exactly one bundled function has the same fingerprint. This criterion excludes ambiguous matches and helps ensure that the initial pairs are reliable. Each pair in $M_0$ is an \emph{anchor} that serves as a starting point for finding further matches
 
 \subsubsection{Step II. FRG-Based Exploration.}
 \label{sec:workflow-stage2}
