@@ -31,7 +31,7 @@
 \renewcommand\footnotetextcopyrightpermission[1]{}
 \acmDOI{}
 \acmISBN{}
-\title{\textsc{ReCall}: Accurate and Scalable Function Recovery for Bundled JavaScript}
+\title{\textsc{ReCall}: Precise and Scalable Library Function Recovery for Bundled JavaScript}
 \author{Anonymous Author(s)}
 \begin{abstract}
 Identifying which library functions a web application invokes is essential for security analysis, as it enables analyzers to locate vulnerable operations and trace data flows through library code. However, modern bundling processes obscure function identities, making them difficult to recover from deployed JavaScript. Building on prior work on web library identification, we present \textsc{ReCall}, a technique that advances library identification to finer-grained, function-level recovery by mapping functions in deployed JavaScript bundles back to their original library definitions. \textsc{ReCall} combines property-order graph fingerprint matching with a novel cross-module function relation graph to iteratively explore and identify library functions. It further incorporates an LLM-enhanced matching mechanism to determine whether bundled functions originate from their candidate source functions. We evaluate \textsc{ReCall} on 58,128 ground-truth function pairs collected from 35 web applications built using seven different bundlers. The results show that \textsc{ReCall} achieves a recovery rate of 92.07\% and a precision of 94.95\%, with an average analysis time of 32 seconds per library instance.
