@@ -1,5 +1,7 @@
 \documentclass[acmsmall,screen,review,anonymous]{acmart}
+\usepackage[normalem]{ulem}
 \usepackage{booktabs}
+\usepackage{enumitem}
 \usepackage{float}
 \usepackage{multirow}
 \usepackage{array}
@@ -32,7 +34,7 @@
 \title{\textsc{ReCall}: Accurate and Scalable Function Recovery for Bundled JavaScript}
 \author{Anonymous Author(s)}
 \begin{abstract}
-Bundling and minification obscure the identities of library functions in deployed JavaScript. Recognizing a package alone does not recover its individual functions, and short helpers and callbacks may lack distinctive fingerprints. We present \textsc{ReCall}, a method for recovering function identities from supplied JavaScript files and candidate reference libraries. \textsc{ReCall} uses initial property-order-graph matches to guide iterative recovery of related functions. Independently constructed reference and bundled relationship graphs normalize loading and export protocols across multiple bundlers, exposing candidates beyond ordinary lexical boundaries. Code embeddings rank these candidates, and heuristic model validation assesses their compatibility before conflict checks admit new matches. The output is a partial mapping that retains unresolved functions. We evaluate model-driven recovery separately from graph reachability. In a preliminary jQuery~4.0.0 experiment with known references and the original local graph, \textsc{ReCall} correctly recovers 1538/1629 supported occurrences (94.41\%), with 14 wrong identities and 45 unassessed promotions. On five previously untested repositories, the extended analyzer increases reachability from 22,494 to 26,402 of 28,780 supported pairs (78.16\% to 91.74\%). This simulation uses oracle-confirmed seeds and ideal candidate selection, measuring graph reachability rather than model accuracy. Source maps provide evaluation labels only. Broader model-driven evaluation with the extended graphs remains pending.
+Identifying which library functions a web application invokes is essential for security analysis, as it enables analyzers to locate vulnerable operations and trace data flows through library code. However, modern bundling processes obscure function identities, making them difficult to recover from deployed JavaScript. Building on prior work on web library identification, we present \textsc{ReCall}, a technique that advances library identification to finer-grained, function-level recovery by mapping functions in deployed JavaScript bundles back to their original library definitions. \textsc{ReCall} combines property-order graph fingerprint matching with a novel cross-module function relation graph to iteratively explore and identify library functions. It further incorporates an LLM-enhanced matching mechanism to determine whether bundled functions originate from their candidate source functions. We evaluate \textsc{ReCall} on 58,128 ground-truth function pairs collected from 35 web applications built using seven different bundlers. The results show that \textsc{ReCall} achieves a recovery rate of 92.07\% and a precision of 94.95\%, with an average analysis time of 32 seconds per library instance.
 \end{abstract}
 \keywords{JavaScript, program analysis, library identification, bundling, code similarity}
 \begin{CCSXML}

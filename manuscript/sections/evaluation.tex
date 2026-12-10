@@ -1,24 +1,24 @@
 \section{Evaluation}
 \label{sec:evaluation}
 
-We evaluate \textsc{ReCall} through four research questions that examine its recovery performance, comparison with existing methods, design tradeoffs, and utility for downstream security analysis:
+We evaluate \textsc{ReCall} through the following five research questions:
 \begin{list}{}{%
     \setlength{\labelwidth}{3.3em}%
     \setlength{\labelsep}{0.6em}%
     \setlength{\leftmargin}{3.9em}%
     \setlength{\rightmargin}{0pt}%
     \setlength{\topsep}{5pt}%
-    \setlength{\itemsep}{4pt}%
+    \setlength{\itemsep}{2pt}%
     \setlength{\parsep}{0pt}%
     \renewcommand{\makelabel}[1]{\raisebox{0.25ex}{{\scriptsize\textbullet}}\hspace{0.5em}\textbf{#1}\hfil}}
     \item[RQ1] How does \textsc{ReCall} perform across applications, bundlers, and libraries? (Section~\ref{sec:rq1})
-    \item[RQ2] How does \textsc{ReCall} compare with existing recovery methods? (Section~\ref{sec:rq2})
-    \item[RQ3] What tradeoffs do \textsc{ReCall}'s settings introduce, and how much does each component contribute? (Section~\ref{sec:rq3})
-    \item[RQ4] How does \textsc{ReCall} perform on obfuscated code? (Section~\ref{sec:rq4})
+    \item[RQ2] How does \textsc{ReCall} compare with existing function recovery methods? (Section~\ref{sec:rq2})
+    \item[RQ3] How do design choices affect \textsc{ReCall}'s performance? (Section~\ref{sec:rq3})
+    \item[RQ4] How does obfuscation affect \textsc{ReCall}’s performance? (Section~\ref{sec:rq4})
     \item[RQ5] How does \textsc{ReCall} benefit downstream security analysis? (Section~\ref{sec:rq5})
 \end{list}
 
-The \textsc{ReCall} server experiments use Ubuntu 22.04, one NVIDIA RTX 4090 GPU with 24\,GB of GPU memory, 16 vCPUs backed by an Intel Xeon Platinum 8352V processor at 2.10\,GHz, and 120\,GB of RAM. The software environment uses Miniconda, Python 3.10, and CUDA 11.8.
+All the experiments run on server experiments use Ubuntu 22.04, one NVIDIA RTX 4090 GPU with 24\,GB of GPU memory, 16 vCPUs backed by an Intel Xeon Platinum 8352V processor at 2.10\,GHz, and 120\,GB of RAM.
 
 \input{sections/data-collection}
 
@@ -26,3 +26,4 @@ The \textsc{ReCall} server experiments use Ubuntu 22.04, one NVIDIA RTX 4090 GPU
 \input{sections/rq2}
 \input{sections/rq3}
 \input{sections/rq4}
+\input{sections/rq5}
