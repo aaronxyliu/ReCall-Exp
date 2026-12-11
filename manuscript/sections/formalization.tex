@@ -1,62 +1,92 @@
 \section{Approach}
 
+This section starts with problem formalization (Sec.~\ref{sec:formalization}), followed by \textsc{ReCall} details (Sec.~\ref{sec:implementation}).
+
 \subsection{Problem Formalization}
 \label{sec:formalization}
 
-Given a JavaScript bundle and its reference source, we formulate function recovery as a mapping problem. We define when two functions match in Section~\ref{sec:formal-source-match}, describe how to explore possible matches in Section~\ref{sec:formal-relation-graph}, and present the overall mapping algorithm in Section~\ref{sec:formal-source-mapping}.
+Given a JavaScript bundle and its reference source, we formulate function identity recovery as a mapping problem. We define when two functions match in Sec.~\ref{sec:formal-source-match}, describe how to explore possible matches in Sec.~\ref{sec:formal-relation-graph}, and present the overall mapping algorithm in Sec.~\ref{sec:formal-source-mapping}.
 
 
 \subsubsection{Source Matching}
 \label{sec:formal-source-match}
-Given a JavaScript bundle and its reference source, \textsc{ReCall} seeks to identify the source function from which each bundled function originated. Let $\mathcal{B}$ and $\mathcal{S}$ denote the sets of function-definition occurrences in the bundle and reference source, respectively. The recovery target is a partial one-to-one mapping $M\subseteq\mathcal{B}\times\mathcal{S}$. Each recovered pair links one bundled definition to one source definition, and functions on either side may remain unmatched. This formulation covers transformations that preserve individual function boundaries. Combining several source functions into one bundled function or splitting a source function across several bundled functions falls outside its scope. One-to-one correspondences were the most frequent category based on our later source-map analysis (Section~\ref{sec:data-collection}).
 
-To reduce the size of the JavaScript delivered to users, a production build can use a minifier to shorten identifiers and express the same computation in fewer characters~\cite{terserOptions}. We model the resulting changes to a source function in two steps: First, a consistent \textbf{variable renaming} accounts for shortened variable names; Second, semantics-preserving \textbf{function rewrites} account for changes in syntax, with representatives shown in Table~\ref{tab:validation-rewrites}.
+Given a JavaScript bundle and its reference library source code, \textsc{ReCall} seeks to identify the original source definition of each bundled library function. Let $\mathcal{B}$ and $\mathcal{S}$ denote the sets of function definitions in the bundled and source code, respectively. We formulate function identity recovery as finding a partial one-to-one mapping $M \subseteq \mathcal{B} \times \mathcal{S}$, where each pair $(b,s) \in M$ indicates that bundled function $b$ originates from source function $s$. This formulation targets transformations that preserve individual function boundaries, leaving function combination and splitting outside its scope.
 
-\begin{table}[!htbp]
-\caption{We collected representative JavaScript rewrites used during bundling and grouped them into the six categories shown here. The dead-code elimination example assumes that \texttt{DEBUG} is false at build time.}
-\label{tab:validation-rewrites}
-\centering
-\begin{minipage}{0.98\linewidth}
-\footnotesize
-\begin{tabular}{@{}>{\small\raggedright\arraybackslash}p{.275\linewidth}@{\hspace{.05\linewidth}}>{\raggedright\arraybackslash}p{.33\linewidth}@{\hspace{.012\linewidth}}>{\raggedright\arraybackslash}p{.33\linewidth}@{}}
-\toprule
-{\small\bfseries Rewrite group} & {\small\bfseries Source code} & {\small\bfseries Bundled code}\\
-\midrule
-Literal replacement & \texttt{return flag === false;} & \texttt{return flag === !1;}\\
-\addlinespace
-Constant folding & \texttt{return size * (60 * 60);} & \texttt{return size * 3600;}\\
-\addlinespace
-Temporary elimination & \texttt{const n = read(); return n + 1;} & \texttt{return read() + 1;}\\
-\addlinespace
-Statement sequencing & \texttt{open(); log(); return read();} & \texttt{return (open(), log(), read());}\\
-\addlinespace
-Conditional simplification & \texttt{if (ok) return send();\newline return retry();} & \texttt{return ok ? send() : retry();}\\
-\addlinespace
-Dead-code elimination & \texttt{if (DEBUG) trace(x);\newline return run(x);} & \texttt{return run(x);}\\
-\bottomrule
-\end{tabular}
-\end{minipage}
-\end{table}
+During bundling, minification can shorten identifiers and rewrite function bodies while preserving their behavior under the applicable build configuration. We abstract these transformations into two operations: admissible variable renaming and semantics-preserving rewriting. Such rewrites include literal replacement, constant folding, temporary elimination, statement sequencing, conditional simplification, and dead-code elimination.
 
 
 
-For a source function $s$, let $\mathcal{R}(s)$ be the set of renamings that satisfy the binding conditions below. For each $\rho\in\mathcal{R}(s)$, the expression $\rho(\operatorname{ast}(s))$ denotes the abstract syntax tree (AST) of $s$ after applying $\rho$. We write $f\rightsquigarrow g$ for one function rewrite that preserves semantics under the given build configuration, and $\rightsquigarrow^{*}$ for zero or more such rewrites. For $b\in\mathcal{B}$ and $s\in\mathcal{S}$, we define
-\[
-  \mathsf{SourceMatch}(b,s)
-  \quad\Longleftrightarrow\quad
-  \exists\,\rho\in\mathcal{R}(s).\;
-  \rho\bigl(\operatorname{ast}(s)\bigr)
-  \mathrel{\rightsquigarrow^{*}} \operatorname{ast}(b).
-\]
-Namely, $s$ is a source match for $b$ if some admissible renaming of $s$, followed by zero or more rewrites, yields exactly the AST of $b$, ignoring formatting and comments.
+% Given a JavaScript bundle and its reference source, \textsc{ReCall} seeks to identify the source function from which each bundled function originated. Let $\mathcal{B}$ and $\mathcal{S}$ denote the sets of function-definition occurrences in the bundle and reference source, respectively. The recovery target is a partial one-to-one mapping $M\subseteq\mathcal{B}\times\mathcal{S}$. Each recovered pair links one bundled definition to one source definition, and functions on either side may remain unmatched. This formulation covers transformations that preserve individual function boundaries. Combining several source functions into one bundled function or splitting a source function across several bundled functions falls outside its scope. One-to-one correspondences were the most frequent category based on our later source-map analysis (Sec.~\ref{sec:data-collection}).
 
-An admissible renaming $\rho\in\mathcal{R}(s)$ changes only variable names and satisfies two conditions.
+% To reduce the size of the JavaScript delivered to users, a production build can use a minifier to shorten identifiers and express the same computation in fewer characters~\cite{terserOptions}. We model the resulting changes to a source function in two steps: First, a consistent \textbf{variable renaming} accounts for shortened variable names; Second, semantics-preserving \textbf{function rewrites} account for changes in syntax, with representatives shown in Table~\ref{tab:validation-rewrites}.
+
+% == Rewrites Example Table ==
+% Table~\ref{tab:validation-rewrites} presents representative examples of such rewrites.
+% \begin{table}[!htbp]
+% \caption{We collected representative JavaScript rewrites used during bundling and grouped them into the six categories shown here. The dead-code elimination example assumes that \texttt{DEBUG} is false at build time.}
+% \label{tab:validation-rewrites}
+% \centering
+% \begin{minipage}{0.98\linewidth}
+% \footnotesize
+% \begin{tabular}{@{}>{\small\raggedright\arraybackslash}p{.275\linewidth}@{\hspace{.05\linewidth}}>{\raggedright\arraybackslash}p{.33\linewidth}@{\hspace{.012\linewidth}}>{\raggedright\arraybackslash}p{.33\linewidth}@{}}
+% \toprule
+% {\small\bfseries Rewrite group} & {\small\bfseries Source code} & {\small\bfseries Bundled code}\\
+% \midrule
+% Literal replacement & \texttt{return flag === false;} & \texttt{return flag === !1;}\\
+% \addlinespace
+% Constant folding & \texttt{return size * (60 * 60);} & \texttt{return size * 3600;}\\
+% \addlinespace
+% Temporary elimination & \texttt{const n = read(); return n + 1;} & \texttt{return read() + 1;}\\
+% \addlinespace
+% Statement sequencing & \texttt{open(); log(); return read();} & \texttt{return (open(), log(), read());}\\
+% \addlinespace
+% Conditional simplification & \texttt{if (ok) return send();\newline return retry();} & \texttt{return ok ? send() : retry();}\\
+% \addlinespace
+% Dead-code elimination & \texttt{if (DEBUG) trace(x);\newline return run(x);} & \texttt{return run(x);}\\
+% \bottomrule
+% \end{tabular}
+% \end{minipage}
+% \end{table}
+
+For a source function $s$, let $\mathcal{R}(s)$ denote the set of admissible variable renamings. A renaming $\rho \in \mathcal{R}(s)$ satisfies two conditions:
+
 \begin{enumerate}
-\item \textit{Bound variables.} For each parameter or local declaration in $s$, $\rho$ renames the declaration together with every use that refers to it. Each use must still refer to the same declaration after renaming.
-\item \textit{Free variables.} For each variable supplied by the surrounding program, $\rho$ replaces every free occurrence of its name with the same free name. Distinct free names receive distinct replacements. Each replacement expresses an assumed correspondence between bindings in the source and bundled programs.
+    \item \textbf{Bound variables.} Each parameter or local declaration and its corresponding references are renamed consistently, preserving the original binding relationships.
+
+    \item \textbf{Free variables.} All occurrences of the same free variable are renamed consistently, while distinct free variables receive distinct names. Each renaming represents an assumed correspondence between external bindings in the source and bundled code.
 \end{enumerate}
 
-Figure~\ref{fig:source-match} illustrates the criterion. Renaming the parameters \texttt{ready} and \texttt{x} to \texttt{a} and \texttt{v}, and the free helper \texttt{emit} to \texttt{e}, preserves the structure of the source function. Rewriting the conditional call as a short-circuit expression and expressing the function in arrow form then yields the bundled definition.
+Let $\mathrm{ast}(f)$ denote the abstract syntax tree (AST) of function $f$, and $\rightsquigarrow^{*}$ denote zero or more semantics-preserving rewrites under the applicable build configuration. We define the source-matching criterion as follows:
+
+\[
+\mathrm{SourceMatch}(b,s)
+\iff
+\exists \rho \in \mathcal{R}(s):
+\rho(\mathrm{ast}(s))
+\rightsquigarrow^{*}
+\mathrm{ast}(b).
+\]
+
+In other words, a bundled function matches a source function if its AST can be obtained from the source function through admissible variable renaming and semantics-preserving rewrites. Figure~\ref{fig:source-match} illustrates such a transformation. Note that this formulation abstracts the effects of bundling rather than prescribing the actual sequence of transformations performed by bundlers.
+
+% For a source function $s$, let $\mathcal{R}(s)$ be the set of renamings that satisfy the binding conditions below. For each $\rho\in\mathcal{R}(s)$, the expression $\rho(\operatorname{ast}(s))$ denotes the abstract syntax tree (AST) of $s$ after applying $\rho$. We write $f\rightsquigarrow g$ for one function rewrite that preserves semantics under the given build configuration, and $\rightsquigarrow^{*}$ for zero or more such rewrites. For $b\in\mathcal{B}$ and $s\in\mathcal{S}$, we define
+% \[
+%   \mathsf{SourceMatch}(b,s)
+%   \quad\Longleftrightarrow\quad
+%   \exists\,\rho\in\mathcal{R}(s).\;
+%   \rho\bigl(\operatorname{ast}(s)\bigr)
+%   \mathrel{\rightsquigarrow^{*}} \operatorname{ast}(b).
+% \]
+% Namely, $s$ is a source match for $b$ if some admissible renaming of $s$, followed by zero or more rewrites, yields exactly the AST of $b$, ignoring formatting and comments.
+
+% An admissible renaming $\rho\in\mathcal{R}(s)$ changes only variable names and satisfies two conditions.
+% \begin{enumerate}
+% \item \textit{Bound variables.} For each parameter or local declaration in $s$, $\rho$ renames the declaration together with every use that refers to it. Each use must still refer to the same declaration after renaming.
+% \item \textit{Free variables.} For each variable supplied by the surrounding program, $\rho$ replaces every free occurrence of its name with the same free name. Distinct free names receive distinct replacements. Each replacement expresses an assumed correspondence between bindings in the source and bundled programs.
+% \end{enumerate}
+
+% Figure~\ref{fig:source-match} illustrates the criterion. Renaming the parameters \texttt{ready} and \texttt{x} to \texttt{a} and \texttt{v}, and the free helper \texttt{emit} to \texttt{e}, preserves the structure of the source function. Rewriting the conditional call as a short-circuit expression and expressing the function in arrow form then yields the bundled definition.
 
 \begin{figure}[htbp]
 \centering
@@ -69,45 +99,46 @@ Figure~\ref{fig:source-match} illustrates the criterion. Renaming the parameters
 \newcommand{\freeid}[1]{\textcolor{matchFree}{#1}}
 \tikzset{match diagram/.style={x=.0099\linewidth,y=-1pt,text=matchInk,
   entry/.style={anchor=north west,inner sep=0pt,align=left},
-  stage/.style={entry,font=\small\sffamily\bfseries},
-  code/.style={entry,font=\small\ttfamily},
+  stage/.style={entry,font=\footnotesize\sffamily\bfseries},
+  code/.style={entry,font=\footnotesize\ttfamily},
   detail/.style={entry,font=\footnotesize\sffamily},
   edge/.style={-{Stealth[length=3.3pt]},draw=matchInk,line width=.55pt}}}
 \begin{tikzpicture}[match diagram]
-\foreach \l/\r in {0/30,35/65,70/100}{
-  \fill[matchCool,rounded corners=2pt] (\l,18) rectangle (\r,94);
-  \draw[matchLine] (\l,36) -- (\r,36);
+\foreach \l/\r in {0/28,33/61,66/94}{
+  \fill[matchCool,rounded corners=2pt] (\l,18) rectangle (\r,86);
+  \draw[matchLine] (\l,34) -- (\r,34);
 }
 \node[stage] at (2,22) {Source $s$};
-\node[stage] at (37,22) {Renamed source $\rho(s)$};
-\node[stage] at (72,22) {Bundle $b$};
-\node[code] at (2,42) {function(\boundid{ready}, \boundid{x}) \{\\
+\node[stage] at (35,22) {Renamed source $\rho(s)$};
+\node[stage] at (68,22) {Bundle $b$};
+\node[code] at (2,39) {function(\boundid{ready}, \boundid{x}) \{\\
   \hspace*{1em}if (\boundid{ready})\\
   \hspace*{2em}\freeid{emit}(\boundid{x});\\
   \}};
-\node[code] at (37,42) {function(\boundid{a}, \boundid{v}) \{\\
+\node[code] at (35,39) {function(\boundid{a}, \boundid{v}) \{\\
   \hspace*{1em}if (\boundid{a})\\
   \hspace*{2em}\freeid{e}(\boundid{v});\\
   \}};
-\node[code] at (72,42) {(\boundid{a}, \boundid{v}) => \{\\
+\node[code] at (68,39) {(\boundid{a}, \boundid{v}) => \{\\
   \hspace*{1em}\boundid{a} \&\& \freeid{e}(\boundid{v});\\
   \}};
-\draw[edge] (30.5,57) -- (34.5,57);
-\draw[edge] (65.5,57) -- (69.5,57);
-\node[detail,anchor=north] at (32.5,99) {\boundid{\textbf{Bound Variables}}\quad \texttt{ready} $\mapsto$ \texttt{a},\quad \texttt{x} $\mapsto$ \texttt{v}};
-\node[detail,anchor=north] at (32.5,111) {\freeid{\textbf{Free Variable}}\quad \texttt{emit} $\mapsto$ \texttt{e}};
-\node[detail,anchor=north] at (67.5,99) {\textbf{Rewrite}\quad \texttt{if} $\rightsquigarrow$ \texttt{\&\&}};
+\draw[edge] (28.5,57) -- (32.5,57);
+\draw[edge] (61.5,57) -- (65.5,57);
+\node[detail,anchor=north] at (30.5,90) {\boundid{\textbf{Bound Variables}}\quad \texttt{ready} $\mapsto$ \texttt{a},\quad \texttt{x} $\mapsto$ \texttt{v}};
+\node[detail,anchor=north] at (30.5,101) {\freeid{\textbf{Free Variable}}\quad \texttt{emit} $\mapsto$ \texttt{e}};
+\node[detail,anchor=north] at (63.5,90) {\textbf{Rewrite}\quad \texttt{if} $\rightsquigarrow$ \texttt{\&\&}};
 \end{tikzpicture}
 \caption{A bundle process example. The source function $s$ becomes the bundled function $b$ through variable renaming followed by semantics-preserving rewrites.}
 \label{fig:source-match}
 \end{figure}
 
 
+However, satisfying the source-matching criterion does not necessarily establish the actual source identity of a bundled function. Multiple source functions may satisfy this criterion, particularly when their bodies differ only in references to external bindings. As illustrated in Figure~\ref{fig:source-match-ambiguity}, two source functions invoking \texttt{push(x)} and \texttt{pull(x)}, respectively, may both match the bundled function \texttt{v => p(v)} under different assumptions about the binding of \texttt{p}.
 
 
 
 
-The main limitation of above formalization concerns free variables---an extracted function body shows how a free variable is used, but its binding is determined by the enclosing scope. Take Figure~\ref{fig:source-match-ambiguity} as an example, suppose $b$ originates from $s_1$, so \texttt{p} refers to \texttt{push}. Comparing $b$ with $s_1$ admits the renaming $\texttt{push}\mapsto\texttt{p}$. However, comparing the same $b$ with $s_2$ also admits $\texttt{pull}\mapsto\texttt{p}$. The two source functions perform different operations (\texttt{push} and \texttt{pull}), yet both can yield the same bundled body. Without the enclosing scope to identify which operation \texttt{p} denotes, the matching criterion can therefore accept an incorrect source counterpart for a bundled function.
+% The main limitation of above formalization concerns free variables---an extracted function body shows how a free variable is used, but its binding is determined by the enclosing scope. Take Figure~\ref{fig:source-match-ambiguity} as an example, suppose $b$ originates from $s_1$, so \texttt{p} refers to \texttt{push}. Comparing $b$ with $s_1$ admits the renaming $\texttt{push}\mapsto\texttt{p}$. However, comparing the same $b$ with $s_2$ also admits $\texttt{pull}\mapsto\texttt{p}$. The two source functions perform different operations (\texttt{push} and \texttt{pull}), yet both can yield the same bundled body. Without the enclosing scope to identify which operation \texttt{p} denotes, the matching criterion can therefore accept an incorrect source counterpart for a bundled function.
 
 
 
@@ -122,45 +153,44 @@ The main limitation of above formalization concerns free variables---an extracte
 \newcommand{\freeid}[1]{\textcolor{matchFree}{#1}}
 \tikzset{match diagram/.style={x=.0099\linewidth,y=-1pt,text=matchInk,
   entry/.style={anchor=north west,inner sep=0pt,align=left},
-  stage/.style={entry,font=\small\sffamily\bfseries},
-  code/.style={entry,font=\small\ttfamily},
+  stage/.style={entry,font=\footnotesize\sffamily\bfseries},
+  code/.style={entry,font=\footnotesize\ttfamily},
   detail/.style={entry,font=\footnotesize\sffamily},
   edge/.style={-{Stealth[length=3.3pt]},draw=matchInk,line width=.55pt}}}
 \begin{tikzpicture}[match diagram]
-\foreach \l/\r in {0/29,35.5/64.5,71/100}{
-  \fill[matchWarm,rounded corners=2pt] (\l,151) rectangle (\r,219);
-  \draw[matchLine] (\l,169) -- (\r,169);
+\foreach \l/\r in {0/27,33.5/60.5,67/94}{
+  \fill[matchWarm,rounded corners=2pt] (\l,151) rectangle (\r,207);
+  \draw[matchLine] (\l,167) -- (\r,167);
 }
 \node[stage] at (2,155) {Source $s_1$};
-\node[stage] at (37.5,155) {Bundle $b$};
-\node[stage] at (73,155) {Source $s_2$};
-\node[code] at (37.5,184) {\boundid{v} => \freeid{p}(\boundid{v})};
-\foreach \left/\param/\helper in {2/x/push,73/x/pull}{
-  \node[code] at (\left,176) {function(\boundid{\param}) \{\\
+\node[stage] at (35.5,155) {Bundle $b$};
+\node[stage] at (69,155) {Source $s_2$};
+\node[code] at (35.5,178) {\boundid{v} => \freeid{p}(\boundid{v})};
+\foreach \left/\param/\helper in {2/x/push,69/x/pull}{
+  \node[code] at (\left,172) {function(\boundid{\param}) \{\\
     \hspace*{1em}return \freeid{\helper}(\boundid{\param});\\
     \}};
 }
-\draw[edge] (29.5,189) -- node[midway,above=2pt,inner sep=0pt,font=\scriptsize\sffamily] {match} (35,189);
-\draw[edge] (70.5,189) -- node[midway,above=2pt,inner sep=0pt,font=\scriptsize\sffamily] {match} (65,189);
-\node[detail] at (2,225) {\freeid{\texttt{push} $\mapsto$ \texttt{p}} in the first scope};
-\node[detail] at (73,225) {\freeid{\texttt{pull} $\mapsto$ \texttt{p}} in the second scope};
+\draw[edge] (27.5,182) -- node[midway,above=2pt,inner sep=0pt,font=\scriptsize\sffamily] {match} (33,182);
+\draw[edge] (66.5,182) -- node[midway,above=2pt,inner sep=0pt,font=\scriptsize\sffamily] {match} (61,182);
+\node[detail] at (2,211) {\freeid{\texttt{push} $\mapsto$ \texttt{p}} in the first scope};
+\node[detail] at (69,211) {\freeid{\texttt{pull} $\mapsto$ \texttt{p}} in the second scope};
 \end{tikzpicture}
 \caption{Ambiguous source match. In independently minified scopes, \texttt{push} and \texttt{pull} can each become \texttt{p}. The function body alone cannot distinguish the two origins.}
 \label{fig:source-match-ambiguity}
 \end{figure}
 
-A pointer analysis could help identify the target of \texttt{p}, but it would add analysis cost and could still yield several possible targets. We therefore omit the enclosing context when comparing function bodies, and use function relationship graph to narrow the set of comparison candidates. As Section~\ref{sec:rq1} shows, ambiguity about external bindings accounted for less than 1.31\% precision loss. (\textsc{ReCall} overall matching precision reached 98.69\%). We consider this level of precision an acceptable tradeoff for avoiding the cost of resolving external bindings.
+Resolving all external bindings and establishing their correspondences between source and bundled code would require additional interprocedural analysis and potentially substantial computational overhead. Instead, \textsc{ReCall} treats source matching as evidence of a plausible correspondence and exploits relationships with already identified functions to constrain candidate identities. We introduce a graph representation to capture such relationships in Sec.~\ref{sec:formal-relation-graph}.
 
-
-
+% A pointer analysis could help identify the target of \texttt{p}, but it would add analysis cost and could still yield several possible targets. We therefore omit the enclosing context when comparing function bodies, and use function relationship graph to narrow the set of comparison candidates. As Sec.~\ref{sec:rq1} shows, ambiguity about external bindings accounted for less than 1.31\% precision loss. (\textsc{ReCall} overall matching precision reached 98.69\%). We consider this level of precision an acceptable tradeoff for avoiding the cost of resolving external bindings.
 
 
 \subsubsection{Function Relation Graph (FRG)}
 \label{sec:formal-relation-graph}
 
-To narrow the search for a bundled function's source, we use relationships among function definitions to guide the search from known matches to nearby unmatched functions. We define \emph{function relation graph} as a directed, edge-labeled graph $G=(V,E)$, where each vertex in $V$ represents a function-definition occurrence and $E\subseteq V\times K\times V$. We write $f\xrightarrow{k}g$ for an edge of kind $k\in K$ from $f$ to $g$. Several kinds of edge may connect the same pair of functions.
+As discussed in the previous section, function bodies alone may provide insufficient evidence for establishing function identities. Relationships with already identified functions can provide complementary evidence and constrain the candidate search space. While conventional call graphs capture calling relationships, they overlook other useful relationships arising from the first-class nature of JavaScript functions, such as argument passing and function references. We therefore introduce the \emph{function relation graph} (FRG) to capture a broader range of relationships between function definitions.
 
-Table~\ref{tab:function-relations} defines the six relation kinds in $K$.
+Formally, we define an FRG as a directed, edge-labeled graph $G = (V,E)$, where each vertex in $V$ represents a function-definition occurrence and $E \subseteq V \times K \times V$, with $K$ denoting the set of relation types. We write $f \xrightarrow{k} g$ to denote a directed edge of relation type $k \in K$ from function $f$ to function $g$. Multiple relation types may exist between the same pair of functions.
 
 \begin{table}[!htbp]
 \caption{The six relation kinds in the function relation graph.}
@@ -185,9 +215,31 @@ Source-order proximity & $g$ is one of the next two siblings of $f$. & \texttt{f
 \end{minipage}
 \end{table}
 
-We derive the first four relations using a flow-insensitive, inclusion-based pointer analysis. The analysis represents each function by its definition site. Let $\mathrm{Pt}(x)$ denote the set of abstract values associated with variable $x$. An assignment $y=x$ induces the constraint $\mathrm{Pt}(x)\subseteq\mathrm{Pt}(y)$, so function values propagate along chains of assignments until the constraints reach a fixed point. For each call or function reference, the analysis adds the corresponding edge only if it can resolve each required endpoint to exactly one function definition.
+As summarized in Table~\ref{tab:function-relations}, we define six relation types, organized into two categories:
 
-We derive the remaining two relations from the syntax tree and source order. These relations broaden the search and bring additional pairs into consideration. The graph identifies functions worth comparing, and the source-matching criterion guides the decision to pair them.
+\textbf{Semantic relations.}
+The first four relations capture interactions between function values, including function calls, argument passing, argument receiving, and function references. Unlike conventional calling relationships, these relations also capture interactions in which functions are manipulated as values without being directly invoked. Such relationships provide additional evidence for function recovery, particularly in callback-intensive JavaScript code.
+
+We extract these relations using a flow-insensitive, inclusion-based pointer analysis, which represents each function by its definition site. Let $\mathrm{Pt}(x)$ denote the set of abstract values associated with variable $x$. An assignment $y = x$ induces the inclusion constraint $\mathrm{Pt}(x) \subseteq \mathrm{Pt}(y)$. Function values propagate through these constraints until a fixed point is reached. To reduce ambiguity, we establish a relation only when each required endpoint can be resolved to a unique function definition.
+
+\textbf{Structural relations.}
+Semantic relations alone may provide insufficient connectivity for function recovery, particularly when functions have few explicit interactions or their references cannot be statically resolved. We therefore introduce two supplementary relations: lexical containment and source-order proximity. The former captures direct nesting between function definitions, while the latter exploits the observation that neighboring functions may retain their relative proximity after bundling. To limit the candidate search space, we restrict source-order proximity to the next two sibling functions. Both relations are directly extracted from the AST.
+
+Together, these six relations provide complementary evidence for function recovery. Rather than assuming that every relationship is preserved during bundling, \textsc{ReCall} uses preserved relationships to identify plausible candidate function pairs. Their correspondences are subsequently assessed using the source-matching criterion defined in the previous section. This design allows \textsc{ReCall} to broaden recovery coverage while avoiding exhaustive function-pair comparisons.
+
+
+% \subsubsection{Function Relation Graph (FRG)}
+% \label{sec:formal-relation-graph}
+
+% To narrow the search for a bundled function's source, we use relationships among function definitions to guide the search from known matches to nearby unmatched functions. We define \emph{function relation graph} as a directed, edge-labeled graph $G=(V,E)$, where each vertex in $V$ represents a function-definition occurrence and $E\subseteq V\times K\times V$. We write $f\xrightarrow{k}g$ for an edge of kind $k\in K$ from $f$ to $g$. Several kinds of edge may connect the same pair of functions.
+
+% Table~\ref{tab:function-relations} defines the six relation kinds in $K$.
+
+
+
+% We derive the first four relations using a flow-insensitive, inclusion-based pointer analysis. The analysis represents each function by its definition site. Let $\mathrm{Pt}(x)$ denote the set of abstract values associated with variable $x$. An assignment $y=x$ induces the constraint $\mathrm{Pt}(x)\subseteq\mathrm{Pt}(y)$, so function values propagate along chains of assignments until the constraints reach a fixed point. For each call or function reference, the analysis adds the corresponding edge only if it can resolve each required endpoint to exactly one function definition.
+
+% We derive the remaining two relations from the syntax tree and source order. These relations broaden the search and bring additional pairs into consideration. The graph identifies functions worth comparing, and the source-matching criterion guides the decision to pair them.
 
 
 
@@ -195,21 +247,29 @@ We derive the remaining two relations from the syntax tree and source order. The
 \subsubsection{Source Mapping Algorithm}
 \label{sec:formal-source-mapping}
 
-Let $G_S=(\mathcal S,E_S)$ and $G_B=(\mathcal B,E_B)$ be the source and bundled function relation graphs. We define an \emph{anchor set} $M\subseteq\mathcal B\times\mathcal S$ as the partial one-to-one mapping determined so far. Initially, $M=M_0$, where $M_0$ contains the pairs obtained by matching property operation graphs (POGs).
+Given the function relation graphs of the library source code $G_S = (\mathcal{S}, E_S)$ and the bundled code $G_B = (\mathcal{B}, E_B)$, we design an iterative algorithm that progressively recovers function identities by exploring relationships with already matched functions.
 
-Each anchor $(b_0,s_0)\in M$ guides the search for further matches. Starting at $s_0$ and $b_0$, we follow one edge of the same relation type in the same direction in each graph. The two functions reached in this way form a pair to compare. Formally, for an unmatched source function $s$, let $C_M(s)$ be the set of unmatched bundled functions $b$ admitted by either rule below. In both rules, $(b_0,s_0)\in M$ and $k$ denotes a relation type.
+Let $M \subseteq \mathcal{B} \times \mathcal{S}$ denote the partial one-to-one function mapping established so far, which we refer to as the anchor set. Initially, $M = M_0$, where $M_0$ contains high-confidence function pairs identified through POG matching.
+
+The key idea is to exploit corresponding relationships in the two FRGs to identify candidate function pairs. Given an existing anchor $(b_0,s_0) \in M$, we explore the neighborhoods of $s_0$ and $b_0$ in their respective graphs. If two unmatched functions share the same relation type and direction with respect to the corresponding anchors, they form a candidate pair. Formally, for an unmatched source function $s$, we define its candidate set $C_M(s)$ as the set of unmatched bundled functions $b$ satisfying either of the following conditions for some anchor $(b_0,s_0) \in M$ and relation type $k \in K$:
+
+% Let $G_S=(\mathcal S,E_S)$ and $G_B=(\mathcal B,E_B)$ be the source and bundled function relation graphs. We define an \emph{anchor set} $M\subseteq\mathcal B\times\mathcal S$ as the partial one-to-one mapping determined so far. Initially, $M=M_0$, where $M_0$ contains the pairs obtained by matching property operation graphs (POGs).
+
+% Each anchor $(b_0,s_0)\in M$ guides the search for further matches. Starting at $s_0$ and $b_0$, we follow one edge of the same relation type in the same direction in each graph. The two functions reached in this way form a pair to compare. Formally, for an unmatched source function $s$, let $C_M(s)$ be the set of unmatched bundled functions $b$ admitted by either rule below. In both rules, $(b_0,s_0)\in M$ and $k$ denotes a relation type.
 \[
 \underbrace{\frac{s_0\xrightarrow{k}s \qquad b_0\xrightarrow{k}b}{b\in C_M(s)}}_{\text{outgoing edges}}
 \qquad\qquad
 \underbrace{\frac{s\xrightarrow{k}s_0 \qquad b\xrightarrow{k}b_0}{b\in C_M(s)}}_{\text{incoming edges}}
 \]
-Thus, one supporting anchor suffices for membership in $C_M(s)$.
+% Thus, one supporting anchor suffices for membership in $C_M(s)$.
 
-Algorithm~\ref{alg:source-mapping} visits each unmatched source function $s$ and compares it with the bundled functions in $C_M(s)$. When $\mathsf{SourceMatch}(b,s)$ holds, the algorithm adds $(b,s)$ to $M$ and continues with the next source function. Each new anchor can expose further pairs for comparison. Since anchors are only added, an unchanged value of $|M|$ after a complete pass marks a fixed point. 
+% Algorithm~\ref{alg:source-mapping} presents the overall recovery procedure. For each unmatched source function $s$, the algorithm examines the bundled functions in $C_M(s)$ using the source-matching criterion defined in Sec.~\ref{sec:formal-source-match}. Once a candidate $b$ is accepted, the pair $(b,s)$ is added to $M$ and becomes a new anchor for subsequent exploration. To maintain the one-to-one mapping constraint, both functions are excluded from subsequent candidate matching. Since each newly established anchor may expose previously unexplored candidates, the algorithm repeats this process until no additional matches are found.
 
 \begin{algorithm}[htbp]
 \caption{Source Mapping Algorithm}
 \label{alg:source-mapping}
+\algtext*{EndFor}
+\algtext*{EndIf}
 \begin{algorithmic}[1]
 \Require Function relation graphs $G_S,G_B$ and initial POG matches $M_0$
 \Ensure Partial one-to-one mapping $M\subseteq\mathcal B\times\mathcal S$
@@ -219,8 +279,7 @@ Algorithm~\ref{alg:source-mapping} visits each unmatched source function $s$ and
   \ForAll{unmatched source functions $s\in\mathcal S$}
     \ForAll{$b\in C_M(s)$}
       \If{$\mathsf{SourceMatch}(b,s)$}
-        \State $M\gets M\cup\{(b,s)\}$
-        \State \textbf{break}
+        \State $M\gets M\cup\{(b,s)\}$\quad \textbf{break}
       \EndIf
     \EndFor
   \EndFor
@@ -228,3 +287,8 @@ Algorithm~\ref{alg:source-mapping} visits each unmatched source function $s$ and
 \State \Return $M$
 \end{algorithmic}
 \end{algorithm}
+
+Algorithm~\ref{alg:source-mapping} presents the overall recovery procedure using the source-matching criterion defined in Sec.~\ref{sec:formal-source-match}. In practice, determining whether $\mathrm{SourceMatch}(b,s)$ holds precisely is challenging. \textsc{ReCall} therefore approximates this criterion through a combination of normalized AST matching and LLM-based semantic comparison, as detailed in Sec.~\ref{sec:workflow-stage3}.
+
+% Algorithm~\ref{alg:source-mapping} visits each unmatched source function $s$ and compares it with the bundled functions in $C_M(s)$. When $\mathsf{SourceMatch}(b,s)$ holds, the algorithm adds $(b,s)$ to $M$ and continues with the next source function. Each new anchor can expose further pairs for comparison. Since anchors are only added, an unchanged value of $|M|$ after a complete pass marks a fixed point. 
+

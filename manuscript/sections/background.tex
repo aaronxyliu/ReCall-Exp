@@ -1,47 +1,61 @@
-\section{Background}
-\label{sec:background}
+\section{Background and Motivation}
 
-\subsection{JavaScript bundling and terminology}
-A JavaScript application typically consists of application modules and third-party packages connected by imports. A bundler starts from configured entry points, resolves dependencies, and constructs a module dependency graph. It then transforms and organizes the reachable code into deployable assets~\cite{webpackConcepts}. We use \emph{bundle} for the resulting JavaScript code and \emph{chunk} for a unit of code grouped for loading and emitted into output assets. A build can produce several chunks, for example to separate shared dependencies or defer loading. A \emph{module} is a dependency unit within this process; it need not retain a separate file or lexical boundary in the output.
+\subsection{JavaScript Bundling and Function Recovery}
 
-\paragraph{Module linking in emitted code.}
-Bundled code can contain application logic, library implementations, and bundler-generated \emph{runtime} code. The runtime connects modules through loading and initialization operations, using manifest information such as module identifiers~\cite{webpackManifest}. In a wrapped representation, a \emph{module factory} is a function that initializes a module, often receiving access to a module object, its exports, and a loader. A loader selects and initializes a module and returns its exports. An \emph{export getter} exposes a binding through an accessor. Consequently, a source import may become a chain of loader calls and property accesses. Another strategy, \emph{scope hoisting}, combines module bodies into a shared scope and connects them through lexical bindings~\cite{webpackConcatenation}. These representations can coexist within one build.
+Modern web applications typically consist of application code and third-party libraries organized into interconnected modules. During production builds, bundlers and minifiers introduce several transformations that complicate library function recovery. First, identifier renaming and code rewriting obscure the syntactic correspondence between source and bundled functions. Second, module reorganization replaces explicit imports and exports with runtime loading mechanisms or shared lexical bindings, complicating the reconstruction of function relationships. Finally, optimizations such as tree shaking and inlining may eliminate functions or alter their boundaries.
 
-\paragraph{Code transformations and recovery objects.}
-Bundling pipelines can also transpile syntax, remove unused exports through tree shaking, and minify code. Minification shortens identifiers and expressions; optimizations can inline calls or eliminate functions~\cite{webpackTreeShaking,terserOptions}. A \emph{function definition} is a static syntactic entity, including an anonymous callback or nested function. A \emph{bundled occurrence} is one emitted definition in a particular output file, not a runtime invocation. Its \emph{reference identity} identifies a definition in a versioned library reference. Several occurrences may correspond to the same reference identity, while an eliminated or fully inlined function may have no distinct emitted definition. Recovering an identity therefore differs from restoring the original source text or assigning an origin to every generated helper.
+In this work, we define \emph{library function recovery} as establishing correspondences between bundled functions and their original library definitions, given the deployed JavaScript code and the source code of identified library versions. We focus on transformations that preserve individual function boundaries, which, as shown in Sec.~\ref{sec:data-collection}, account for the vast majority of observed source--bundle function correspondences.
 
-\subsection{Challenges for function recovery}
-\label{sec:recovery-challenges}
-\paragraph{Loss of direct identity cues.}
-Names, file boundaries, and source expressions can change together. Textual equality is consequently too restrictive, while similarity alone can confuse helpers that implement common operations. Even identical bodies can originate from distinct definitions or library versions. Function recovery must distinguish a plausible behavioral match from evidence for a particular reference identity.
 
-\paragraph{Obscured relationships.}
-A function's surroundings can help disambiguate it, but imports and exports may survive only as runtime operations or flattened bindings. An analyzer that follows ordinary lexical calls can miss a target reached through a loader and export getter. Module membership alone does not establish which functions interact. Recovering useful context therefore requires interpreting the emitted binding and linking mechanisms.
+%% == LONG VERSION OF BACKGROUND ==
 
-\paragraph{Uneven evidence across functions.}
-A function with many distinctive operations can provide a useful structural fingerprint. Short helpers and callbacks may expose few such features, even when their bodies survive bundling. Their identities may depend more on surrounding functions and binding context, motivating recovery beyond individually distinctive functions.
+% Modern web applications typically consist of application code and third-party libraries organized into interconnected modules. Bundlers such as Webpack, Vite, and esbuild transform these modules into deployable JavaScript assets. During this process, several transformations complicate the identification of library functions.
 
-\subsection{Existing techniques and the remaining gap}
-\label{sec:background-prior-work}
-\paragraph{DEBUN: property-order fingerprints.}
-DEBUN introduces the \emph{property-order graph} (POG), which represents property operations and their ordering within a function. It uses property names and operation types, together with control-flow refinements, to obtain fingerprints that tolerate code transformations. Aggregating fingerprint matches supports library and version identification~\cite{kim2025debun}. For small functions, however, distinguishing structure can be sparse: DEBUN excludes functions with at most five lines of code from its fingerprint database to reduce small-function noise. This filter should not be interpreted as a guarantee of fingerprint uniqueness or transformation stability for every larger function.
+% \textbf{Identifier renaming and code rewriting.}
+% Minifiers shorten function and variable names and rewrite code into more compact forms. For example, an \texttt{if} statement may be transformed into a short-circuit expression, and multiple statements may be combined into a single expression. Although these transformations aim to preserve program behavior, they obscure the syntactic correspondence between deployed functions and their original source definitions.
 
-Our planned experiment measures the proportion of definitions meeting \textsc{ReCall}'s property-operation size criterion (Section~\ref{sec:pog-anchors}): \textbf{[TBD\%]}. \emph{The value, numerator, denominator, and cohort remain pending.} This criterion differs from DEBUN's line-count filter. It measures size eligibility, not fingerprint uniqueness, stability, or successful recovery.
+% \textbf{Module reorganization.}
+% Bundlers reorganize how modules are represented and interconnected. Depending on the bundler and its configuration, source modules may be enclosed in module factories, concatenated into a shared lexical scope, or distributed across multiple chunks. Consequently, explicit imports and exports in the original source code may be replaced by runtime loader calls, export getters, or direct variable references. These transformations make it difficult to reconstruct relationships between functions in deployed code.
 
-\paragraph{D-Bundlr: recovering structure for security analysis.}
-D-Bundlr transforms bundles to improve downstream static vulnerability analysis. Its prototype selects frontend packages modeled by CodeQL, often including security-relevant APIs. It combines lightweight static analysis for module dissection, library prediction using patterns, similarity, and GraphCodeBERT, and dynamic checks of predictions~\cite{xu2026dbundlr}. Its supported identities do not cover an unrestricted library function inventory. The published predictor omits anonymous functions, and individual-function verification requires manually supplied behavioral models. Its analyzer also targets webpack-specific bundle structures in the reported prototype.
+% \textbf{Function boundary changes.}
+% Optimizations such as tree shaking and function inlining may remove unused functions or incorporate their implementations into other functions. Other transformations may introduce new helper functions or alter existing function boundaries. Consequently, not every source function has a corresponding function definition in the deployed code, and not every deployed function originates from an individual source function.
 
-Our read-only audit of the pinned D-Bundlr artifact confirms that the individual-function verifier rejects a predicted identity when its behavioral model is absent~\cite{dbundlrVerifier}. This bounds individual-function acceptance even with a correct prediction. Whole-module recognition can still restore API context, so the restriction does not establish an end-to-end function-recovery rate.
+% In this work, we focus on \emph{library function recovery}: given the deployed JavaScript code of a web application and the source code of its identified third-party library versions, we aim to establish correspondences between bundled function definitions and their original library definitions. Our objective is to recover function identities rather than reconstruct their original source code. We focus on transformations that preserve individual function boundaries, which, as we show in Sec.~\ref{sec:data-collection}, account for the vast majority of cases observed in practice.
 
-\subsection{Our solution}
-\label{sec:our-solution}
-\textsc{ReCall} uses functions that are easy to identify to recover those whose bodies provide few clues to their origin. Its design builds on three observations.
 
-\paragraph{Distinctive functions provide reliable starting points.}
-Larger functions can contain enough property reads and writes for their ordering to distinguish one implementation from others. \textsc{ReCall} uses DEBUN's POG fingerprints to identify an initial set of high-confidence matches, which we call \emph{anchors}. To select an anchor, \textsc{ReCall} requires both functions to contain enough property operations and their shared fingerprint to identify a single eligible reference function within the candidate library.
+\subsection{Existing Techniques and Their Limitations}
 
-\paragraph{Function relationships narrow the search for short helpers.}
-A short helper may have the same body as a function in another library. Knowing which function calls the helper can distinguish the two. \textsc{ReCall} builds a function relation graph for each input, resolving relationships across module boundaries when possible. For example, if a reference function calls a helper and the caller already has a bundled match, \textsc{ReCall} searches the matched caller's neighborhood for the helper. Each newly accepted match can guide the search for additional functions.
+Existing web library identification techniques extract distinctive features from library code or runtime objects to identify libraries and their versions~\cite{liu2023ptdetector,rack2023bundling,kim2025debun,liu2026ptv,xu2026dbundlr,swierzy2026insecure}. While their results provide the reference library versions needed for function recovery, they do not establish comprehensive function-level correspondences. Several existing techniques offer promising foundations for addressing this problem, but each has limitations.
 
-\paragraph{The transformation determines how to compare candidate bodies.}
-Within a candidate neighborhood, \textsc{ReCall} first compares normalized abstract syntax trees (ASTs), allowing consistent variable renaming. More extensive rewrites, such as expressing a branch as a Boolean expression, can obscure a correspondence even after normalization. When the AST check finds no match, \textsc{ReCall} ranks candidates with compatible graph relationships and asks a large language model (LLM) to compare the computations in the highest-ranked bodies. POG matching exploits the richer structure of functions with many property operations. LLM validation complements it on short helpers, whose fingerprints may offer little evidence but whose bodies are compact enough to compare directly. Restricting validation to a few plausible candidates limits model calls and gives each judgment a structural basis.
+\textbf{Structural fingerprinting.}
+DEBUN~\cite{kim2025debun} introduces property-order graphs (POGs), which capture property operations and their ordering within functions to construct fingerprints that tolerate common bundling transformations. However, many functions contain insufficient property operations to produce distinctive fingerprints. To understand this, we conducted a preliminary study on ten open-source web applications. We extracted POG fingerprints for their functions and observed that over half of the functions share their fingerprints with at least one other function, making them indistinguishable through POG matching alone. We found that functions with more property operations tend to have larger bodies and more distinctive fingerprints, as evidenced by a lower proportion of non-unique fingerprints. This finding reveals an interesting opportunity: functions that are difficult to distinguish through structural fingerprinting tend to have smaller bodies, making them potentially inexpensive to analyze using LLMs.
+
+\textbf{Learning-based function identification.}
+D-Bundlr~\cite{xu2026dbundlr} recovers library-related information from bundled JavaScript to facilitate downstream security analysis. It employs a fine-tuned GraphCodeBERT classifier to predict function identities and uses manually supplied behavioral models for individual-function verification. However, its predefined classification labels and behavioral models limit its applicability to general-purpose function recovery across diverse libraries.
+
+\textbf{General-purpose code matching.}
+Another natural approach is to directly compare source and bundled functions using normalized ASTs, code embeddings, or LLMs. However, structural matching can fail when bundling rewrites function bodies, while similarity-based matching may confuse distinct functions implementing similar computations. Even identical normalized bodies may originate from different source definitions due to differences in external bindings. Moreover, exhaustively comparing source and bundled functions introduces a prohibitively large search space for LLM-based semantic comparison.
+
+
+\subsection{Our Solution}
+
+Our preliminary study suggests that structural fingerprinting and LLM-based semantic comparison offer complementary strengths for function recovery. However, directly applying LLMs to unidentified functions remains expensive and potentially inaccurate due to the large candidate search space and the ambiguity of individual function bodies. We observe that although bundling may obscure function identities, relationships between functions can remain recoverable, providing complementary evidence for distinguishing functions and constraining candidate searches.
+
+Building on these observations, we design \textsc{ReCall} around a central idea: \uline{using functions that are easy to identify to guide the recovery of functions that are difficult to identify independently.} Specifically, \textsc{ReCall} uses distinctive POG fingerprints to establish initial anchors, constructs cross-module function relation graphs (FRGs) to identify relationally supported candidate pairs, and combines static matching with LLM-based semantic comparison to assess their correspondences. Each newly accepted match becomes an additional anchor, enabling iterative recovery without exhaustive function-pair comparisons.
+
+%% == LONG VERSION OF SOLUTION ==
+
+% Our preliminary study suggests that structural fingerprinting and LLM-based semantic comparison can complement each other. However, directly applying LLMs to unidentified functions remains expensive and potentially inaccurate due to the large candidate search space and the ambiguity of individual function bodies.
+
+% To address this problem, we make another key observation: although bundling may obscure individual function identities, relationships between functions can remain recoverable. These relationships provide complementary evidence for distinguishing functions with similar bodies and allow known function correspondences to constrain the search for unidentified functions. Based on this, we design \textsc{ReCall} around a central idea: \uline{using functions that are easy to identify to guide the recovery of functions that are difficult to identify independently.} Specifically, \textsc{ReCall} integrates the following three mechanisms:
+
+% \textbf{Fingerprint-based anchor identification.}
+% \textsc{ReCall} leverages POG fingerprints to establish high-confidence function correspondences, which serve as initial anchors for subsequent recovery.
+
+% \textbf{Relationship-guided exploration.}
+% \textsc{ReCall} introduces cross-module function relation graphs (FRGs) to capture relationships between functions in both source and bundled code. By interpreting bundler-specific module-linking mechanisms, it reconstructs function relationships across module and chunk boundaries.
+
+% \textbf{LLM-enhanced function matching.}
+% \textsc{ReCall} first employs normalized AST matching to efficiently resolve structurally equivalent functions. For unresolved functions, it uses code embeddings to rank candidates and an LLM to assess whether their differences can be explained by admissible variable renaming and semantics-preserving rewrites.
+
+% Each newly accepted match becomes a new anchor for subsequent exploration. Through this process, \textsc{ReCall} progressively recovers library function identities by exploiting the efficiency of structural fingerprinting, the contextual evidence provided by function relationships, and the flexibility of LLM-based semantic analysis, without requiring exhaustive function-pair comparisons.
