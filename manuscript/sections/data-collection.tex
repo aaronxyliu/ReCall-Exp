@@ -1,49 +1,63 @@
 \subsection{Ground-truth Dataset Construction}
 \label{sec:data-collection}
 
-We evaluate \textsc{ReCall} on web applications with source code publicly available on GitHub. Access to their source code and build configurations allows us to obtain library sources and generate source maps for establishing ground-truth correspondences between source and bundled functions.
+We construct a ground-truth dataset from open-source web applications on GitHub, whose source code and build configurations allow us to establish function-level correspondences between original library code and deployed JavaScript bundles.
 
-For each of seven bundler adopted by \textsc{ReCall}, we search GitHub for applications that use it and examine repositories in descending order of star count. We require each application to have a frontend page that builds and opens successfully and at least five production library dependencies. This process yields 35 repositories.
+\subsubsection{Subject Selection.}
+We consider seven widely used JavaScript bundlers: Webpack, Vite, esbuild, Rollup, Turbopack, Parcel, and Bun. For each bundler, we examine GitHub repositories using it in descending order of star count, requiring each application to have a frontend page that builds and opens successfully and at least five production library dependencies. This process yields 35 repositories. We randomly select up to ten production libraries from each repository, resulting in 282 library instances. We enable source-map generation in the production build configuration and collect the JavaScript files loaded upon opening each application's homepage, together with their corresponding source maps.
 
-For each repository, the ground-truth dataset is consisted of three components: \textbf{library source code}, \textbf{runtime intercepted JavaScript files}, and \textbf{ground-truth function mappings}. Given a repository, we first identify production libraries from project configuration files and randomly select up to ten per repository, yielding 282 library instances in total. Then, we manually enable source-map generation and verify that each application’s frontend opens successfully. Following prior work (CITE LATER), we capture JavaScript files loaded when the home page opens and retrieve their source maps from the build output. Our collection does not cover additional files whose loading requires page interactions.
+\subsubsection{Ground-truth Extraction.}
+Source maps record correspondences between code locations in bundled JavaScript and their original source code, allowing developers to debug deployed applications using their original code. We leverage this information to establish function-level correspondences. Specifically, we parse both source and bundled code into ASTs and associate each location recorded in the source map with its innermost enclosing function.
 
-Before establishing ground-truth mappings, we need to first discuss four special function transformations introduced by the build process that affect recovery: removal, addition, combination, and splitting. Removal eliminates source functions, for example through tree shaking, while addition introduces functions such as generated helpers or functions produced by factories. Removed functions are absent from the bundle, and added functions have no original source counterpart to recover. Recovery is therefore not meaningful in either case, and we exclude both from the recovery evaluation.
+To ensure labeling reliability, we establish a function correspondence only when there is sufficient mapping evidence and both functions uniquely correspond to each other. We examine two complementary types of evidence: mappings between informative tokens within function bodies and mappings across entire function definitions. A function pair is accepted if it satisfies the evidence and uniqueness requirements of either rule. This conservative strategy prioritizes labeling reliability over completeness by rejecting ambiguous correspondences rather than selecting the most frequently supported candidate. This process yields 58,128 one-to-one function pairs.
 
-Combination and splitting can preserve program behavior while breaking the function-level semantic equivalence on which \textsc{ReCall} relies. To assess their impact on \textsc{ReCall}’s applicability, we estimate the frequency of them using source-map relationship: one-to-many correspondences indicate splitting, many-to-one correspondences indicate combination, and source functions without any mapped bundled counterpart indicate removal. We omit addition because generated library functions are difficult to distinguish from application code.
+To validate their correctness, we randomly sample 300 pairs and arrange two master students to inspect them with the assistance of Codex. They identify no semantic differences inconsistent with bundling transformations or other evidence of incorrect correspondences. 
 
-Our source-map analysis shows that one-to-one correspondences dominate the observed category counts across the 35 repositories. We identify 1,835 split candidates (2.49\%), 1,319 combine candidates (1.79\%), and 12,438 remove candidates (16.87\%), alongside 58,128 one-to-one function pairs (78.85\%). The relatively small shares of split and combine candidates suggest that boundary-changing transformations have a limited impact on \textsc{ReCall}’s applicability. As a result, we can safely construct the ground-truth dataset using \textbf{only one-to-one mappings}, assuming that each bundled function has exactly one correct source-function counterpart in our experiments and vice versa, and leave boundary-changing transformation cases for future work.
+% We use source maps to establish function-level correspondences between source and bundled code. Specifically, we parse both the bundled code and the library source code embedded in the source maps, and associate each mapped position with its innermost enclosing function. This ensures that mappings associated with nested functions do not contribute evidence to their enclosing functions.
 
-Table~\ref{tab:rq1-dataset-bundlers} summarizes the collected dataset which will be used throughout RQ1 to RQ3.
+% To minimize labeling ambiguity, we adopt two complementary acceptance rules based on \emph{mutual uniqueness}:
 
-\begin{table}[htbp]
-\caption{Ground-truth dataset for library function recovery evaluation, grouped by bundler.}
-\label{tab:rq1-dataset-bundlers}
-\centering
-\small
-\renewcommand{\arraystretch}{1.10}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{0.9\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
-\toprule
-\textbf{Bundler} &
-\multicolumn{1}{c}{\begin{tabular}[c]{@{}c@{}}\textbf{Bundler}\\\textbf{Market Share}\footnotemark\end{tabular}} &
-\multicolumn{1}{c}{\begin{tabular}[c]{@{}c@{}}\textbf{\# Collected}\\\textbf{Repos}\end{tabular}} &
-\multicolumn{1}{c}{\begin{tabular}[c]{@{}c@{}}\textbf{\# Lib}\\\textbf{Instances}\end{tabular}} &
-\multicolumn{1}{c}{\begin{tabular}[c]{@{}c@{}}\textbf{\# Ground-truth}\\\textbf{Function Pairs}\end{tabular}} &
-\multicolumn{1}{c}{\begin{tabular}[c]{@{}c@{}}\textbf{Avg. \# Pairs}\\\textbf{per Lib}\end{tabular}} \\
-\midrule
-Webpack & 22.89\% & 8 & 75 & 19,055 & 254.1 \\
-Vite & 22.11\% & 8 & 79 & 19,630 & 248.5 \\
-esbuild & 14.21\% & 6 & 41 & 5,208 & 127.0 \\
-Rollup & 12.37\% & 3 & 9 & 1,062 & 118.0 \\
-Turbopack & 7.37\% & 6 & 60 & 8,605 & 143.4 \\
-Parcel & 6.84\% & 2 & 9 & 2,880 & 320.0 \\
-Bun & 6.58\% & 2 & 9 & 1,688 & 187.6 \\
-\midrule
-\textbf{Total} & \textbf{92.37\%} & \textbf{35} & \textbf{282} & \textbf{58,128} & \textbf{206.1} \\
-\bottomrule
-\end{tabular*}
-\end{table}
-\footnotetext{Bundler market shares are approximated by normalizing the usage figures reported in the JS build-tools survey (Footnote~\ref{fn:bundler-usage-survey}). Under this approximation, the seven listed bundlers account for 92.37\% of the market.}
+% \begin{itemize}[label={\scriptsize\textbullet},leftmargin=1.15em,labelsep=0.4em,topsep=2pt,itemsep=1pt,parsep=0pt,partopsep=0pt]
+%     \item \textbf{Body-based matching.} A source--bundle function pair must have at least one mapping connecting informative tokens within both function bodies, with at least two distinct supporting token positions on each side. The pair is rejected if body-level evidence connects either function to another function or indicates an unresolved counterpart.
+%     \item \textbf{Full-span matching.} We consider mappings across the entire function span, including function headers and structural tokens. A pair is accepted only if at least two distinct original source positions support the correspondence and neither function has a competing or unresolved counterpart under this rule.
+% \end{itemize}
+
+
+% We retain pairs accepted by either rule and verify that their union satisfies the one-to-one mapping constraint. Unlike majority-based matching, reciprocal uniqueness rejects conflicting correspondences regardless of their relative amounts of supporting evidence. The resulting dataset contains 58,128 function pairs, of which 48,504 satisfy both rules, 7,582 satisfy only the body-based rule, and 2,042 satisfy only the full-span rule.
+
+\subsubsection{Applicability Analysis.}
+As defined in Sec.~\ref{sec:formal-source-match}, \textsc{ReCall} targets transformations that preserve individual function boundaries. To assess the applicability of this formulation, we examine source-map-derived correspondence patterns beyond one-to-one mappings. One-to-many and many-to-one correspondences indicate potential function splitting and combination, respectively, while source functions without mapped bundled counterparts indicate potential removals. Newly generated functions are excluded from this analysis because they are difficult to distinguish from application code.
+
+Across the 35 repositories, we identify 58,128 one-to-one function pairs (78.85\%), 12,438 potential removals (16.87\%), 1,835 potential splits (2.49\%), and 1,319 potential combinations (1.79\%). These results suggest that boundary-preserving transformations dominate the observed correspondence patterns, supporting our focus on one-to-one function recovery. Table~\ref{tab:overall-performance} summarizes the dataset.
+
+% \begin{table}[htbp]
+% \caption{Ground-truth dataset for library function recovery evaluation, grouped by bundler.}
+% \label{tab:rq1-dataset-bundlers}
+% \centering
+% \small
+% \setlength{\tabcolsep}{3pt}
+% \begin{tabular*}{0.9\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+% \toprule
+% \textbf{Bundler} &
+% \multicolumn{1}{c}{\begin{tabular}[c]{@{}c@{}}\textbf{Bundler}\\\textbf{Market Share}\footnotemark\end{tabular}} &
+% \multicolumn{1}{c}{\begin{tabular}[c]{@{}c@{}}\textbf{\# Collected}\\\textbf{Repos}\end{tabular}} &
+% \multicolumn{1}{c}{\begin{tabular}[c]{@{}c@{}}\textbf{\# Lib}\\\textbf{Instances}\end{tabular}} &
+% \multicolumn{1}{c}{\begin{tabular}[c]{@{}c@{}}\textbf{\# Ground-truth}\\\textbf{Function Pairs}\end{tabular}} &
+% \multicolumn{1}{c}{\begin{tabular}[c]{@{}c@{}}\textbf{Avg. \# Pairs}\\\textbf{per Lib}\end{tabular}} \\
+% \midrule
+% Webpack & 22.89\% & 8 & 75 & 19,055 & 254.1 \\
+% Vite & 22.11\% & 8 & 79 & 19,630 & 248.5 \\
+% esbuild & 14.21\% & 6 & 41 & 5,208 & 127.0 \\
+% Rollup & 12.37\% & 3 & 9 & 1,062 & 118.0 \\
+% Turbopack & 7.37\% & 6 & 60 & 8,605 & 143.4 \\
+% Parcel & 6.84\% & 2 & 9 & 2,880 & 320.0 \\
+% Bun & 6.58\% & 2 & 9 & 1,688 & 187.6 \\
+% \noalign{\vskip-.5\lightrulewidth\hrule height\lightrulewidth\vskip-.5\lightrulewidth}
+% \tablesummarycell{Total} & \tablesummarycell{92.37\%} & \tablesummarycell{35} & \tablesummarycell{282} & \tablesummarycell{58,128} & \tablesummarycell{206.1} \\
+% \bottomrule
+% \end{tabular*}
+% \end{table}
+% \footnotetext{Bundler market shares are approximated by normalizing the usage figures reported in the JS build-tools survey (Footnote~\ref{fn:bundler-usage-survey}). Under this approximation, the seven listed bundlers account for 92.37\% of the market.}
 
 
 
