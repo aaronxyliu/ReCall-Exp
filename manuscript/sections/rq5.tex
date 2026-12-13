@@ -1,5 +1,111 @@
-\subsection{RQ5: How does \textsc{ReCall} benefit downstream security analysis?}
+\subsection{RQ5: How could \textsc{ReCall} benefit downstream security analysis?}
 \label{sec:rq5}
+
+\textcolor{red}{[Experiment not finished.]} 
+
+Existing security analyzers may identify security issues in
+library source code but fail to identify their counterparts
+in bundled JavaScript, as bundling obscures function identities
+and introduces additional analysis complexity.
+We investigate whether the function correspondences recovered
+by \textsc{ReCall} facilitate the reuse of source-level
+security analysis results on bundled JavaScript.
+
+\subsubsection{Experimental Design}
+
+We employ CodeQL, a widely used static security analyzer,
+and reuse the library source code and bundled JavaScript
+collected in RQ1. We first apply CodeQL's JavaScript security
+queries to the reference library source code and associate
+each reported alert with its innermost enclosing function.
+To focus on function-level security information, we represent
+each alert as a pair consisting of a function identity and
+a security rule identifier, removing duplicate pairs.
+
+We then apply the same security queries to the bundled
+JavaScript to establish a baseline for direct security
+analysis. Using the function correspondences produced by
+POG-Unique and \textsc{ReCall}, we transfer source-level
+alerts to their identified bundled counterparts and combine
+them with the alerts reported by direct bundle analysis.
+For evaluation, we use the ground-truth function correspondences
+constructed in Sec.~4.1 to establish an oracle of correctly
+localized source-level alerts.
+
+\textbf{Evaluation metrics.}
+We measure three aspects of security alert localization:
+\emph{alert recovery rate}, the proportion of oracle alerts
+identified by each approach;
+\emph{missed-alert restoration rate}, the proportion of
+oracle alerts missed by direct bundle analysis that are
+successfully localized through function recovery; and
+\emph{transfer precision}, the proportion of evaluable
+transferred alerts assigned to the correct bundled functions.
+Following RQ1, a transferred alert is evaluable if at least
+one endpoint of its underlying function correspondence
+appears in the ground truth.
+
+Note that this experiment evaluates the localization and
+reuse of existing security alerts rather than their validity
+as vulnerability reports. The transferred alerts indicate
+potential security issues that warrant further analysis.
+
+\subsubsection{Results and Analysis}
+
+Table~\ref{tab:security-application} summarizes the security
+alert localization results. CodeQL identifies [N] distinct
+function-level security alerts in the reference library
+source code, of which [N] have corresponding bundled
+functions in our ground truth.
+
+\begin{table}[t]
+\centering
+\caption{Security alert localization through function recovery.
+ARR denotes alert recovery rate, MRR denotes missed-alert
+restoration rate, and TP denotes transfer precision.}
+\label{tab:security-application}
+\small
+\renewcommand{\arraystretch}{1.0}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Recovered Alerts & ARR (\%) & MRR (\%) & TP (\%) \\
+\midrule
+CodeQL                    & & & -- & -- \\
+CodeQL + POG-Unique       & & &    &    \\
+CodeQL + \textsc{ReCall}  & & &    &    \\
+\midrule
+Oracle                    & & &    &    \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% The following discussion describes anticipated findings
+% and should be verified against the experimental results.
+
+\textbf{Function recovery facilitates the reuse of
+source-level security knowledge.}
+Direct security analysis of bundled JavaScript misses
+a considerable proportion of source-level alerts.
+By establishing correspondences between source and bundled
+functions, \textsc{ReCall} enables these alerts to be
+localized in deployed code without modifying the underlying
+security analyzer. This demonstrates the potential of
+function identity recovery to complement existing security
+analysis techniques.
+
+\textbf{Additional function recovery translates into
+practical security benefits.}
+Compared with POG-Unique, \textsc{ReCall} restores more
+security alerts missed by direct bundle analysis while
+maintaining comparable transfer precision. This suggests
+that the benefits of relationship-guided recovery extend
+beyond general-purpose function identification to the
+localization of security-sensitive functions.
+
+% Add a representative case study here if available.
+
+
 
 
 \par\medskip
@@ -7,7 +113,11 @@
 \node[fill=black!4, inner xsep=11pt, inner ysep=9pt,
       text width=\dimexpr\linewidth-22pt\relax, align=justify] (rqanswer) {%
 \textbf{Answer to RQ5}\par\smallskip
-\textsc{ReCall} can greatly enhance the downstream security analysis results.};
+\textsc{ReCall} facilitates the reuse of source-level
+security analysis results by accurately localizing security
+alerts missed by direct bundle analysis, demonstrating
+the practical value of function identity recovery for
+downstream security analysis.};
 \draw[black!45, line width=1.5pt]
   (rqanswer.north west) -- (rqanswer.south west);
 \end{tikzpicture}

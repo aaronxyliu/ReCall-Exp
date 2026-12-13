@@ -27,13 +27,13 @@ In this work, we define \emph{library function recovery} as establishing corresp
 
 Existing web library identification techniques extract distinctive features from library code or runtime objects to identify libraries and their versions~\cite{liu2023ptdetector,rack2023bundling,kim2025debun,liu2026ptv,xu2026dbundlr,swierzy2026insecure}. While their results provide the reference library versions needed for function recovery, they do not establish comprehensive function-level correspondences. Several existing techniques offer promising foundations for addressing this problem, but each has limitations.
 
-\textbf{Structural fingerprinting.}
+\subsubsection{Structural fingerprinting.}
 DEBUN~\cite{kim2025debun} introduces property-order graphs (POGs), which capture property operations and their ordering within functions to construct fingerprints that tolerate common bundling transformations. However, many functions contain insufficient property operations to produce distinctive fingerprints. To understand this, we conducted a preliminary study on ten open-source web applications. We extracted POG fingerprints for their functions and observed that over half of the functions share their fingerprints with at least one other function, making them indistinguishable through POG matching alone. We found that functions with more property operations tend to have larger bodies and more distinctive fingerprints, as evidenced by a lower proportion of non-unique fingerprints. This finding reveals an interesting opportunity: functions that are difficult to distinguish through structural fingerprinting tend to have smaller bodies, making them potentially inexpensive to analyze using LLMs.
 
-\textbf{Learning-based function identification.}
+\subsubsection{Learning-based function identification.}
 D-Bundlr~\cite{xu2026dbundlr} recovers library-related information from bundled JavaScript to facilitate downstream security analysis. It employs a fine-tuned GraphCodeBERT classifier to predict function identities and uses manually supplied behavioral models for individual-function verification. However, its predefined classification labels and behavioral models limit its applicability to general-purpose function recovery across diverse libraries.
 
-\textbf{General-purpose code matching.}
+\subsubsection{General-purpose code matching.}
 Another natural approach is to directly compare source and bundled functions using normalized ASTs, code embeddings, or LLMs. However, structural matching can fail when bundling rewrites function bodies, while similarity-based matching may confuse distinct functions implementing similar computations. Even identical normalized bodies may originate from different source definitions due to differences in external bindings. Moreover, exhaustively comparing source and bundled functions introduces a prohibitively large search space for LLM-based semantic comparison.
 
 
@@ -41,7 +41,9 @@ Another natural approach is to directly compare source and bundled functions usi
 
 Our preliminary study suggests that structural fingerprinting and LLM-based semantic comparison offer complementary strengths for function recovery. However, directly applying LLMs to unidentified functions remains expensive and potentially inaccurate due to the large candidate search space and the ambiguity of individual function bodies. We observe that although bundling may obscure function identities, relationships between functions can remain recoverable, providing complementary evidence for distinguishing functions and constraining candidate searches.
 
-Building on these observations, we design \textsc{ReCall} around a central idea: \uline{using functions that are easy to identify to guide the recovery of functions that are difficult to identify independently.} Specifically, \textsc{ReCall} uses distinctive POG fingerprints to establish initial anchors, constructs cross-module function relation graphs (FRGs) to identify relationally supported candidate pairs, and combines static matching with LLM-based semantic comparison to assess their correspondences. Each newly accepted match becomes an additional anchor, enabling iterative recovery without exhaustive function-pair comparisons.
+Building on these observations, we design \textsc{ReCall} around a central idea: \uline{using functions that are easy to identify to guide the recovery of functions that are difficult to identify independently.} Specifically, \textsc{ReCall} uses distinctive POG fingerprints to establish initial anchors, constructs cross-module function relation graphs (FRGs) to identify relationally supported candidate pairs, and combines static matching with LLM-based semantic comparison to assess their correspondences. 
+
+% Each newly accepted match becomes an additional anchor, enabling iterative recovery without exhaustive function-pair comparisons.
 
 %% == LONG VERSION OF SOLUTION ==
 

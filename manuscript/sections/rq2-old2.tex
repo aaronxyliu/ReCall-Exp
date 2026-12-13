@@ -1,0 +1,236 @@
+\subsection{RQ2: How does \textsc{ReCall} compare with existing recovery methods?}
+\label{sec:rq2}
+
+\subsubsection{Experimental Design}
+
+We compare \textsc{ReCall} with alternative function recovery
+techniques on the ground-truth dataset described in Sec.~\ref{sec:data-collection}.
+The baselines represent four different approaches to function
+recovery: structural matching, embedding-based matching,
+specialized function identification, and general-purpose
+coding agents.
+
+\textbf{Structural matching.}
+We construct four baselines using two structural representations:
+normalized ASTs and POG fingerprints.
+\emph{AST-Match} reports all source--bundle function pairs with
+identical normalized ASTs, using the normalization procedure
+described in Sec.~\ref{sec:workflow-stage3}.
+\emph{POG-Match} similarly reports function pairs with identical
+POG fingerprints extracted using DEBUN~\cite{kim2025debun}.
+To examine whether restricting matches to distinctive structural
+representations improves precision, we introduce two variants,
+\emph{AST-Unique} and \emph{POG-Unique}, which accept a pair only
+when its shared representation uniquely identifies both functions
+within their respective function sets.
+POG-Unique corresponds to the initial anchor construction stage
+of \textsc{ReCall}.
+
+\textbf{Embedding-based matching.}
+We employ JCE-0.5B~\cite{kryvosheieva2025efficient}, a code embedding model that achieves
+an average score of 78.72\% on the MTEB Code benchmark.
+We encode source and bundled functions into vector representations
+and select the bundled function with the highest cosine similarity
+for each source function.
+
+\textbf{Specialized function identification.}
+We compare \textsc{ReCall} with D-Bundlr~\cite{xu2026dbundlr},
+which employs a fine-tuned GraphCodeBERT classifier to identify
+library functions in bundled JavaScript.
+We use its predicted function identities to establish
+source--bundle correspondences.
+Since its released artifact targets Webpack bundles, we evaluate
+D-Bundlr on the eight Webpack repositories in our dataset.
+
+\textbf{General-purpose coding agent.}
+To investigate whether a general-purpose coding agent can
+accomplish function recovery without a specialized workflow,
+we employ Codex with GPT-6.2-Sol at high reasoning effort
+in a fresh CLI session (v0.169.0), with tool and network access.
+The agent receives a single task instruction specifying the
+input files, recovery objective, and required output format.
+We leave the design and implementation of the recovery
+strategy to the agent.
+
+\textbf{Evaluation metrics.}
+In addition to recovery rate and precision defined in Sec.~\ref{sec:rq1},
+we introduce two variants of precision to characterize different
+error patterns across recovery techniques.
+Since our ground truth establishes correspondences for only
+a subset of source and bundled functions, incorrect predictions
+may involve labeled functions on either or both sides.
+
+Formally, let $\mathcal{G}$ denote the ground-truth correspondence
+set and $M$ denote the predicted correspondence set.
+Let $\mathcal{S}_{\mathcal{G}}$ and $\mathcal{B}_{\mathcal{G}}$
+denote the sets of source and bundled functions appearing in
+$\mathcal{G}$, respectively.
+We define two subsets of predictions:
+\begin{equation}
+M_S = \{(b,s) \in M \mid s \in \mathcal{S}_{\mathcal{G}}\}, \qquad M_B = \{(b,s) \in M \mid b \in \mathcal{B}_{\mathcal{G}}\}.
+\end{equation}
+The three precision metrics are defined as:
+\begin{equation}
+P = \frac{|M \cap \mathcal{G}|}{|M_S \cup M_B|}, \qquad
+SP = \frac{|M \cap \mathcal{G}|}{|M_S|}, \qquad
+BP = \frac{|M \cap \mathcal{G}|}{|M_B|}.
+\end{equation}
+
+Here, $P$ denotes the overall precision defined in Sec.~\ref{sec:rq1},
+which accounts for all predictions evaluable against the
+ground truth.
+Labeled-source precision ($SP$) measures how accurately
+a technique locates the bundled counterparts of labeled
+source functions, whereas labeled-bundle precision ($BP$)
+measures how accurately it identifies the original definitions
+of labeled bundled functions.
+Although the three metrics share the same numerator,
+their denominators differ.
+Reporting $SP$ and $BP$ alongside $P$ allows us to examine
+error patterns that may be obscured by overall precision alone.
+
+We additionally report the cross-library misidentification
+rate (CLMR), defined as the proportion of reported
+correspondences that incorrectly associate functions
+from different libraries, and the total analysis time.
+
+
+\subsubsection{Results and Analysis}
+
+Table~\ref{tab:baseline-comparison} summarizes the comparison
+results.
+\textsc{ReCall} achieves a recovery rate of 92.07\% and an
+overall precision of 94.68\%, outperforming all baselines
+evaluated on the full dataset in both metrics.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of \textsc{ReCall} with alternative function
+recovery techniques.
+$SP$ and $BP$ denote labeled-source and labeled-bundle precision, respectively.}
+\label{tab:baseline-comparison}
+\small
+\renewcommand{\arraystretch}{1.0}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Method group & Method
+& Recovery (\%)
+& Precision (\%)
+& $SP$ (\%)
+& $BP$ (\%)
+& CLMR (\%)
+& Time (h:m:s) \\
+\midrule
+\multirow{4}{*}{Structural matching} & AST-Match
+& 62.79 & 2.41 & 13.30 & 2.64 & 14.10 & 00:16:27 \\
+& AST-Unique
+& 7.30 & 73.55 & \textbf{100.00} & 73.55 & 2.81 & 00:16:43 \\
+& POG-Match
+& 57.52 & 54.55 & 55.04 & 79.62 & 4.35 & 00:01:03 \\
+& POG-Unique
+& 50.78 & 94.56 & 94.75 & \textbf{98.86} & 0.89 & 00:01:05 \\
+Embedding-based & JCE-0.5B
+& 9.16 & 20.88 & 85.01 & 21.51 & 7.63 & 04:20:35 \\
+Specialized & D-Bundlr$^\dagger$
+& 1.30 & 47.88 & 87.02 & 48.44 & 2.34 & 00:21:58 \\
+Coding agent & Codex
+& 1.71 & 23.19 & 86.82 & 23.90 & 12.39 & 00:23:53 \\
+\midrule
+Hybrid & \textbf{ReCall}
+& \textbf{92.07}
+& \textbf{94.68}
+& 94.95
+& 98.03
+& \textbf{0.511}
+& 02:29:48 \\
+\bottomrule
+\multicolumn{7}{@{}l@{}}{\footnotesize
+$^\dagger$ Evaluated only on the eight Webpack repositories.}
+\end{tabular}
+\end{table}
+
+\textbf{Structural matching faces a trade-off between
+recovery and precision.}
+AST-Match achieves the highest recovery rate among the
+baselines (62.79\%), but its precision is only 2.41\%,
+indicating substantial ambiguity among normalized function
+bodies.
+Restricting matching to unique ASTs improves precision to
+73.55\%, but reduces recovery to 7.30\%.
+A similar trade-off is observed for POG-based matching:
+requiring unique fingerprints improves precision from
+54.55\% to 94.56\%, while reducing recovery from
+57.52\% to 50.78\%.
+These results demonstrate that structural representations
+alone provide insufficient evidence to distinguish a large
+proportion of functions reliably.
+
+Compared with POG-Unique, \textsc{ReCall} improves recovery
+by 41.29 percentage points while maintaining comparable
+precision and reducing CLMR from 0.89\% to 0.511\%.
+Moreover, normalized AST matching within \textsc{ReCall}
+achieves a precision of 96.05\% (Table~\ref{tab:rq1-stage}),
+substantially higher than that of exhaustive or unique AST
+matching.
+These results highlight the value of incorporating relational
+evidence to disambiguate structurally similar functions and
+recover identities beyond distinctive fingerprints.
+
+\textbf{Function-body similarity alone is insufficient
+for reliable recovery.}
+JCE-0.5B achieves an overall precision of 20.88\% and
+recovers only 9.16\% of the ground-truth pairs, despite
+requiring more analysis time than \textsc{ReCall}.
+Interestingly, its SP reaches 85.01\%, whereas its BP
+is only 21.51\%.
+This discrepancy indicates that many incorrect predictions
+involve unlabeled source functions and labeled bundled
+functions, causing these errors to be overlooked by
+source-side evaluation.
+Similar discrepancies are observed for AST-Unique,
+D-Bundlr, and Codex.
+These observations highlight the importance of evaluating
+correspondences from both sides when the ground truth is
+incomplete.
+In contrast, \textsc{ReCall} maintains high precision under
+both evaluation perspectives (94.95\% SP and 98.03\% BP).
+
+\textbf{Existing specialized techniques and general-purpose
+agents provide limited recovery coverage.}
+On the eight Webpack repositories, D-Bundlr achieves a recovery
+rate of 1.30\%, compared with 94.16\% achieved by \textsc{ReCall}.
+Its limited recovery coverage can be attributed in part to
+its predefined classification vocabulary, which targets a
+limited set of security-relevant functions rather than
+general-purpose library function recovery.
+
+Codex independently develops an AST-based matcher using
+heuristic fingerprints, achieving a recovery rate of 1.71\%
+and a precision of 23.19\%.
+We additionally instruct Codex to directly inspect source
+functions and identify their bundled counterparts, but
+the agent fails to complete the task across multiple attempts.
+Its progress reports suggest difficulties in handling the large
+candidate search space and identifying sufficient evidence
+for individual function correspondences.
+These results highlight the value of a specialized recovery
+workflow under our experimental setting.
+
+\par\medskip
+\noindent\begin{tikzpicture}
+\node[fill=black!4, inner xsep=11pt, inner ysep=9pt,
+      text width=\dimexpr\linewidth-22pt\relax, align=justify] (rqanswer) {%
+\textbf{Answer to RQ2}\par\smallskip
+\textsc{ReCall} substantially outperforms alternative techniques
+in recovery coverage while maintaining high precision.
+Compared with unique POG matching, it improves recovery by
+41.29 percentage points with comparable precision,
+demonstrating the benefits of relationship-guided recovery.};
+\draw[black!45, line width=1.5pt]
+  (rqanswer.north west) -- (rqanswer.south west);
+\end{tikzpicture}
+\par\medskip
+
+
+

@@ -1,28 +1,36 @@
-\subsection{RQ4: How does obfuscation affect \textsc{ReCall}’s performance?}
+\subsection{RQ4: How robust is \textsc{ReCall} to additional code transformations?}
 \label{sec:rq4}
 
 
-Beyond the variable renaming and semantics-preserving rewrites common in bundled JavaScript, some scripts use obfuscation to make their behavior harder to understand. For example, an obfuscator may move string literals into a shared array and replace their occurrences with array lookups. Obfuscation was rare in the wild studied by Skolka et al.~\cite{skolka2019anything}, appearing in only 0.67\% of the unique scripts they analyzed. Given this low prevalence, recovery under deliberate obfuscation is outside the design goals of \textsc{ReCall}. We nevertheless evaluate how well its default matching procedure performs on obfuscated bundles, without tuning it for this deobfuscation task. To do so, we transform the bundles with three freely available obfuscators used in prior work~\cite{jiang2026cascade,jiang2026obsmith,zhou2026obvious}: javascript-obfuscator, JS-Confuser, and Terser, with their default setting.
+Although \textsc{ReCall} targets transformations commonly introduced by JavaScript bundlers, deployed scripts may undergo additional minification or deliberate obfuscation. Skolka et al.~\cite{skolka} observed deliberate obfuscation in only 0.67\% of the unique scripts in their empirical study. Given its relatively low observed prevalence, deliberate obfuscation is not a primary design target of \textsc{ReCall}. Nevertheless, we investigate its robustness and limitations under more complex code transformations.
+
+We further transform the bundled code collected in RQ1 using three widely used JavaScript transformation tools: Terser, javascript-obfuscator, and JS-Confuser, with their default configurations. For each transformation setting, we regenerate the source maps and construct the corresponding ground truth following the same procedure described in Sec.~\ref{sec:data-collection}. We evaluate \textsc{ReCall} without adapting its recovery procedure or model prompt.
+
+% Beyond the variable renaming and semantics-preserving rewrites common in bundled JavaScript, some scripts use obfuscation to make their behavior harder to understand. For example, an obfuscator may move string literals into a shared array and replace their occurrences with array lookups. Obfuscation was rare in the wild studied by Skolka et al.~\cite{skolka2019anything}, appearing in only 0.67\% of the unique scripts they analyzed. Given this low prevalence, recovery under deliberate obfuscation is outside the design goals of \textsc{ReCall}. We nevertheless evaluate how well its default matching procedure performs on obfuscated bundles, without tuning it for this deobfuscation task. To do so, we transform the bundles with three freely available obfuscators used in prior work~\cite{jiang2026cascade,jiang2026obsmith,zhou2026obvious}: javascript-obfuscator, JS-Confuser, and Terser, with their default setting.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/rq4-stage-comparison.pdf}
-  \caption{Recovery and runtime of \textsc{ReCall} on unobfuscated bundles and bundles transformed by three obfuscators. Under obfuscation, POG matching stage recovers a much smaller share of function pairs, reducing overall recovery. More pairs require model validation, substantially increasing runtime.}
-  \label{fig:rq4-stage-comparison}
+  \caption{Stage-wise recovery contributions and analysis time of \textsc{ReCall} under additional minification and obfuscation.}
+  \label{fig:obfuscation-recovery}
 \end{figure}
 
-Figure~\ref{fig:rq4-stage-comparison} shows how obfuscation affects recovery across the 35 repositories and 282 library instances from RQ1. Overall recovery fell under all three obfuscators, reaching its lowest rate (50.14\%) on bundles transformed with JS-Confuser. The largest loss occurred at the POG matching stage. POG matching recovered far fewer function pairs, leaving fewer initial anchors from which FRG-based exploration could reach additional functions. Model validation recovered more pairs than it did on the unobfuscated bundles, but these gains only partly offset the loss of initial anchors. The additional model processing also increased the total runtime to roughly two to four times that of the unobfuscated run.
+\textbf{LLM validation partially compensates for the degradation of static matching.}
+Figure~\ref{fig:obfuscation-recovery} presents the recovery contribution of each matching stage and the corresponding analysis time. Overall recovery decreases under all three transformations, ranging from 50.1\% to 82.8\%. While the contribution of static matching decreases substantially, LLM validation recovers a considerably larger proportion of ground-truth pairs, contributing up to 57.0 percentage points of recovery under javascript-obfuscator, compared with 12.0 on the original bundles. This observation demonstrates the complementary value of LLM-based matching when structural features become less informative. However, the increased reliance on LLM validation also increases the analysis time by approximately 2.6--3.8 times.
 
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/rq4-precision-recall.pdf}
-  \caption{Precision and recall by \textsc{ReCall} stage under different obfuscators.}
-  \Description{Two aligned heatmaps compare four bundle conditions. POG precision ranges from 94.75 percent on unobfuscated bundles to 59.73 percent on JS-Confuser bundles. Model validation recall exceeds 97 percent in every condition.}
-  \label{fig:rq4-precision-recall}
+  \caption{CStage-specific precision and recall of \textsc{ReCall} under different code transformations. Recall is measured over the respective stage-specific evaluation sets.}
+  \Description{Two aligned heatmaps compare four bundle conditions. POG comprehensive precision ranges from 94.56 percent on unobfuscated bundles to 57.99 percent on JS-Confuser bundles. Model validation recall exceeds 97 percent in every condition.}
+  \label{fig:obfuscation-stages}
 \end{figure}
 
-Figure~\ref{fig:rq4-precision-recall} reports precision and recall at each stage of \textsc{ReCall}. Model validation maintained suprisingly similarly high precision and recall across the unobfuscated bundles and all three obfuscation settings, even though we used the same prompt throughout. AST matching retained high precision, so it could still resolve pairs reliably without model validation. Its low recall, however, limited the number of validation calls it could save. POG matching was the most sensitive to obfuscation. On bundles transformed with JS-Confuser, its precision fell to 59.7\% and its recall to 1.3\%. These results suggest that obfuscation disrupts the property-operation patterns on which POG fingerprints rely. The main challenge for recovery under obfuscation is therefore to identify function-level features that remain stable enough to produce a sufficiently large and reliable initial anchor set.
+\textbf{Establishing stable initial anchors is a key challenge for recovery under complex code transformations.}
+Figure~\ref{fig:obfuscation-stages} reveals substantial differences in the sensitivity of individual stages to additional transformations. POG matching suffers from reductions in both precision and recall, with initial anchor coverage dropping from 50.8\% to only 1.3\% under JS-Confuser. AST matching maintains relatively high precision but exhibits a substantial decline in recall. FRG exploration also becomes less effective. In contrast, LLM validation maintains relatively stable precision and recall on the candidate pairs reaching this stage, despite using the same prompt across all transformation settings.
+
+These results suggest that the limitations of \textsc{ReCall} under complex code transformations lie largely in structural matching and candidate discovery rather than semantic validation. In particular, the loss of reliable initial anchors restricts subsequent graph exploration, limiting opportunities for LLM validation. Therefore, developing a more transformation-resistant anchor matching strategy is a promising direction for extending \textsc{ReCall} to obfuscated and more extensively transformed JavaScript.
 
 
 \par\medskip
@@ -30,7 +38,7 @@ Figure~\ref{fig:rq4-precision-recall} reports precision and recall at each stage
 \node[fill=black!4, inner xsep=11pt, inner ysep=9pt,
       text width=\dimexpr\linewidth-22pt\relax, align=justify] (rqanswer) {%
 \textbf{Answer to RQ4}\par\smallskip
-Under obfuscation, \textsc{ReCall} maintains overall high precision, but its recovery rate drops. The main bottleneck is the sharp decline in correct initial anchors mathcing by POG fingerprint, which leaves much fewer starting points for graph exploration.};
+\textsc{ReCall} achieves recovery rates of 50.1\%--82.8\% under additional minification and obfuscation. While LLM validation remains relatively robust, the degradation of structural matching limits overall recovery, highlighting the importance of developing more transformation-resistant anchor matching strategies.};
 \draw[black!45, line width=1.5pt]
   (rqanswer.north west) -- (rqanswer.south west);
 \end{tikzpicture}
