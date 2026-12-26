@@ -1,111 +1,50 @@
-\subsection{RQ5: How could \textsc{ReCall} benefit downstream security analysis?}
+\subsection{RQ5: How does \textsc{ReCall} benefit downstream security analysis on websites?}
 \label{sec:rq5}
 
-\textcolor{red}{[Experiment not finished.]} 
+Prior work has shown that websites frequently deploy outdated JavaScript libraries with known vulnerabilities~\cite{lauinger2017libraries,xu2026dbundlr}. To illustrate how ReCall supports downstream security analysis, we consider taint analysis as a case study. Specifically, we leverage the recovered function identities to model potentially vulnerable library functions as additional taint sinks in CodeQL. We investigate how many security alerts CodeQL can report and whether these alerts can help uncover potential vulnerabilities in real-world websites.
 
-Existing security analyzers may identify security issues in
-library source code but fail to identify their counterparts
-in bundled JavaScript, as bundling obscures function identities
-and introduces additional analysis complexity.
-We investigate whether the function correspondences recovered
-by \textsc{ReCall} facilitate the reuse of source-level
-security analysis results on bundled JavaScript.
+\textbf{Experimental design.}
+We use DEBUN~\cite{kim2025debun} to identify bundled libraries on the homepages of the top 1,200 Tranco websites~\cite{rqTranco}. Cross-referencing the detected versions against the Snyk Vulnerability Database~\cite{rqSnyk} reveals 269 library instances affected by known vulnerabilities across 157 websites. We apply ReCall to these instances and designate recovered functions associated with known vulnerabilities as taint sinks. Our CodeQL queries track flows from externally controlled inputs (e.g., URLs and \texttt{postMessage} data) and DOM-derived values (e.g., element attributes and form inputs) to these sinks. We compare the resulting alerts using initial POG matches alone (POG-Match) and the full ReCall pipeline.
 
-\subsubsection{Experimental Design}
+\textbf{Results.}
+\textsc{ReCall} recovered 147,681 function mappings, averaging 70 seconds per library instance. POG matching, AST matching, and LLM validation contributed 23.95\%, 60.27\%, and 15.79\% of these mappings, respectively. With the full pipeline, the number of sinks rose from 140 to 491 (+250.7\%), and CodeQL alerts rose from 88 to 358 (+306.8\%, Fig.~\ref{fig:rq5-codeql-result}).
 
-We employ CodeQL, a widely used static security analyzer,
-and reuse the library source code and bundled JavaScript
-collected in RQ1. We first apply CodeQL's JavaScript security
-queries to the reference library source code and associate
-each reported alert with its innermost enclosing function.
-To focus on function-level security information, we represent
-each alert as a pair consisting of a function identity and
-a security rule identifier, removing duplicate pairs.
-
-We then apply the same security queries to the bundled
-JavaScript to establish a baseline for direct security
-analysis. Using the function correspondences produced by
-POG-Unique and \textsc{ReCall}, we transfer source-level
-alerts to their identified bundled counterparts and combine
-them with the alerts reported by direct bundle analysis.
-For evaluation, we use the ground-truth function correspondences
-constructed in Sec.~4.1 to establish an oracle of correctly
-localized source-level alerts.
-
-\textbf{Evaluation metrics.}
-We measure three aspects of security alert localization:
-\emph{alert recovery rate}, the proportion of oracle alerts
-identified by each approach;
-\emph{missed-alert restoration rate}, the proportion of
-oracle alerts missed by direct bundle analysis that are
-successfully localized through function recovery; and
-\emph{transfer precision}, the proportion of evaluable
-transferred alerts assigned to the correct bundled functions.
-Following RQ1, a transferred alert is evaluable if at least
-one endpoint of its underlying function correspondence
-appears in the ground truth.
-
-Note that this experiment evaluates the localization and
-reuse of existing security alerts rather than their validity
-as vulnerability reports. The transferred alerts indicate
-potential security issues that warrant further analysis.
-
-\subsubsection{Results and Analysis}
-
-Table~\ref{tab:security-application} summarizes the security
-alert localization results. CodeQL identifies [N] distinct
-function-level security alerts in the reference library
-source code, of which [N] have corresponding bundled
-functions in our ground truth.
-
-\begin{table}[t]
+\begin{figure}[htbp]
 \centering
-\caption{Security alert localization through function recovery.
-ARR denotes alert recovery rate, MRR denotes missed-alert
-restoration rate, and TP denotes transfer precision.}
-\label{tab:security-application}
-\small
-\renewcommand{\arraystretch}{1.0}
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-Method & Recovered Alerts & ARR (\%) & MRR (\%) & TP (\%) \\
-\midrule
-CodeQL                    & & & -- & -- \\
-CodeQL + POG-Unique       & & &    &    \\
-CodeQL + \textsc{ReCall}  & & &    &    \\
-\midrule
-Oracle                    & & &    &    \\
-\bottomrule
-\end{tabular}
-\end{table}
+\definecolor{rqpog}{HTML}{13786F}
+\definecolor{rqrecall}{HTML}{224D83}
+\begin{tikzpicture}[x=0.000595\linewidth,y=1pt,font=\footnotesize,
+  every node/.style={inner sep=0pt}]
+  \foreach \offset/\metric/\pog/\rec in {
+    0/Sinks/140/491,852/CodeQL alerts/88/358} {
+    \begin{scope}[shift={(\offset,0)}]
+      \pgfmathtruncatemacro{\gain}{\rec-\pog}
+      \pgfmathparse{(\gain/\pog)*100}\let\pct\pgfmathresult
+      \node[anchor=west,font=\small\bfseries] at (-215,0) {\metric};
+      \node[anchor=east,rqrecall,font=\footnotesize\bfseries] at (562,0)
+        {+\gain\ (+\pgfmathprintnumber[fixed,precision=1,fixed zerofill]{\pct}\%)};
+      \foreach \y/\method/\count/\shade in {-12/POG-Match/\pog/rqpog,-23/ReCall/\rec/rqrecall} {
+        \node[anchor=east] at (-20,\y) {\method};
+        \fill[\shade] (0,\y-3.7) rectangle (\count,\y+3.7);
+        \node[anchor=west,font=\footnotesize\bfseries] at (\count+13,\y) {\count};
+      }
+    \end{scope}
+  }
+  \draw[black!18] (598,5) -- (598,-27);
+\end{tikzpicture}
+\caption{CodeQL results with POG-Match and \textsc{ReCall}. Increases are relative to POG-Match.}
+\Description{Sinks increase from 140 to 491 (250.7 percent) and alerts from 88 to 358 (306.8 percent).}
+\label{fig:rq5-codeql-result}
+\end{figure}
 
-% The following discussion describes anticipated findings
-% and should be verified against the experimental results.
+\textbf{Manual inspection.}
+We randomly selected 100 alerts, and manually confirmed 37 plausible taint paths across seven libraries among the 358 alerts. CodeQL reported none of these paths with POG anchors alone.
 
-\textbf{Function recovery facilitates the reuse of
-source-level security knowledge.}
-Direct security analysis of bundled JavaScript misses
-a considerable proportion of source-level alerts.
-By establishing correspondences between source and bundled
-functions, \textsc{ReCall} enables these alerts to be
-localized in deployed code without modifying the underlying
-security analyzer. This demonstrates the potential of
-function identity recovery to complement existing security
-analysis techniques.
+\paragraph{Case 1: Regular Expression Denial of Service.} The first website provides statistical data, interactive charts, and market research reports. ReCall identifies a minified function \texttt{Os} as \texttt{parseHTML} from Vue 2.7.16, which is affected by CVE-2024-9506. Recovering its identity enables CodeQL to identify a data flow involving template compilation. If an attacker can control the template content, excessive computation during parsing could render the webpage unresponsive, preventing users from accessing statistical charts and reports.
 
-\textbf{Additional function recovery translates into
-practical security benefits.}
-Compared with POG-Unique, \textsc{ReCall} restores more
-security alerts missed by direct bundle analysis while
-maintaining comparable transfer precision. This suggests
-that the benefits of relationship-guided recovery extend
-beyond general-purpose function identification to the
-localization of security-sensitive functions.
+\paragraph{Case 2: Content Spoofing.}  The second website is a blogging and social networking platform where users publish posts and share images. ReCall identifies \texttt{wt} and \texttt{U} as \texttt{sanitizeSrcset\allowbreak PropertyValue} and \texttt{sanitizeSrcset} from AngularJS 1.8.2, respectively. These functions participate in image source sanitization associated with CVE-2024-8372. If an attacker can influence image source information, improper sanitization could allow misleading images to appear in blog posts, potentially undermining the authenticity of published content.
 
-% Add a representative case study here if available.
-
-
+Our analysis is limited to public avaliable bundled JavaScript. Establishing the exploitability of these potential vulnerabilities requires reasoning about runtime information, including DOM structures, application states, and input controllability, which falls outside the scope of this study.
 
 
 \par\medskip
@@ -113,11 +52,7 @@ localization of security-sensitive functions.
 \node[fill=black!4, inner xsep=11pt, inner ysep=9pt,
       text width=\dimexpr\linewidth-22pt\relax, align=justify] (rqanswer) {%
 \textbf{Answer to RQ5}\par\smallskip
-\textsc{ReCall} facilitates the reuse of source-level
-security analysis results by accurately localizing security
-alerts missed by direct bundle analysis, demonstrating
-the practical value of function identity recovery for
-downstream security analysis.};
+Across 157 websites, CodeQL reports 358 alerts with \textsc{ReCall} versus 88 with POG alone. All 37 manually confirmed paths are unique to the full pipeline in this comparison.};
 \draw[black!45, line width=1.5pt]
   (rqanswer.north west) -- (rqanswer.south west);
 \end{tikzpicture}

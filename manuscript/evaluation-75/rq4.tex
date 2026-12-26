@@ -1,0 +1,36 @@
+\subsection{RQ4: How robust is \textsc{ReCall} to additional code transformations?}
+\label{sec:rq4}
+
+To test robustness beyond ordinary bundling~\cite{skolka2019anything}, we separately applied Terser with property mangling and quoted-key protection, javascript-obfuscator with its browser preset, and JS-Confuser with variable renaming and string concealment. We transferred RQ1 labels through each tool’s source maps using mutually unique body-token mappings. The three conditions retained 56,333, 51,609, and 54,233 pairs, respectively. We kept the recovery procedure and prompt fixed.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/rq4-stage-comparison.pdf}
+  \caption{Recovery by stage and analysis time under minification and obfuscation.}
+  \label{fig:obfuscation-recovery}
+\end{figure}
+
+\textbf{LLM validation partially compensates for weaker static matching.}
+Under javascript-obfuscator, validation contributes 57.0 percentage points of recovery, up from 12.0 on the original bundles (Fig.~\ref{fig:obfuscation-recovery}). Greater reliance on validation raises analysis time by a factor of 2.6--3.8 across transformations.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/rq4-precision-recall.pdf}
+  \caption{Precision and recall under each transformation. Recall uses each stage’s own evaluation set.}
+  \Description{Two aligned heatmaps compare four bundle conditions. POG comprehensive precision ranges from 94.56 percent on unobfuscated bundles to 57.99 percent on JS-Confuser bundles. Model validation recall exceeds 97 percent in every condition.}
+  \label{fig:obfuscation-stages}
+\end{figure}
+
+\textbf{Initial anchors limit recovery.}
+Under JS-Confuser, anchor coverage falls from 50.8\% to 1.3\% (Fig.~\ref{fig:obfuscation-stages}). POG precision also falls, leaving fewer reliable starting points for exploration. The correct counterpart appears less often in the resulting neighborhoods. AST matching retains high precision but loses recall. Validation remains reliable on the candidates it receives but cannot recover pairs that exploration misses.
+
+\par\medskip
+\noindent\begin{tikzpicture}
+\node[fill=black!4, inner xsep=11pt, inner ysep=9pt,
+      text width=\dimexpr\linewidth-22pt\relax, align=justify] (rqanswer) {%
+\textbf{Answer to RQ4}\par\smallskip
+Under additional minification and obfuscation, \textsc{ReCall} recovers 50.1\%--82.8\% of pairs. Validation remains robust on available candidates, but weaker structural matching limits recovery. More robust initial anchors could narrow this gap.};
+\draw[black!45, line width=1.5pt]
+  (rqanswer.north west) -- (rqanswer.south west);
+\end{tikzpicture}
+\par\medskip

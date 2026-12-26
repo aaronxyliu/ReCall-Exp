@@ -95,59 +95,6 @@ In other words, a bundled function matches a source function if its AST can be o
 \definecolor{matchFree}{HTML}{99471E}
 \definecolor{matchLine}{HTML}{BECBD2}
 \definecolor{matchCool}{HTML}{F0F5F8}
-\newcommand{\boundid}[1]{\textcolor{matchBound}{#1}}
-\newcommand{\freeid}[1]{\textcolor{matchFree}{#1}}
-\tikzset{match diagram/.style={x=.0099\linewidth,y=-1pt,text=matchInk,
-  entry/.style={anchor=north west,inner sep=0pt,align=left},
-  stage/.style={entry,font=\footnotesize\sffamily\bfseries},
-  code/.style={entry,font=\footnotesize\ttfamily},
-  detail/.style={entry,font=\footnotesize\sffamily},
-  edge/.style={-{Stealth[length=3.3pt]},draw=matchInk,line width=.55pt}}}
-\begin{tikzpicture}[match diagram]
-\foreach \l/\r in {0/28,33/61,66/94}{
-  \fill[matchCool,rounded corners=2pt] (\l,18) rectangle (\r,86);
-  \draw[matchLine] (\l,34) -- (\r,34);
-}
-\node[stage] at (2,22) {Source $s$};
-\node[stage] at (35,22) {Renamed source $\rho(s)$};
-\node[stage] at (68,22) {Bundle $b$};
-\node[code] at (2,39) {function(\boundid{ready}, \boundid{x}) \{\\
-  \hspace*{1em}if (\boundid{ready})\\
-  \hspace*{2em}\freeid{emit}(\boundid{x});\\
-  \}};
-\node[code] at (35,39) {function(\boundid{a}, \boundid{v}) \{\\
-  \hspace*{1em}if (\boundid{a})\\
-  \hspace*{2em}\freeid{e}(\boundid{v});\\
-  \}};
-\node[code] at (68,39) {(\boundid{a}, \boundid{v}) => \{\\
-  \hspace*{1em}\boundid{a} \&\& \freeid{e}(\boundid{v});\\
-  \}};
-\draw[edge] (28.5,57) -- (32.5,57);
-\draw[edge] (61.5,57) -- (65.5,57);
-\node[detail,anchor=north] at (30.5,90) {\boundid{\textbf{Bound Variables}}\quad \texttt{ready} $\mapsto$ \texttt{a},\quad \texttt{x} $\mapsto$ \texttt{v}};
-\node[detail,anchor=north] at (30.5,101) {\freeid{\textbf{Free Variable}}\quad \texttt{emit} $\mapsto$ \texttt{e}};
-\node[detail,anchor=north] at (63.5,90) {\textbf{Rewrite}\quad \texttt{if} $\rightsquigarrow$ \texttt{\&\&}};
-\end{tikzpicture}
-\caption{A bundle process example. The source function $s$ becomes the bundled function $b$ through variable renaming followed by semantics-preserving rewrites.}
-\label{fig:source-match}
-\end{figure}
-
-
-However, satisfying the source-matching criterion does not necessarily establish the actual source identity of a bundled function. Multiple source functions may satisfy this criterion, particularly when their bodies differ only in references to external bindings. As illustrated in Figure~\ref{fig:source-match-ambiguity}, two source functions invoking \texttt{push(x)} and \texttt{pull(x)}, respectively, may both match the bundled function \texttt{v => p(v)} under different assumptions about the binding of \texttt{p}.
-
-
-
-
-% The main limitation of above formalization concerns free variables---an extracted function body shows how a free variable is used, but its binding is determined by the enclosing scope. Take Figure~\ref{fig:source-match-ambiguity} as an example, suppose $b$ originates from $s_1$, so \texttt{p} refers to \texttt{push}. Comparing $b$ with $s_1$ admits the renaming $\texttt{push}\mapsto\texttt{p}$. However, comparing the same $b$ with $s_2$ also admits $\texttt{pull}\mapsto\texttt{p}$. The two source functions perform different operations (\texttt{push} and \texttt{pull}), yet both can yield the same bundled body. Without the enclosing scope to identify which operation \texttt{p} denotes, the matching criterion can therefore accept an incorrect source counterpart for a bundled function.
-
-
-
-\begin{figure}[htbp]
-\centering
-\definecolor{matchInk}{HTML}{213747}
-\definecolor{matchBound}{HTML}{195E91}
-\definecolor{matchFree}{HTML}{99471E}
-\definecolor{matchLine}{HTML}{BECBD2}
 \definecolor{matchWarm}{HTML}{FBF5EF}
 \newcommand{\boundid}[1]{\textcolor{matchBound}{#1}}
 \newcommand{\freeid}[1]{\textcolor{matchFree}{#1}}
@@ -158,27 +105,48 @@ However, satisfying the source-matching criterion does not necessarily establish
   detail/.style={entry,font=\footnotesize\sffamily},
   edge/.style={-{Stealth[length=3.3pt]},draw=matchInk,line width=.55pt}}}
 \begin{tikzpicture}[match diagram]
-\foreach \l/\r in {0/27,33.5/60.5,67/94}{
-  \fill[matchWarm,rounded corners=2pt] (\l,151) rectangle (\r,207);
-  \draw[matchLine] (\l,167) -- (\r,167);
+\foreach \offset/\idx/\helper/\shade in {0/1/push/matchCool,58/2/pull/matchWarm}{
+  \begin{scope}[shift={(0,\offset)}]
+    \fill[\shade,rounded corners=2pt] (0,0) rectangle (29,53);
+    \draw[matchLine] (0,15) -- (29,15);
+    \node[stage] at (2,4) {Source $s_{\idx}$};
+    \node[code] at (2,20) {function(\boundid{ready}, \boundid{x}) \{\\
+      \hspace*{1em}if (\boundid{ready}) \freeid{\helper}(\boundid{x});\\
+      \}};
+  \end{scope}
 }
-\node[stage] at (2,155) {Source $s_1$};
-\node[stage] at (35.5,155) {Bundle $b$};
-\node[stage] at (69,155) {Source $s_2$};
-\node[code] at (35.5,178) {\boundid{v} => \freeid{p}(\boundid{v})};
-\foreach \left/\param/\helper in {2/x/push,69/x/pull}{
-  \node[code] at (\left,172) {function(\boundid{\param}) \{\\
-    \hspace*{1em}return \freeid{\helper}(\boundid{\param});\\
-    \}};
+\foreach \l/\r in {38/63,72/97}{
+  \fill[matchCool,rounded corners=2pt] (\l,29) rectangle (\r,82);
+  \draw[matchLine] (\l,44) -- (\r,44);
 }
-\draw[edge] (27.5,182) -- node[midway,above=2pt,inner sep=0pt,font=\scriptsize\sffamily] {match} (33,182);
-\draw[edge] (66.5,182) -- node[midway,above=2pt,inner sep=0pt,font=\scriptsize\sffamily] {match} (61,182);
-\node[detail] at (2,211) {\freeid{\texttt{push} $\mapsto$ \texttt{p}} in the first scope};
-\node[detail] at (69,211) {\freeid{\texttt{pull} $\mapsto$ \texttt{p}} in the second scope};
+\node[stage] at (40,33) {Renamed source};
+\node[stage] at (74,33) {Bundle $b$};
+\node[code] at (40,49) {function(\boundid{a}, \boundid{v}) \{\\
+  \hspace*{1em}if (\boundid{a}) \freeid{p}(\boundid{v});\\
+  \}};
+\node[code] at (74,49) {(\boundid{a}, \boundid{v}) => \{\\
+  \hspace*{1em}\boundid{a} \&\& \freeid{p}(\boundid{v});\\
+  \}};
+\draw[edge] (29.5,27) -- node[midway,above right,inner sep=2pt] {$\rho_1$} (37.5,48);
+\draw[edge] (29.5,84) -- node[midway,below right,inner sep=2pt] {$\rho_2$} (37.5,63);
+\draw[edge] (63.5,55.5) -- (71.5,55.5);
+\node[detail,anchor=north] at (67.5,42) {Rewrite};
+\node[detail,anchor=north] at (67.5,60) {\texttt{if} $\rightsquigarrow$ \texttt{\&\&}};
+\node[detail] at (38,10) {\boundid{\textbf{Bound variables}}\quad \texttt{ready} $\mapsto$ \texttt{a},\quad \texttt{x} $\mapsto$ \texttt{v}};
+\node[detail] at (38,92) {\freeid{\textbf{Free variables}}\quad \texttt{push} $\mapsto$ \texttt{p} ($\rho_1$),\quad \texttt{pull} $\mapsto$ \texttt{p} ($\rho_2$)};
 \end{tikzpicture}
-\caption{Ambiguous source match. In independently minified scopes, \texttt{push} and \texttt{pull} can each become \texttt{p}. The function body alone cannot distinguish the two origins.}
-\label{fig:source-match-ambiguity}
+\caption{Source matching and its ambiguity. Under different renamings, $s_1$ and $s_2$ yield the same intermediate code and, after rewriting, the same bundled function $b$.}
+\Description{Both sources rename ready to a and x to v. The first renames push to p and the second renames pull to p. Rewriting the conditional call as a short-circuit expression yields the same arrow function in both cases.}
+\label{fig:source-match}
 \end{figure}
+
+
+However, satisfying the source-matching criterion does not necessarily establish the actual source identity of a bundled function. Multiple source functions may satisfy this criterion, particularly when their bodies differ only in references to external bindings. In Figure~\ref{fig:source-match}, both $s_1$ and $s_2$ match $b$, depending on whether \texttt{p} denotes \texttt{push} or \texttt{pull} in the enclosing scope.
+
+
+
+
+% The main limitation of above formalization concerns free variables---an extracted function body shows how a free variable is used, but its binding is determined by the enclosing scope. Take Figure~\ref{fig:source-match} as an example, suppose $b$ originates from $s_1$, so \texttt{p} refers to \texttt{push}. Comparing $b$ with $s_1$ admits the renaming $\texttt{push}\mapsto\texttt{p}$. However, comparing the same $b$ with $s_2$ also admits $\texttt{pull}\mapsto\texttt{p}$. The two source functions perform different operations (\texttt{push} and \texttt{pull}), yet both can yield the same bundled body. Without the enclosing scope to identify which operation \texttt{p} denotes, the matching criterion can therefore accept an incorrect source counterpart for a bundled function.
 
 Resolving all external bindings and establishing their correspondences between source and bundled code would require additional interprocedural analysis and potentially substantial computational overhead. Instead, \textsc{ReCall} treats source matching as evidence of a plausible correspondence and exploits relationships with already identified functions to constrain candidate identities. We introduce a graph representation to capture such relationships in Sec.~\ref{sec:formal-relation-graph}.
 

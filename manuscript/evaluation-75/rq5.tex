@@ -1,0 +1,58 @@
+\subsection{RQ5: How does \textsc{ReCall} benefit downstream security analysis on websites?}
+\label{sec:rq5}
+
+\textbf{Experimental design.}
+Following prior work on vulnerable libraries~\cite{lauinger2017libraries,xu2026dbundlr}, we used DEBUN~\cite{kim2025debun} to identify libraries on the top 1,200 Tranco homepages~\cite{rqTranco}. Cross-referencing their versions with Snyk~\cite{rqSnyk} flagged 269 library instances on 157 sites. We used recovered functions associated with known vulnerabilities as CodeQL sinks. The queries track flows from URLs, \texttt{postMessage} data, DOM attributes, and form inputs. We compared sinks identified from POG anchors alone with those identified by the full pipeline.
+
+\textbf{Results.}
+\textsc{ReCall} recovered 147,681 function mappings, averaging 70 seconds per library instance. POG matching, AST matching, and LLM validation contributed 23.95\%, 60.27\%, and 15.79\% of these mappings, respectively. With the full pipeline, the number of sinks rose from 140 to 491 (+250.7\%), and CodeQL alerts rose from 88 to 358 (+306.8\%, Fig.~\ref{fig:rq5-codeql-result}).
+
+\begin{figure}[htbp]
+\centering
+\definecolor{rqpog}{HTML}{13786F}
+\definecolor{rqrecall}{HTML}{224D83}
+\begin{tikzpicture}[x=0.000595\linewidth,y=1pt,font=\footnotesize,
+  every node/.style={inner sep=0pt}]
+  \foreach \offset/\metric/\pog/\rec in {
+    0/Sinks/140/491,852/CodeQL alerts/88/358} {
+    \begin{scope}[shift={(\offset,0)}]
+      \pgfmathtruncatemacro{\gain}{\rec-\pog}
+      \pgfmathparse{(\gain/\pog)*100}\let\pct\pgfmathresult
+      \node[anchor=west,font=\small\bfseries] at (-215,0) {\metric};
+      \node[anchor=east,rqrecall,font=\footnotesize\bfseries] at (562,0)
+        {+\gain\ (+\pgfmathprintnumber[fixed,precision=1,fixed zerofill]{\pct}\%)};
+      \foreach \y/\method/\count/\shade in {-12/POG-Match/\pog/rqpog,-23/ReCall/\rec/rqrecall} {
+        \node[anchor=east] at (-20,\y) {\method};
+        \fill[\shade] (0,\y-3.7) rectangle (\count,\y+3.7);
+        \node[anchor=west,font=\footnotesize\bfseries] at (\count+13,\y) {\count};
+      }
+    \end{scope}
+  }
+  \draw[black!18] (598,5) -- (598,-27);
+\end{tikzpicture}
+\caption{CodeQL results with POG-Match and \textsc{ReCall}. Increases are relative to POG-Match.}
+\Description{Sinks increase from 140 to 491 (250.7 percent) and alerts from 88 to 358 (306.8 percent).}
+\label{fig:rq5-codeql-result}
+\end{figure}
+
+\textbf{Manual inspection.}
+We manually confirmed 37 plausible taint paths across seven libraries among the 358 alerts. CodeQL reported none of these paths with POG anchors alone.
+
+\emph{Regular expression denial of service.}
+On a statistics website, \textsc{ReCall} identified \texttt{Os} as Vue 2.7.16's \texttt{parseHTML} (CVE-2024-9506). Recovering this minified function allowed CodeQL to trace a flow involving template compilation. Attacker-controlled templates could trigger excessive parsing time and leave the page unresponsive.
+
+\emph{Content spoofing.}
+On a blogging platform, \textsc{ReCall} mapped \texttt{wt} and \texttt{U} to the AngularJS 1.8.2 functions \texttt{sanitizeSrcset\allowbreak PropertyValue} and \texttt{sanitizeSrcset}, respectively (CVE-2024-8372). Improper sanitization of attacker-controlled image sources could display misleading images in posts.
+
+These paths identify potential exposures in bundled JavaScript. Determining exploitability requires checking the runtime DOM, application state, and control over the relevant inputs.
+
+\par\medskip
+\noindent\begin{tikzpicture}
+\node[fill=black!4, inner xsep=11pt, inner ysep=9pt,
+      text width=\dimexpr\linewidth-22pt\relax, align=justify] (rqanswer) {%
+\textbf{Answer to RQ5}\par\smallskip
+Across 157 websites, CodeQL reports 358 alerts with \textsc{ReCall} versus 88 with POG alone. All 37 manually confirmed paths are unique to the full pipeline in this comparison.};
+\draw[black!45, line width=1.5pt]
+  (rqanswer.north west) -- (rqanswer.south west);
+\end{tikzpicture}
+\par\medskip

@@ -1,0 +1,18 @@
+\section{Introduction}
+
+Third-party JavaScript libraries are widely used on the web, and vulnerable versions often remain in production. The 2024 Web Almanac detected jQuery on 75\% of the pages it analyzed~\cite{WebAlmanac.2024.JavaScript}. In a study of more than 133,000 websites, Lauinger et al.~\cite{lauinger2017libraries} found that 37\% included a library version with a known vulnerability. The stakes extend to web-based AI applications, where users disclose personal information during routine tasks~\cite{mireshghallah2024trustnobot}.
+
+Detecting an affected version~\cite{liu2023ptdetector,kim2025debun,liu2026ptv} leaves two questions open. Did the affected function survive the build, and can untrusted input reach it~\cite{nielsen2021modular}? For example, CVE-2020-11022 affects how certain jQuery versions handle HTML passed to methods such as \texttt{.html()} and \texttt{.append()}~\cite{jquery2020cve}. Security analyzers can use library models and taint specifications~\cite{staicu2020extracting,codeqlLibraryModels} to reason about these calls if they can locate the corresponding functions in deployed code. Minification rewrites function bodies~\cite{skolka2019anything}, and bundlers reorganize modules across chunks~\cite{rack2023bundling,xu2026dbundlr}, obscuring those identities.
+
+We present \textsc{ReCall} (Recovering Callable Identities), which maps bundled functions to their definitions in the source code of identified library versions. Our key insight is that functions with distinctive fingerprints can guide the search for their less distinctive neighbors. Many of these neighbors have small bodies that a large language model (LLM) can compare at relatively low cost once the search narrows.
+
+\textsc{ReCall} uses property-order graph (POG) fingerprints~\cite{kim2025debun} to identify initial matches. It then explores the neighborhoods of these matches in the source and bundled function relation graphs. It compares candidate pairs using normalized abstract syntax trees, ranks candidates by embedding similarity, and selectively invokes the LLM. Each accepted match guides the next round of exploration.
+
+We make three contributions.
+\begin{itemize}[label={\large\textbullet},leftmargin=1.15em,labelsep=0.4em,topsep=2pt,itemsep=1pt,parsep=0pt,partopsep=0pt]
+\item We introduce an iterative recovery method that combines structural fingerprints, cross-module function relations, normalized syntax, and selective LLM validation.
+\item We implement \textsc{ReCall} for seven bundlers and evaluate its use in downstream security analysis.
+\item We construct a ground-truth dataset of 58,128 function pairs across 282 library instances in 35 open-source web applications.
+\end{itemize}
+
+\textsc{ReCall} recovers 92.07\% of labeled pairs at 94.68\% precision in 32 seconds per library instance on average. POG matching alone recovers 50.78\%. Raising the minimum fingerprint size from one to ten property operations increases precision to 96.44\% and reduces recovery to 89.43\%. Across 157 websites deploying library versions with known vulnerabilities, \textsc{ReCall} identified 491 candidate taint sinks, enabling CodeQL to report 358 security alerts. We manually confirmed 37 plausible taint paths that CodeQL missed with POG matches alone.

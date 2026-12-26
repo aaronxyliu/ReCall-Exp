@@ -1,0 +1,11 @@
+\subsection{Ground-truth Dataset Construction}
+\label{sec:data-collection}
+
+\subsubsection{Subject Selection.}
+For each bundler in Table~\ref{tab:overall-performance}, we examined GitHub applications in descending order of stars and captured homepage scripts and source maps from production builds. We selected three to ten production libraries per application. Each library needed at least three source functions with ten or more property operations each, regardless of anchor or label availability. After preliminary recovery experiments, we excluded three eligible repositories (140 pairs), including one with no anchors. The final dataset covers 35 applications and 282 library instances.
+
+\subsubsection{Ground-truth Extraction.}
+We assigned source-map positions to their innermost enclosing functions in both ASTs. We required a unique match in both directions using either informative body tokens or the entire definition. We discarded ambiguous matches even if one candidate had more support. Two master’s students audited 300 random pairs with Codex assistance and found no errors.
+
+\subsubsection{Applicability Analysis.}
+The 58,128 one-to-one pairs account for 78.85\% of observed correspondence patterns, supporting our focus on preserved function boundaries (Sec.~\ref{sec:formal-source-match}). Unmapped, one-to-many, and many-to-one correspondences suggest 12,438 potential removals (16.87\%), 1,835 splits (2.49\%), and 1,319 combinations (1.79\%), respectively. We excluded generated functions because they are difficult to distinguish from application code.

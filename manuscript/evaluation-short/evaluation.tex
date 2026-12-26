@@ -1,0 +1,256 @@
+\section{Evaluation}
+\label{sec:evaluation}
+
+We measure recovery and cost across seven bundlers (RQ1), compare six alternatives (RQ2), and isolate the effects of individual design choices (RQ3). We then test robustness to further transformations (RQ4) and examine how recovered identities affect CodeQL alerts on deployed websites (RQ5).
+
+\subsection{Dataset and Evaluation Protocol}
+\label{sec:data-collection}
+
+\textbf{Subjects.}
+For each bundler in Table~\ref{tab:overall-performance}, we considered GitHub projects in descending order of stars and collected the scripts loaded when opening a working production build of the frontend.
+We selected three to ten production dependencies per project. Each eligible library had at least three source functions with ten or more property operations each. Eligibility depended on the source code alone. A library could qualify without yielding any anchors or labeled pairs.
+After preliminary experiments, we excluded three repositories (140 pairs), including one with no anchors. This selection may favor applications amenable to fingerprinting. The final dataset comprises 35 applications and 282 library instances.
+
+\textbf{Ground truth.}
+We enabled source maps during production builds and assigned each mapped position to the innermost enclosing function in the corresponding AST. We accepted a pair if the two functions uniquely identified each other under either of two rules. The first requires a mapping between informative body tokens and at least two distinct supporting tokens on each side, including any header tokens. The second considers the entire function span and requires at least two distinct original positions. Competing or unresolved mappings disqualify a pair under the corresponding rule. We checked that the union was one-to-one. Two graduate students inspected 300 randomly sampled pairs with Codex assistance and found no incorrect correspondences.
+
+The resulting 58,128 one-to-one pairs account for 78.85\% of observed correspondence patterns. The remainder suggest possible removal (16.87\%), splitting (2.49\%), or merging (1.79\%). We exclude generated functions, which are difficult to distinguish from application code. Our recovery estimates therefore apply to functions whose boundaries survive bundling (Sec.~\ref{sec:formal-source-match}).
+
+\textbf{Scoring.}
+A prediction is correct if it maps the bundled function to the labeled library, file content hash, and source span. \emph{Recovery} divides correct predictions by all ground-truth pairs. \emph{Precision} divides the same count by predictions with at least one labeled endpoint, counting each prediction once. A match from a labeled source to an unlabeled bundled function thus counts as an error. Predictions with neither endpoint labeled are unverifiable. Unless stated otherwise, we pool counts before computing rates.
+
+\subsection{RQ1. How accurately and efficiently does \textsc{ReCall} recover functions?}
+\label{sec:rq1}
+
+\textbf{\textsc{ReCall} recovers 53,516 of 58,128 pairs (92.07\%) at 94.68\% precision.}
+We ran the default configuration on reference library sources and runtime-loaded bundles, reserving source maps for labeling. Of 67,872 predictions, 56,521 had at least one labeled endpoint. The run took 2\,h 30\,min on Ubuntu 22.04 with one RTX 4090 (24\,GB), 16 Xeon Platinum 8352V vCPUs and 120\,GB of RAM, averaging 31.9 seconds over all 282 library instances.
+
+\begin{table}[htbp]
+\caption{Dataset and performance by bundler. Anchors and recovery give the percentages of labeled pairs recovered by initial POG matching and by the full pipeline, respectively.}
+\label{tab:overall-performance}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Bundler & Apps & Libraries & Pairs & Anchors (\%) & Recovery (\%) & Precision (\%) & s/lib. \\
+\midrule
+Webpack   & 8 & 75 & 19,055 & 55.63 & 94.16 & 96.57 & 26.1 \\
+Vite      & 8 & 79 & 19,630 & 47.01 & 89.51 & 90.95 & 33.8 \\
+esbuild   & 6 & 41 & 5,208 & 67.15 & 97.43 & 98.30 & 5.7 \\
+Rollup    & 3 & 9 & 1,062 & 63.75 & 98.78 & 98.96 & 4.2 \\
+Turbopack & 6 & 60 & 8,605 & 44.14 & 88.66 & 95.04 & 52.0 \\
+Parcel    & 2 & 9 & 2,880 & 25.24 & 89.97 & 96.18 & 98.3 \\
+Bun       & 2 & 9 & 1,688 & 58.65 & 98.40 & 98.93 & 9.4 \\
+\midrule
+\textbf{Overall} & 35 & 282 & 58,128 & 50.78 & \textbf{92.07} & \textbf{94.68} & \textbf{31.9} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Variation across bundlers and libraries.}
+Recovery ranges from 88.66\% for Turbopack to 98.78\% for Rollup (Table~\ref{tab:overall-performance}). Parcel illustrates how the initial matches affect the work left for later stages. Its anchors cover only 25.24\% of pairs, yet final recovery reaches 89.97\%, at the highest cost per library (98.3 seconds).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/rq1-library-performance.pdf}
+\caption{Performance by library instance. (a) Boxes span the interquartile range and whiskers span P10--P90. (b) Orange marks the lowest recovery decile. The diagonal shows POG alone and the curve is a LOWESS fit (span 0.4).}
+\Description{Median recovery is 93.42 percent. Recovery tends to rise with anchor coverage, but several instances with less than 30 percent coverage exceed 90 percent recovery.}
+\label{fig:library-performance}
+\end{figure}
+
+Giving each instance equal weight, median recovery is 93.42\% across the 193 instances with ground truth. Median precision is 95.78\% across the 200 with assessable predictions, attributed to the reported source library. The respective tenth percentiles fall to 73.48\% and 74.70\% (Fig.~\ref{fig:library-performance}a). Initial coverage correlates with final recovery (Spearman $\rho=0.65$). The lowest recovery decile averages 25.35\% initial coverage versus 54.08\% elsewhere. Still, some instances exceed 90\% recovery with less than 30\% initial coverage (Fig.~\ref{fig:library-performance}b).
+
+\textbf{Where the time goes.}
+POG and normalized AST matching account for 80.10\% of all labeled pairs in the full run (Table~\ref{tab:rq1-stage}). LLM validation directly contributes another 11.96 percentage points but consumes 75.83\% of elapsed time. This breakdown credits a pair to the stage accepting it. Some AST matches depend on earlier model decisions, an effect we isolate in RQ3.
+
+\begin{table}[htbp]
+\caption{Stage performance. Precision uses accepted matches with either endpoint labeled. Recall uses the opportunities below. FRG time includes module resolution, graph construction and replayed exploration. Other workflow costs are omitted.}
+\label{tab:rq1-stage}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Stage & Hits / opportunities & Recall (\%) & Precision (\%) & Time share (\%) \\
+\midrule
+POG anchor selection & 29,518 / 58,128 pairs & 50.78 & 94.56 & 0.07 \\
+FRG exploration & 28,769 / 32,930 visits & 87.36 & --- & 3.65 \\
+AST matching & 17,043 / 24,449 positives & 69.71 & 96.05 & 2.22 \\
+Candidate ranking & 7,292 / 7,910 queries & 92.19 & --- & 8.38 \\
+LLM validation & 6,955 / 7,051 positives & 98.64 & 91.96 & 75.83 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+A visit succeeds if a matched neighbor leads to the correct counterpart in the one-hop bundle neighborhood before filtering. Ranking succeeds if the correct candidate reaches the top three, conditional on its presence in the candidate set. AST and LLM recall each use the true matches presented to that stage. Thus, high validation recall cannot compensate for candidates lost earlier.
+
+\textbf{Validation errors.}\label{sec:failure-analysis}
+We asked the validator to explain erroneous decisions on candidates with labeled bundled functions and inspected the explanations alongside the code. Of 436 false positives, 214 treated differences in function bodies or external bindings as harmless rewrites. Of 96 false negatives, 41 cited apparent behavioral differences and 40 missed valid transformations. The explanation prompt reversed 162 false positives (37.2\%) and two false negatives. These follow-up responses describe recurring ambiguities but cannot establish why the original decisions occurred.
+
+\subsection{RQ2. How does \textsc{ReCall} compare with other recovery techniques?}
+\label{sec:rq2}
+
+\textbf{On the same reference sources, \textsc{ReCall} recovers 23,998 more pairs than its POG anchors alone.}
+Precision changes from 94.56\% to 94.68\% (Table~\ref{tab:baseline-comparison}). Among the remaining baselines, the Codex matcher recovers the most pairs (52.70\%), although the available sources differ.
+
+\textbf{Baselines and inputs.}
+POG-Unique applies DEBUN's extractor~\cite{kim2025debun} and retains only the one-to-one anchors from Step~I, with at least one property operation. Four other baselines share independently obtained library packages and anonymized bundles without source maps or build metadata. Both endpoints are available for 46,767 of 58,128 pairs. The other 11,361 count as misses, limiting recovery to 80.46\% even with perfect matching on available pairs.
+
+\emph{AST-Unique} accepts normalized signatures (Sec.~\ref{sec:workflow-stage3}) occurring once on each side within a project. Our JavaScript adaptation of \emph{BinDiff}~\cite{bindiffManual} refines matches using syntax, operators, literals, properties, call sequences and control flow, then propagates matches through direct calls resolved within a file. \emph{JCE-0.5B}~\cite{kryvosheieva2025efficient} requires unique mutual nearest neighbors by embedding cosine similarity. For the \emph{Codex} baseline~\cite{openaiCodexCLI}, we supplied the objective, input and output formats, and six synthetic examples in one CLI session (v0.169.0, GPT-6.3 Astra, high reasoning effort). We froze the resulting matcher and ran it offline. It scores syntax, literals and properties and uses nearby matches and nesting to resolve ties.
+
+Finally, \emph{D-Bundlr}~\cite{xu2026dbundlr} classifies functions using a fixed GraphCodeBERT vocabulary. Its released model supports only Webpack. We evaluate it on the eight Webpack applications and report \textsc{ReCall} on that subset separately.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Recovery by input setting. All rates are percentages. Precision considers either labeled endpoint ($P$), labeled sources ($P_S$), or labeled bundles ($P_B$). CLMR is the percentage of predictions with a labeled bundled function that assign the wrong library.}
+\label{tab:baseline-comparison}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Inputs & Method & Recovery & $P$ & $P_S$ & $P_B$ & CLMR & h:m:s \\
+\midrule
+Reference & POG-Unique & 50.78 & 94.56 & 94.75 & 98.86 & 0.89 & 00:01:05 \\
+& \textbf{\textsc{ReCall}} & \textbf{92.07} & \textbf{94.68} & 94.95 & 98.03 & 0.51 & 02:29:48 \\
+\midrule
+Independent & AST-Unique & 7.30 & 73.55 & 100.00 & 73.55 & 2.81 & 00:05:33 \\
+packages & BinDiff (JS) & 11.33 & 35.40 & 99.89 & 35.41 & 5.94 & 00:00:23 \\
+& JCE-0.5B & 9.13 & 20.81 & 84.96 & 21.43 & 7.63 & 04:20:35 \\
+& Codex matcher & 52.70 & 60.21 & 99.22 & 60.42 & 2.27 & 00:11:44 \\
+\midrule
+Webpack only & D-Bundlr & 1.30 & 47.88 & 87.02 & 48.44 & 2.34 & 00:21:58 \\
+& \textsc{ReCall} & 94.16 & 96.57 & 96.76 & 97.92 & 0.48 & 00:32:38 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Elapsed times reflect different workloads. AST-Unique and BinDiff use four workers, JCE includes embedding generation, and Codex includes matcher development. Caching and parallelism further limit direct timing comparisons.
+
+\textbf{Why the source file matters.}
+Codex has the highest recovery among the four independent-package baselines. Its 99.22\% precision on predictions with labeled sources falls to 60.21\% when we also count predictions with labeled bundled functions. Of 20,067 errors on the bundle side, 18,864 identify the right library but select the wrong file. This explains how low cross-library error can coexist with poor function identification.
+
+BinDiff shows the same pattern in 10,910 of 12,014 errors. In 6,443 of those 10,910 cases, the correct definition was available. Propagating matches along direct calls adds 2,327 correct pairs, yet many same-library candidates remain ambiguous. Embedding retrieval also depends on direction. Before mutual filtering, JCE places the correct counterpart in the top ten for 43.87\% of bundle-to-source queries versus 58.49\% in reverse, measured over all labeled pairs.
+
+\textbf{Vocabulary coverage.}
+Of 19,055 Webpack pairs, only 316 have both a bundled candidate and a D-Bundlr label uniquely identifying the source. D-Bundlr recovers 248 of these. Its 1.30\% overall recovery therefore reflects limited vocabulary coverage as well as classification errors.
+
+\subsection{RQ3. Which design choices contribute to recovery?}
+\label{sec:rq3}
+\label{sec:rq3-ablation}
+
+\textbf{LLM validation adds 7,641 correct pairs, including a net gain of 686 AST matches.}
+We compare the full run with three variants on the same 35 applications (Table~\ref{tab:rq3-ablation}). Without FRG edges, only the initial anchors survive. Without validation, we repeat exploration and AST matching to convergence. For a single pass, we retain only anchors and matches through the first round of the full run.
+
+\begin{table}[htbp]
+\caption{Ablations on 58,128 pairs. POG, AST and LLM count correct matches by accepting stage.}
+\label{tab:rq3-ablation}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Configuration & POG & AST & LLM & Total & Recovery (\%) & Precision (\%) \\
+\midrule
+No FRG exploration & 29,518 & --- & --- & 29,518 & 50.78 & 94.56 \\
+No LLM validation & 29,518 & 16,357 & --- & 45,875 & 78.92 & \textbf{95.30} \\
+Single pass & 29,518 & 15,800 & 5,216 & 50,534 & 86.94 & 95.02 \\
+Full \textsc{ReCall} & 29,518 & 17,043 & 6,955 & 53,516 & \textbf{92.07} & 94.68 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The validator accepts 6,955 correct pairs directly. These matches become anchors for later exploration, allowing AST matching to recover 17,043 pairs versus 16,357 without validation. Later rounds add 2,982 correct pairs beyond the first pass, while precision falls by 0.34 percentage points.
+
+\textbf{Relations and ranking.}
+In a separate experiment removing one FRG relation at a time, source-order proximity has the largest effect on recovery (a loss of 5.51 percentage points), followed by lexical containment (1.74) and calls (1.49). Removing any other relation costs less than 0.1 points.
+Holding the 7,910 RQ1 queries with a correct candidate fixed, we compare the first three candidates in bundle order with the three candidates with the highest cosine similarities. Ranking raises top-three recall from 82.21\% to 92.19\%. Only the 2,942 lists longer than three can benefit. On these, recall rises from 52.18\% to 78.99\%.
+
+\textbf{Anchor selectivity.}
+We raised the minimum number of property operations per POG from $\tau=1$ to $\tau=10$. We reused recorded Qwen decisions for identical prompts and evaluated 11,310 new prompts with the same model. Anchor precision rose from 94.56\% to 98.47\%, but coverage fell from 50.78\% to 11.43\%. Exploration recovered much of the difference. Final precision rose to 96.44\% (51,981/53,901) while recovery fell to 89.43\%. The default favors recovery.
+
+A sensitivity analysis over $\tau=1,\ldots,15$ helps explain this trade-off. We replayed cached decisions and used ground-truth labels for unseen prompts. In this replay, recovery peaked at 93.27\% for $\tau=2$ and fell to 87.59\% at $\tau=15$, where anchors covered just 6.50\% of pairs. The number of distinct validation requests rose from 18,514 to 27,065. At $\tau=10$, replay recovered 52,263 pairs (89.91\%), 282 more than the model run. The two runs can diverge because each new match changes subsequent candidate sets.
+
+\textbf{Validator choice.}
+We compared six local models on the same 10,749 distinct candidate pairs from RQ1 with labeled bundled functions (7,051 matches and 3,698 nonmatches). We reused the Qwen3.8-27B decisions and ran five alternatives with the same prompt, thinking disabled and temperature zero. We counted only explicit positive responses as matches. Here precision measures correct positive decisions on this fixed sample. Table~\ref{tab:rq1-stage} instead scores accepted matches with either endpoint labeled, explaining the different precision values for Qwen3.8-27B.
+
+\begin{table}[htbp]
+\caption{Local validators on the same RQ1 candidates. Time is the mean per pair.}
+\label{tab:validators}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Validator & Precision (\%) & Recall (\%) & F1 (\%) & Seconds \\
+\midrule
+Qwen3.5-4B & 84.37 & 90.71 & 87.42 & \textbf{0.258} \\
+Mellum2.1-12B-A2.5B & 91.10 & 88.54 & 89.80 & 0.263 \\
+Qwen3.5-9B & 96.50 & 62.62 & 75.95 & 0.282 \\
+Gemma 4 E4B-IT & 93.01 & 78.29 & 85.01 & 0.357 \\
+Qwen3.8-27B & 94.10 & \textbf{98.64} & \textbf{96.32} & 0.376 \\
+Gemma 4 26B-A4B-IT & \textbf{96.81} & 78.87 & 86.92 & 0.582 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Qwen3.8-27B achieves the highest local F1 and misses only 96 matches (Table~\ref{tab:validators}). The fastest model, Qwen3.5-4B, saves 0.118 seconds per pair but misses 655 matches. On a separate historical sample of 3,617 pairs, GPT-6.2 Sol at low reasoning effort achieved 96.56\% precision and 97.81\% recall in 3.716 seconds per pair. The sample difference precludes a direct ranking against the local models.
+
+\subsection{RQ4. How robust is recovery to additional transformations?}
+\label{sec:rq4}
+
+\textbf{Recovery falls to 50.1--82.8\% after further transformation, even though validation recall stays above 97\%.}
+We applied each tool separately to the 636 captured bundle assets. Terser 5.43.1 compressed code and mangled properties while preserving quoted keys. We used the browser preset of javascript-obfuscator 4.1.1 and enabled variable renaming, compact output and string concealment in JS-Confuser 2.1.3. We kept the recovery algorithm and validation prompt fixed.
+
+We transferred the original labels through each tool's source maps, requiring mutually unique body-token evidence with at least two distinct substantive positions on each side. Table~\ref{tab:transformations} reports each condition over the pairs that could be transferred, so the denominators vary.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Recovery under additional transformations. Stage contributions are percentages of each row's labeled pairs and sum to recovery up to rounding. Precision uses either labeled endpoint.}
+\label{tab:transformations}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Contribution (\%)} & \multicolumn{2}{c}{Overall (\%)} & \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Transformation & Pairs & POG & AST & LLM & Recovery & Precision & Hours \\
+\midrule
+Original bundles & 58,128 & 50.8 & 29.3 & 12.0 & 92.1 & 94.7 & 2.50 \\
+Terser & 56,333 & 16.8 & 17.8 & 48.1 & 82.8 & 91.7 & 6.41 \\
+javascript-obfuscator & 51,609 & 6.3 & 9.1 & 57.0 & 72.4 & 90.1 & 9.62 \\
+JS-Confuser & 54,233 & 1.3 & 6.2 & 42.6 & 50.1 & 89.1 & 9.12 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/rq4-precision-recall.pdf}
+\caption{Precision and recall by stage under each transformation (\%). The stage denominators follow Table~\ref{tab:rq1-stage}. Overall recall is the recovery rate.}
+\Description{From the original bundles to JS-Confuser, POG recall drops from 50.8 to 1.3 percent and FRG recall from 87.4 to 52.0 percent. Validation recall exceeds 97 percent in all four settings.}
+\label{fig:obfuscation-stages}
+\end{figure}
+
+\textbf{Candidate discovery limits recovery.}
+Figure~\ref{fig:obfuscation-stages} separates failures in finding a candidate from errors in judging it.
+Under JS-Confuser, initial anchor coverage falls from 50.8\% to 1.3\% and anchor precision from 94.6\% to 58.0\%. The correct function appears in only 52.0\% of FRG visits, down from 87.4\%. Among true matches presented to the AST stage, recall falls from 69.7\% to 11.6\%. The validator still accepts 98.7\% of true matches presented to it, but it never sees candidates lost upstream. Across all three transformations, AST precision stays above 94\% and validation precision above 89\%. The main loss occurs in how often a true match reaches a stage that can recognize it.
+
+\textbf{The cost of validation.}
+With javascript-obfuscator, the validator accounts for 57.0 of the 72.4 percentage points recovered. Total time rises to 9.62 hours, nearly four times the original cost. This makes reliable initial matching important for both coverage and efficiency.
+
+These comparisons cover only the functions whose identities we could transfer. For example, 6,519 original pairs lack a label after javascript-obfuscator. Counting them as recovery failures would conflate the loss of source-map evidence with errors by \textsc{ReCall}.
+
+\subsection{RQ5. Do recovered identities help CodeQL find additional flows?}
+\label{sec:rq5}
+
+\textbf{CodeQL reports 358 alerts with \textsc{ReCall}, compared with 88 using POG anchors alone.}
+Many websites deploy outdated library versions~\cite{lauinger2017libraries,xu2026dbundlr}. Version information alone does not tell an analyzer where a particular operation occurs in the bundle. We tested whether mapping library functions to their deployed locations helps CodeQL trace data to these operations.
+
+\textbf{Study design.}
+We studied the homepages of the top 1,200 Tranco websites~\cite{rqTranco}. Using DEBUN~\cite{kim2025debun} to identify library versions and Snyk~\cite{rqSnyk} to check affected versions, we found 269 library instances across 157 sites. We modeled recovered functions associated with known vulnerabilities as additional CodeQL sinks. The queries track flows from URLs, \texttt{postMessage} data, DOM attributes and form inputs to these sinks.
+
+\textbf{Effect on alerts.}
+\textsc{ReCall} reported 147,681 mappings at a mean cost of 70 seconds per library instance. Initial anchors supplied 23.95\% of these mappings, AST matching 60.27\% and LLM validation 15.79\%. With the full mapping, CodeQL had 491 sinks available, up from 140 with anchors alone. It reported 270 more alerts in aggregate. Manual inspection confirmed 37 plausible taint paths across seven libraries. Two cases illustrate what identifying the sink adds to the analysis.
+
+\textbf{Template parsing.}
+On a statistics website, \textsc{ReCall} mapped the minified function \texttt{Os} to Vue 2.7.16's \texttt{parseHTML} (CVE-2024-9506). CodeQL traced a flow involving template compilation. Whether the parsing cost can cause a denial of service depends on who controls the template content.
+
+\textbf{Image sanitization.}
+On a blogging platform, \textsc{ReCall} mapped \texttt{wt} and \texttt{U} to the AngularJS 1.8.2 functions \texttt{sanitizeSrcsetPropertyValue} and \texttt{sanitizeSrcset}, respectively (CVE-2024-8372). The flow concerns possible content spoofing. Assessing its impact requires establishing which image attributes a user can influence.
+
+Static inspection alone cannot establish exploitability, which depends on the DOM, runtime state and input control. The 37 paths therefore do not establish a vulnerability count or an alert precision estimate.

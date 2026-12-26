@@ -66,7 +66,7 @@ Bun       & 2 & 9 & 1,688 & 58.65 & 98.40 & 98.93 & 9.4  \\
 \end{table}
 
 
-Figure~\ref{fig:library-performance}(a) presents the performance distribution across individual library instances, weighting each instance equally. The median recovery rate and precision reach 93.42\% and 95.78\%, with corresponding 10th percentiles of 73.48\% and 74.70\%. Recovery is defined for 193 instances and precision for 200. Precision attributes each prediction with at least one labeled endpoint to the library of its reported source function. Fifteen library instances achieve complete recovery.
+Figure~\ref{fig:library-performance}(a) presents the performance distribution across individual library instances, weighting each instance equally. The median recovery rate and precision reach 93.42\% and 95.78\%, with corresponding 10th percentiles of 73.48\% and 74.70\%. Precision attributes each prediction with at least one labeled endpoint to the library of its reported source function. Fifteen library instances achieve complete recovery.
 
 
 \begin{figure}
@@ -130,7 +130,7 @@ LLM validation & 6,955 & 91.96 & 98.64 & 01:53:35 (75.83\%) \\
 
 POG matching correctly identifies 50.78\% of all ground-truth pairs with negligible time cost, leaving nearly half of the functions for subsequent recovery. During FRG exploration, the correct counterpart appears in the corresponding graph neighborhood in 87.36\% of exploration visits. Normalized AST matching subsequently recovers another 17,043 pairs with high precision (96.05\%). When AST matching fails, embedding-based ranking places the correct counterpart among the top three candidates in 92.19\% of queries where it is present in the candidate set.
 
-Overall, static matching correctly recovers 80.10\% of all ground-truth pairs, while LLM-based validation contributes approximately 12 additional percentage points of recovery. Although LLM validation accounts for 75.83\% of the total analysis time, it complements static matching by resolving structurally dissimilar functions. These results demonstrate the benefits of combining inexpensive static matching with selective LLM-based semantic comparison.
+In the full pipeline, POG and AST matching together account for 80.10\% of all ground-truth pairs. This includes AST matches reached through earlier LLM-validated anchors. LLM validation directly recovers another 6,955 pairs and accounts for 75.83\% of the analysis time.
 
 
 
@@ -190,7 +190,7 @@ Changed verdict & 2 (2.1) \\
 \end{tabular}
 \end{table}
 
-False positives are primarily associated with overgeneralized similarity, where the model incorrectly interprets differences in function bodies or external bindings as admissible renaming or rewriting. In contrast, false negatives mainly arise from apparent behavioral differences or difficulties in recognizing valid bundling transformations. These findings reveal the difficulty of distinguishing semantic differences from semantics-preserving transformations through function-body comparison alone. Notably, 37.2\% of false-positive decisions are reversed when explanations are requested, indicating the sensitivity of model decisions to prompting.
+False positives are primarily associated with overgeneralized similarity, where the model incorrectly interprets differences in function bodies or external bindings as admissible renaming or rewriting. In contrast, false negatives mainly arise from apparent behavioral differences or difficulties in recognizing valid bundling transformations. These findings reveal the difficulty of distinguishing semantic differences from semantics-preserving transformations through function-body comparison alone. 
 
 
 \par\medskip

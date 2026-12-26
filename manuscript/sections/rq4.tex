@@ -2,9 +2,9 @@
 \label{sec:rq4}
 
 
-Although \textsc{ReCall} targets transformations commonly introduced by JavaScript bundlers, deployed scripts may undergo additional minification or deliberate obfuscation. Skolka et al.~\cite{skolka} observed deliberate obfuscation in only 0.67\% of the unique scripts in their empirical study. Given its relatively low observed prevalence, deliberate obfuscation is not a primary design target of \textsc{ReCall}. Nevertheless, we investigate its robustness and limitations under more complex code transformations.
+Although \textsc{ReCall} targets transformations commonly introduced by JavaScript bundlers, deployed scripts may undergo additional minification or deliberate obfuscation. Skolka et al.~\cite{skolka2019anything} observed deliberate obfuscation in only 0.67\% of the unique scripts in their empirical study. Given its relatively low observed prevalence, deliberate obfuscation is not a primary design target of \textsc{ReCall}. Nevertheless, we investigate its robustness and limitations under more complex code transformations.
 
-We further transform the bundled code collected in RQ1 using three widely used JavaScript transformation tools: Terser, javascript-obfuscator, and JS-Confuser, with their default configurations. For each transformation setting, we regenerate the source maps and construct the corresponding ground truth following the same procedure described in Sec.~\ref{sec:data-collection}. We evaluate \textsc{ReCall} without adapting its recovery procedure or model prompt.
+We separately applied Terser with property mangling and quoted-key protection, javascript-obfuscator with its browser preset, and JS-Confuser with variable renaming and string concealment. We transferred RQ1 labels through each tool’s source maps using mutually unique body-token mappings. The three conditions retained 56,333, 51,609, and 54,233 pairs, respectively. We kept the recovery procedure and model prompt fixed.
 
 % Beyond the variable renaming and semantics-preserving rewrites common in bundled JavaScript, some scripts use obfuscation to make their behavior harder to understand. For example, an obfuscator may move string literals into a shared array and replace their occurrences with array lookups. Obfuscation was rare in the wild studied by Skolka et al.~\cite{skolka2019anything}, appearing in only 0.67\% of the unique scripts they analyzed. Given this low prevalence, recovery under deliberate obfuscation is outside the design goals of \textsc{ReCall}. We nevertheless evaluate how well its default matching procedure performs on obfuscated bundles, without tuning it for this deobfuscation task. To do so, we transform the bundles with three freely available obfuscators used in prior work~\cite{jiang2026cascade,jiang2026obsmith,zhou2026obvious}: javascript-obfuscator, JS-Confuser, and Terser, with their default setting.
 
@@ -22,7 +22,7 @@ Figure~\ref{fig:obfuscation-recovery} presents the recovery contribution of each
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/rq4-precision-recall.pdf}
-  \caption{CStage-specific precision and recall of \textsc{ReCall} under different code transformations. Recall is measured over the respective stage-specific evaluation sets.}
+  \caption{Stage-specific precision and recall of \textsc{ReCall} under different code transformations. Recall is measured over the respective stage-specific evaluation sets.}
   \Description{Two aligned heatmaps compare four bundle conditions. POG comprehensive precision ranges from 94.56 percent on unobfuscated bundles to 57.99 percent on JS-Confuser bundles. Model validation recall exceeds 97 percent in every condition.}
   \label{fig:obfuscation-stages}
 \end{figure}

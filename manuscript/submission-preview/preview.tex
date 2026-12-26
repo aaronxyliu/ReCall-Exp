@@ -1,0 +1,64 @@
+\documentclass[acmsmall,screen,review,anonymous]{acmart}
+\captionsetup[table]{skip=2pt}
+\newcommand{\tablesummarycell}[1]{\raisebox{-1.5pt}[0pt][0pt]{\textbf{#1}}}
+\usepackage[normalem]{ulem}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{amsmath}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,showstringspaces=false,frame=single,framesep=4pt}
+
+\newcommand{\rqoverview}[5]{%
+\begin{figure}[htbp]
+\centering\small
+\fbox{\parbox[c][2.7em][c]{.265\linewidth}{\centering #1}}\hfill
+\(\rightarrow\)\hfill
+\fbox{\parbox[c][2.7em][c]{.265\linewidth}{\centering #2}}\hfill
+\(\rightarrow\)\hfill
+\fbox{\parbox[c][2.7em][c]{.265\linewidth}{\centering #3}}
+\caption{#4}\label{#5}
+\end{figure}}
+
+\setlength{\emergencystretch}{3em}
+\settopmatter{printfolios=true,printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmDOI{}
+\acmISBN{}
+\title{\textsc{ReCall}: Towards Comprehensive and Precise Library Function Recovery for Bundled JavaScript}
+\author{Anonymous Author(s)}
+\begin{abstract}
+Recovering the identities of third-party library functions in deployed JavaScript facilitates security analysis by enabling analyzers to locate vulnerable operations and trace data flows through library code. However, modern bundling processes obscure function identities, making them difficult to recover from deployed JavaScript. Building on prior work on web library identification, we present \textsc{ReCall}, a technique that advances library identification to finer-grained, function-level recovery by mapping functions in deployed JavaScript bundles back to their original library definitions. \textsc{ReCall} combines property-order graph fingerprint matching with a novel cross-module function relation graph to iteratively explore and identify library functions. It further incorporates an LLM-enhanced matching mechanism to determine whether bundled functions originate from their candidate source functions. We evaluate \textsc{ReCall} on 58,128 ground-truth function pairs collected from 35 web applications built using seven different bundlers. The results show that \textsc{ReCall} achieves a recovery rate of 92.07\% and a precision of 94.68\%, with an average analysis time of 32 seconds per library instance. With identical inputs, POG matching alone recovers 50.78\% of pairs. A case study on 157 real-world websites further demonstrates \textsc{ReCall}’s utility for downstream security analysis, yielding 37 manually validated taint-flow paths missed with POG matching alone.
+\end{abstract}
+\keywords{JavaScript, program analysis, library identification, bundling, code similarity}
+\begin{CCSXML}
+<ccs2012><concept><concept_id>10011007.10011006.10011041</concept_id><concept_desc>Software and its engineering~Software reverse engineering</concept_desc><concept_significance>500</concept_significance></concept></ccs2012>
+\end{CCSXML}
+\ccsdesc[500]{Software and its engineering~Software reverse engineering}
+\begin{document}
+\maketitle
+\input{submission-preview/introduction}
+\input{sections/background}
+\input{sections/formalization}
+\input{sections/implementation}
+\input{evaluation-75/evaluation}
+\input{sections/discussion}
+\input{sections/related-work}
+\input{sections/conclusion}
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+% \appendix
+% \input{sections/approach-details}
+% \input{sections/prompt}
+% \input{sections/simulation-appendix}
+% \input{sections/pilot-setup}
+% \input{sections/recovery-audit}
+\end{document}

@@ -1,0 +1,71 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Implications for Function Recovery and Security Analysis}
+\label{sec:implications}
+
+\paragraph{Initial anchors, not LLM accuracy, are the main bottleneck.}
+In LLM-based reverse engineering, it is tempting to assume that a stronger language model is the best way to improve recovery.
+Our results across RQ1, RQ3, and RQ4 point to a different bottleneck: finding reliable initial anchors and candidate pairs.
+Static matching already recovers most functions at low cost, while LLM validation adds value largely by unlocking new anchors for further graph propagation.
+Even under heavy obfuscation (RQ4), LLM accuracy stays stable, whereas overall recovery drops sharply once initial POG anchors disappear.
+Similarly, simple source-order proximity contributes more to recovery than heavier call edges because bundlers rewrite module calls while mostly preserving sibling order (Sec.~4.4.3).
+Future hybrid tools should therefore treat LLMs as targeted helpers for hard cases and prioritize transformation-resistant anchor discovery over larger models.
+
+\paragraph{Selective explanation can reduce LLM false positives.}
+Our failure analysis in RQ1 (Table~4) shows a clear asymmetry in LLM validation: when asked to explain its mistakes, the model overturned over a third of its false positives (37.2\%), but almost none of its false negatives (2.1\%).
+Meanwhile, single-token \texttt{T/F} validation without reasoning is nearly an order of magnitude faster than reasoning-enabled models while maintaining high recall (Sec.~4.4.2).
+This suggests a practical two-step design: use fast single-token validation for most candidates, and request a brief explanation only for important accepted pairs, such as new anchors with many graph neighbors, low-similarity matches, or vulnerability-related functions.
+
+\paragraph{Function-level recovery connects library detection to security analysis.}
+On real-world websites (RQ5), POG matching recovers a much smaller share of library functions than on our open-source benchmark, because many security-critical helpers (such as parsers and sanitizers) have compact bodies with few property operations.
+Recovering these functions through FRG exploration and LLM validation substantially expands identifiable taint sinks and uncovers plausible taint paths missed by POG alone.
+Function-level recovery thus bridges package-level dependency scanning, which flags whole library versions regardless of reachability, and source-level security models.
+Combining \textsc{ReCall} with dynamic analysis or DOM inspection is a natural next step to confirm runtime exploitability.
+
+\subsection{Threats to Validity}
+\label{sec:threats}
+
+\paragraph{Internal validity.}
+Our ground truth relies on conservative, uniqueness-based source-map extraction; while a 300-pair manual audit found no errors, predictions with neither endpoint labeled remain unverifiable, which we mitigate by reporting $P$, $SP$, and $BP$ together.
+In RQ2, independently retrieved packages covered fewer ground-truth pairs than the RQ1 reference sources, so recall gaps partly reflect source availability, although wrong-file errors persist even when the correct definition is present.
+In addition, LLM validation can vary with prompts and model updates, and early false anchors may propagate in the FRG, though one-to-one and typed-edge constraints limit cascading errors.
+Finally, our RQ5 audit reflects static review of public bundles without live exploitation, avoiding ethical harm while leaving runtime exploitability unverified.
+
+\paragraph{External validity.}
+\textsc{ReCall} targets boundary-preserving, one-to-one transformations (Sec.~4.1.3); aggressive inlining, function splitting, or heavy obfuscation (RQ4) can lower recovery.
+Cross-module rules for the seven bundlers are hard-coded and require maintenance as bundlers evolve or adopt custom loaders.
+\textsc{ReCall} also relies on an upstream library detector (DEBUN) to obtain reference source code, leaving undetected libraries, modified forks, and proprietary dependencies out of scope.
+Lastly, our evaluation focuses on popular open-source GitHub applications and public website homepages, which may not fully represent authenticated pages, small micro-libraries, or custom enterprise builds.
+
+
+
+
+% \subsection{Implications for Function Recovery and Security Analysis}
+
+% \textbf{Why context helps after bundling.}
+% Bundling often preserves relationships among functions even as it rewrites their bodies. Despite using nesting and nearby matches, the Codex-generated matcher chose the wrong file within the right library in 18,864 of its 20,067 errors on labeled bundled functions (RQ2).
+
+% In Fig.~\ref{fig:source-match-ambiguity}, both wrappers can become \mbox{\texttt{v => p(v)}}. AST-Match rejects duplicates, and JCE cannot tell from identical bodies whether \texttt{p} denotes \texttt{push} or \texttt{pull}. Our BinDiff adaptation follows direct calls within files. Once \textsc{ReCall} matches \texttt{push}, it can resolve imports and search among its callers across modules. A repeated signature may be unique in that neighborhood.
+
+% Both stability and coverage matter. Among edges with two labeled endpoints, 98.79\% of calls and 93.83\% of source-order relations survive bundling (RQ3). Preserved source-order edges cover 80.89\% of labeled functions, versus 55.63\% for calls. This helps explain why removing source order costs 5.51 percentage points of recovery, versus 1.49 for calls.
+
+% \textbf{When is LLM validation worth its cost?}
+% Adding exploration and AST matching to POG raises recovery from 50.78\% to 78.92\% at 95.30\% precision (Table~\ref{tab:rq3-ablation}). This may suffice for large inventories. Selective LLM validation raises recovery to 92.07\% at 94.68\% precision, adding 6,955 correct pairs directly and a net gain of 686 correct AST matches through new anchors. Its cost (75.83\% of runtime) may be justified when missing one sink could hide an entire data-flow path.
+
+% Under JS-Confuser, validation recall reaches 98.7\% on the pairs examined, yet overall recovery falls to 50.1\%. If a weakly connected component of either FRG lacks an initial anchor, Algorithm~\ref{alg:source-mapping} cannot reach it. Even with the same number of anchors, recovery may improve if they span more components. Complementary fingerprints could help reach these components.
+
+% \textbf{From affected versions to individual calls.}
+% Function recovery connects dependency screening to application-level analysis by locating affected functions that survive tree shaking. In RQ5, simply adding these functions as CodeQL sinks revealed 37 manually confirmed paths missed with POG alone. Library coverage is limited by DEBUN~\cite{kim2025debun}. Broader detection with accurate version estimates could reveal more affected dependencies. Tracing arguments through wrappers, callbacks, and checks at each call site could distinguish constant templates from user-controlled ones, uncovering additional flows or ruling out infeasible alerts.
+
+% \subsection{Threats to Validity}
+% \label{sec:limitations}
+
+% \textbf{Construct validity.}
+% Auditing 300 source-map pairs checks accuracy but cannot reveal missing pairs. Functions with unambiguous mappings may be easier to recover, inflating measured recovery. Precision excludes predictions with neither endpoint labeled. The 37 paths alone cannot establish alert precision. Exploitability also depends on runtime reachability and input control.
+
+% \textbf{Internal validity.}
+
+
+% \textbf{External validity.}
+

@@ -1,0 +1,69 @@
+\subsection{RQ3: How do design choices affect \textsc{ReCall}'s performance?}
+\label{sec:rq3}
+
+\subsubsection{POG Size Threshold.}
+We vary the minimum number of property operations $\tau$ in both fingerprints. In the replay (Fig.~\ref{fig:rq3-minfeatures}), we reuse RQ1 decisions for identical prompts. For unseen prompts, we accept only ground-truth pairs. We estimate runtime from replay time and validation requests (0.376\,s each), calibrated to the measured $\tau=1$ run.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/minfeatures-replay.pdf}
+  \caption{Threshold sensitivity in replay. Precision uses labeled sources ($SP$). The diamond marks the separate Qwen run at $\tau=10$.}
+  \Description{Anchor coverage falls as the threshold rises. Replay recovery peaks at 93.27 percent at two operations. The separate model run recovers 89.43 percent at ten.}
+  \label{fig:rq3-minfeatures}
+\end{figure}
+
+From $\tau=1$ to 15, anchor $SP$ rises from 94.75\% to 98.85\% while coverage falls from 50.78\% to 6.50\%. Replay recovery peaks at $\tau=2$ (93.27\%). Estimated time rises from 149.8 to 203.9 minutes. In a separate run at $\tau=10$, we reused 12,490 recorded decisions and obtained 11,310 new predictions from Qwen3.8-27B. We used labels only for scoring. Recovery was 89.43\% versus 89.91\% in replay. Using RQ1's overall precision $P$, the model run reaches 96.44\% (51,981/53,901).
+
+\subsubsection{Validation Model Selection.}
+We compare six local validators on the same 10,749 labeled RQ1 candidates (7,051 matches and 3,698 nonmatches) using the same prompt with thinking disabled. GPT-6.2 Sol at low reasoning effort provides a separate reference on 3,617 pairs (Fig.~\ref{fig:rq3-validator-selection}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/validator-selection.pdf}
+  \caption{Validator performance on labeled candidates. GPT-6.2 Sol uses a different sample.}
+  \label{fig:rq3-validator-selection}
+\end{figure}
+
+Local models average 0.258--0.582 seconds per pair. Qwen3.5-4B is fastest. Qwen3.8-27B has the highest local F1 (96.32\%), with 94.1\% precision and 98.64\% recall. GPT-6.2 Sol averages 3.72 seconds per pair.
+
+\subsubsection{Ablation Study.}\label{sec:rq3-ablation}
+On the 35 RQ1 repositories, removing FRG exploration leaves only POG anchors. Without validation, we iterate exploration and AST matching to convergence. The single-pass variant retains matches through the first round of each full run (Table~\ref{tab:rq3-ablation}).
+
+\begin{table}[H]
+\caption{Pipeline ablations on 58,128 ground-truth pairs. POG, AST, and LLM count correct matches by stage.}
+\label{tab:rq3-ablation}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\textbf{Configuration} & \textbf{POG} & \textbf{AST} & \textbf{LLM} & \textbf{Recovery (\%)} & \textbf{Precision (\%)} \\
+\midrule
+Full \textsc{ReCall}    & 29,518 & 17,043 & 6,955 & \textbf{92.07} & 94.68 \\
+w/o FRG exploration     & 29,518 & ---    & ---   & 50.78 & 94.56 \\
+w/o LLM validation      & 29,518 & 16,357 & ---   & 78.92 & \textbf{95.30} \\
+Single exploration pass & 29,518 & 15,800 & 5,216 & 86.94 & 95.02 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Later passes add 2,982 correct pairs. Removing validation costs 7,641 matches, including 686 fewer AST matches as well as 6,955 direct LLM matches.
+
+\textbf{Similarity ranking.}
+Replacing embedding ranking with bundle order on the same 7,910 queries containing a correct candidate lowers top-three recall from 92.19\% to 82.21\%. For the 2,942 lists longer than three, recall falls from 78.99\% to 52.18\%.
+
+\textbf{Relation preservation.}
+For source edges with two labeled endpoints, we checked whether their bundled counterparts retained the edge type and direction. Preservation reached 98.79\% for calls, 99.85\% for passing arguments, 98.80\% for receiving arguments, 93.64\% for function references, 99.71\% for containment, and 93.83\% for source order.
+
+\textbf{FRG relations.}
+Removing one relation at a time, we observe the largest recovery loss for source-order proximity (5.51 percentage points), followed by lexical containment (1.74) and calls (1.49). Each remaining loss is below 0.1 points.
+
+\par\medskip
+\noindent\begin{tikzpicture}
+\node[fill=black!4, inner xsep=11pt, inner ysep=9pt,
+      text width=\dimexpr\linewidth-22pt\relax, align=justify] (rqanswer) {%
+\textbf{Answer to RQ3}\par\smallskip
+Stricter POG thresholds trade anchor coverage for precision. Qwen3.8-27B has the highest local F1. Iteration extends recovery beyond the first pass, and similarity ranking improves top-three recall by 9.97 percentage points.};
+\draw[black!45, line width=1.5pt]
+  (rqanswer.north west) -- (rqanswer.south west);
+\end{tikzpicture}
+\par\medskip
