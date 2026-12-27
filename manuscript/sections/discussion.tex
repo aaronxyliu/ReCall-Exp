@@ -4,39 +4,36 @@
 \subsection{Implications for Function Recovery and Security Analysis}
 \label{sec:implications}
 
-\paragraph{Initial anchors, not LLM accuracy, are the main bottleneck.}
-In LLM-based reverse engineering, it is tempting to assume that a stronger language model is the best way to improve recovery.
-Our results across RQ1, RQ3, and RQ4 point to a different bottleneck: finding reliable initial anchors and candidate pairs.
-Static matching already recovers most functions at low cost, while LLM validation adds value largely by unlocking new anchors for further graph propagation.
-Even under heavy obfuscation (RQ4), LLM accuracy stays stable, whereas overall recovery drops sharply once initial POG anchors disappear.
-Similarly, simple source-order proximity contributes more to recovery than heavier call edges because bundlers rewrite module calls while mostly preserving sibling order (Sec.~4.4.3).
-Future hybrid tools should therefore treat LLMs as targeted helpers for hard cases and prioritize transformation-resistant anchor discovery over larger models.
+\textbf{Better initial anchors and graph context matter more than larger LLMs.}
+Across \ref{rq:effectiveness}--\ref{rq:robustness}, our results show that \emph{initial anchors are critical} to hybrid recovery and matter more than scaling up the validation LLM.
+In \ref{rq:robustness}, LLM validation stays accurate under obfuscation, yet overall recovery collapses once initial POG anchors disappear; in \ref{rq:baselines}, even a frontier coding agent (Codex) retrieves the right candidate in 90.16\% of failures but still misclassifies tied intra-library variants without graph context.
+Conversely, lightweight structural cues---such as sibling order and anchor-seeded FRG neighborhoods---drive most of the disambiguation at low cost.
+A high-impact direction for future work is therefore to explore better, more transformation-resistant \emph{structural features} beyond POGs (or combine them with lightweight dynamic traces) to establish stronger initial anchors, as well as to handle non-1-to-1 boundaries such as inlining and splitting.
 
-\paragraph{Selective explanation can reduce LLM false positives.}
-Our failure analysis in RQ1 (Table~4) shows a clear asymmetry in LLM validation: when asked to explain its mistakes, the model overturned over a third of its false positives (37.2\%), but almost none of its false negatives (2.1\%).
-Meanwhile, single-token \texttt{T/F} validation without reasoning is nearly an order of magnitude faster than reasoning-enabled models while maintaining high recall (Sec.~4.4.2).
-This suggests a practical two-step design: use fast single-token validation for most candidates, and request a brief explanation only for important accepted pairs, such as new anchors with many graph neighbors, low-similarity matches, or vulnerability-related functions.
+\textbf{Selective explanation can reduce LLM false positives.}
+Our \ref{rq:effectiveness} failure analysis (Table~\ref{tab:validation-errors}) uncovers a practical property of code LLMs: requesting a brief explanation overturns 37.2\% of false positives but only 2.1\% of false negatives, whereas single-token \texttt{T/F} decoding runs nearly $10\times$ faster than reasoning-enabled LLMs at 98.64\% recall (Sec.~\ref{sec:rq3-validator}).
+Rather than paying reasoning overhead uniformly, LLM-assisted analyzers can use fast single-token screening by default and trigger explanation-backed verification selectively on high-impact accepts, such as new anchors with many graph neighbors or functions mapped to known vulnerability sinks.
 
-\paragraph{Function-level recovery connects library detection to security analysis.}
-On real-world websites (RQ5), POG matching recovers a much smaller share of library functions than on our open-source benchmark, because many security-critical helpers (such as parsers and sanitizers) have compact bodies with few property operations.
-Recovering these functions through FRG exploration and LLM validation substantially expands identifiable taint sinks and uncovers plausible taint paths missed by POG alone.
-Function-level recovery thus bridges package-level dependency scanning, which flags whole library versions regardless of reachability, and source-level security models.
-Combining \textsc{ReCall} with dynamic analysis or DOM inspection is a natural next step to confirm runtime exploitability.
+\textbf{Implications for function-recovery benchmarks and web security analysis.}
+Two broader lessons follow from \ref{rq:baselines} and \ref{rq:security}.
+Methodologically, bundle-to-source recovery is harder than source-to-bundle matching, causing baselines to achieve high $SP$ while hiding wrong-variant errors in $BP$; partial-ground-truth benchmarks should therefore report both $SP$ and $BP$ alongside $P$ and CLMR.
+For web security, \ref{rq:security} shows that real-world vulnerable sinks (such as compact parsers and sanitizers) often lack distinctive POG fingerprints, meaning library-level scanners and fingerprint-only matchers miss the very functions security analysts care about most.
+Pairing \textsc{ReCall} with lightweight runtime DOM checks is a direct next step to separate statically reachable paths from exploitable vulnerabilities.
 
 \subsection{Threats to Validity}
 \label{sec:threats}
 
-\paragraph{Internal validity.}
-Our ground truth relies on conservative, uniqueness-based source-map extraction; while a 300-pair manual audit found no errors, predictions with neither endpoint labeled remain unverifiable, which we mitigate by reporting $P$, $SP$, and $BP$ together.
-In RQ2, independently retrieved packages covered fewer ground-truth pairs than the RQ1 reference sources, so recall gaps partly reflect source availability, although wrong-file errors persist even when the correct definition is present.
-In addition, LLM validation can vary with prompts and model updates, and early false anchors may propagate in the FRG, though one-to-one and typed-edge constraints limit cascading errors.
-Finally, our RQ5 audit reflects static review of public bundles without live exploitation, avoiding ethical harm while leaving runtime exploitability unverified.
+\textbf{Internal validity.}
+Our conservative source-map extraction leaves some functions unlabeled; while a 300-pair manual audit found no errors, predictions with neither endpoint labeled remain unverifiable, which we mitigate by reporting $P$, $SP$, and $BP$ jointly.
+Early false anchors risk propagating in the FRG, though one-to-one and typed-edge constraints limit cascading errors.
+Finally, our \ref{rq:security} audit relies on static review of public bundles without live exploitation, avoiding ethical harm while leaving runtime exploitability unverified.
 
-\paragraph{External validity.}
-\textsc{ReCall} targets boundary-preserving, one-to-one transformations (Sec.~4.1.3); aggressive inlining, function splitting, or heavy obfuscation (RQ4) can lower recovery.
-Cross-module rules for the seven bundlers are hard-coded and require maintenance as bundlers evolve or adopt custom loaders.
-\textsc{ReCall} also relies on an upstream library detector (DEBUN) to obtain reference source code, leaving undetected libraries, modified forks, and proprietary dependencies out of scope.
-Lastly, our evaluation focuses on popular open-source GitHub applications and public website homepages, which may not fully represent authenticated pages, small micro-libraries, or custom enterprise builds.
+\textbf{External validity.}
+First, our 35-repository ground-truth dataset may be simpler and include fewer third-party libraries than complex production web applications, so recovery performance in the wild may differ from our benchmark results.
+Second, in real-world deployment, \textsc{ReCall} relies on an upstream library identifier (such as DEBUN) to provide exact library versions.
+In practice, identifiers may return only an approximate version range or an incorrect version, and we have not yet evaluated \textsc{ReCall} under mismatched version inputs (nor on undetected, modified, or proprietary libraries).
+Third, both bundlers and obfuscators support more complex and aggressive configurations than the common settings tested in this study, and \textsc{ReCall} currently targets boundary-preserving, one-to-one transformations (Sec.~\ref{sec:applicability}) using hard-coded rules for seven bundlers.
+Our evaluation establishes the feasibility of the approach under common settings, leaving broader robustness under extreme build or obfuscation configurations and evolving bundler loaders to future work.
 
 
 

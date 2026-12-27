@@ -1,73 +1,143 @@
-\subsection{RQ3: How do design choices affect \textsc{ReCall}'s performance?}
+\rqsection{design}{How do design choices affect \textsc{ReCall}'s performance?}
 \label{sec:rq3}
 
 \subsubsection{POG Size Threshold.}
-A property-order graph (POG) captures property operations to differentiate functions. When a POG contains few property operations, unrelated functions may share the same fingerprint, leading to incorrect anchor pairs. We define the size of a POG as the number of property operations it represents. The \emph{POG size threshold} $\tau$ is the minimum size that both POGs in a source--bundle function pair must meet for the pair to be eligible for the initial anchor set. We vary $\tau$ to examine how improving the precision of the initial anchor set affects overall recovery. Figure~\ref{fig:rq3-minfeatures} shows the results on the RQ1 dataset across a range of thresholds, where RQ1 experiment corresponds to the case $\tau=1$.
+A property-order graph (POG) captures property operations to differentiate functions. When a POG contains few property operations, unrelated functions may share the same fingerprint, leading to incorrect anchor pairs. We define the size of a POG as the number of property operations it represents. The \emph{POG size threshold} $\tau$ is the minimum size that both POGs in a source--bundle function pair must meet for the pair to be eligible for the initial anchor set. We vary $\tau$ to examine how improving the precision of the initial anchor set affects overall recovery. Figure~\ref{fig:rq3-minfeatures} shows the results on the \ref{rq:effectiveness} dataset across a range of thresholds, where \ref{rq:effectiveness} experiment corresponds to the case $\tau=1$.
 
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{figures/minfeatures-replay.pdf}
-  \caption{\texttt{ReCall} performance under different POG size threshold $\tau$.}
-  \Description{Anchor coverage falls as the threshold rises. Replay recovery peaks at 93.27 percent at two operations. The separate model run recovers 89.43 percent at ten.}
+  \includegraphics[trim=0 3bp 0 28bp,clip,width=\linewidth]{figures/minfeatures-replay.pdf}
+  \caption{\textsc{ReCall} performance under different POG size threshold $\tau$.}
   \label{fig:rq3-minfeatures}
 \end{figure}
 
-As the threshold $\tau$ increases from 1 to 15, the share of ground-truth function pairs recovered by POG matching falls from 50.78\% to 6.50\%, while POG matching precision rises from 94.75\% to 98.85\%. Overall precision also improves, but gains are small beyond $\tau=3$, with precision remaining near 97\%. Overall recovery peaks at $\tau=2$ and generally declines thereafter. With fewer initial anchors, FRG-based exploration can reach fewer functions. The time cost rises from 149.8 to 203.9 minutes as more candidate pairs require model validation.
+As the threshold $\tau$ increases from 1 to 15, the share of ground-truth function pairs recovered by POG matching falls from 50.78\% to 6.50\%, while POG matching precision rises from 94.75\% to 98.85\%. Overall precision also improves, but gains are small beyond $\tau=3$, with precision remaining near 97\%. Overall recovery peaks at $\tau=2$ and generally declines thereafter. With fewer initial anchors, FRG-based exploration can reach fewer functions. The time cost rises from 149.8 to 203.9 minutes as more candidate pairs require LLM validation.
 
 \subsubsection{Validation Model Selection.}
-In its validation stage, \texttt{ReCall} uses a LLM to determine whether two functions are semantically equivalent under identifier renaming. To identify a suitable model for this task, we evaluate five of the latest open-source models designed for code understanding, ranging in size from 4B to 27B parameters. We also evaluate GPT-6.2 Sol as a commercial point of comparison. Our evaluation uses 10,749 function pairs that reached the validation stage in RQ1 and could be labeled using our ground truth. Of these, 7,051 are matches and 3,698 are nonmatches. We give all six models the same prompt, disable thinking, and set reasoning effort to low for GPT-6.2 Sol. We compare each model's predictions with the ground-truth labels.
+\label{sec:rq3-validator}
+In its validation stage, \textsc{ReCall} uses an LLM to determine whether two functions are semantically equivalent under identifier renaming. To identify a suitable model for this task, we evaluate six of the latest open-source models designed for code understanding, ranging in size from 4B to 27B parameters. We also evaluate GPT-6.2 Sol as a commercial point of comparison. Our evaluation uses 10,749 function pairs that reached the validation stage in \ref{rq:effectiveness} and could be labeled using our ground truth. Of these, 7,051 are matches and 3,698 are nonmatches. We give all seven models the same prompt, disable thinking, and set reasoning effort to low for GPT-6.2 Sol. We compare each model's predictions with the ground-truth labels.
 
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{figures/validator-selection.pdf}
-  \caption{Validator performance on labeled candidates. GPT-6.2 Sol uses a different sample.}
+  \includegraphics[trim=0 1bp 0 5bp,clip,width=\linewidth]{figures/validator-selection.pdf}
+  \caption{Validator performance on labeled candidates.}
   \label{fig:rq3-validator-selection}
 \end{figure}
 
-Local models average 0.258--0.582 seconds per pair. Qwen3.5-4B is fastest. Qwen3.8-27B has the highest local F1 (96.32\%), with 94.1\% precision and 98.64\% recall. GPT-6.2 Sol averages 3.72 seconds per pair.
+Local models average 0.258--0.582 seconds per pair (Fig.~\ref{fig:rq3-validator-selection}). Qwen3.5-4B is fastest. Qwen3.8-27B has the highest local F1 (96.32\%), with 94.1\% precision and 98.64\% recall. GPT-6.2 Sol averages 3.72 seconds per pair.
 
-\subsubsection{Ablation Study.}
-\label{sec:rq3-ablation}
 
-We compare three variants on the 35 RQ1 repositories (Table~\ref{tab:rq3-ablation}). Without FRG exploration, \textsc{ReCall} returns only the initial POG anchors. Without LLM validation, it repeats FRG exploration and AST matching until no new matches emerge. To isolate the benefit of additional rounds, we score the matches recorded through the first round of each RQ1 run.
+\subsubsection{Ablation Study}
+\label{sec:ablation}
 
-\begin{table}[H]
-\caption{Pipeline ablations on 58,128 ground-truth pairs. POG, AST, and LLM count correct matches by stage.}
-\label{tab:rq3-ablation}
-\centering\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+We evaluate the contribution of each architectural component, the top-$k$ candidate budget, and FRG relation types across all 58,128 ground-truth pairs.
+
+\begin{table}[!htbp]
+\centering
+\caption{End-to-end ablation of \textsc{ReCall} components and top-$k$ candidate budgets on all 58,128 pairs. Changes are relative to Full \textsc{ReCall} (top-$k{=}3$); green indicates improvement and red indicates degradation.}
+\label{tab:ablation}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{lrrrr}
 \toprule
-\textbf{Configuration} & \textbf{POG} & \textbf{AST} & \textbf{LLM} & \textbf{Recovery (\%)} & \textbf{Precision (\%)} \\
+\textbf{Variant} & \textbf{Recovery (\%)} & \textbf{Precision (\%)} & \textbf{\#LLM Calls} & \textbf{Time (min)} \\
 \midrule
-Full \textsc{ReCall}    & 29,518 & 17,043 & 6,955 & \textbf{92.07} & 94.68 \\
-w/o FRG exploration     & 29,518 & ---    & ---   & 50.78 & 94.56 \\
-w/o LLM validation      & 29,518 & 16,357 & ---   & 78.92 & \textbf{95.30} \\
-Single exploration pass & 29,518 & 15,800 & 5,216 & 86.94 & 95.02 \\
+\rowcolor{rowgray}
+\textbf{Full \textsc{ReCall} (top-$k{=}3$)} & \textbf{92.07} & \textbf{94.68} & \textbf{18,514} & \textbf{149.8} \\
+\quad w/o FRG (POG-only)           & 50.78 \loss{$-$41.3pp} & 94.56 \loss{$-$0.1pp} & 0 \gain{0$\times$}         & 1.1   \\
+\quad w/o AST                      & 88.11 \loss{$-$4.0pp}  & 91.67 \loss{$-$3.0pp} & 40,259 \loss{2.17$\times$} & 299.9 \\
+\quad w/o LLM                      & 78.92 \loss{$-$13.2pp} & 95.30 \gain{$+$0.6pp} & 0 \gain{0$\times$}         & 20.0  \\
+\quad w/o Ranking (Random top-3)   & 88.59 \loss{$-$3.5pp}  & 93.58 \loss{$-$1.1pp} & 26,065 \loss{1.41$\times$} & 192.4 \\
+\addlinespace[3pt]
+\quad Candidate budget (top-$k{=}1$) & 91.83 \loss{$-$0.2pp} & 94.74 \gain{$+$0.1pp} & 14,794 \gain{0.80$\times$} & 126.6 \\
+\quad Candidate budget (top-$k{=}5$) & 92.00 \loss{$-$0.1pp} & 94.48 \loss{$-$0.2pp} & 19,783 \loss{1.07$\times$} & 157.6 \\
 \bottomrule
-\end{tabular*}
+\end{tabular}
 \end{table}
 
-FRG exploration and matching raise recovery from 50.78\% to 92.07\%, with 2,982 correct pairs recovered after the first round. Removing LLM validation costs 7,641 correct pairs, exceeding the 6,955 pairs the LLM identifies directly. The remaining difference comes from 686 fewer correct AST matches, as validated pairs can serve as anchors in later rounds.
+\textbf{Pipeline components.}
+Table~\ref{tab:ablation} shows that every stage in \textsc{ReCall} plays a distinct role in the accuracy--cost trade-off.
+Without FRG exploration (\emph{w/o FRG}), recovery stalls at the initial POG anchors.
+Bypassing the AST fast path (\emph{w/o AST}) shows why deterministic matching remains indispensable even with a strong validator: it more than doubles LLM calls (2.17$\times$) and end-to-end runtime, while hurting both precision and recovery because AST-solvable pairs are forced through the top-$k$ cap and extra LLM false positives pollute anchors for subsequent graph expansion.
+Conversely, removing LLM validation (\emph{w/o LLM}) nudges precision up slightly but forfeits a large share of matches; beyond its direct semantic recoveries, the LLM also unlocks 686 cascading AST matches by anchoring new neighborhoods.
+Finally, replacing candidate ranking with random top-3 selection (\emph{w/o Ranking}, seed~42) degrades both accuracy and cost: because \textsc{ReCall} stops querying once a match is confirmed, weaker ordering delays or misses the true candidate, pushing LLM calls up to 1.41$\times$ while still lowering recovery and precision.
 
-\textbf{Similarity ranking.}
-We compare the top three candidates by embedding similarity with the first three in the original bundle order, holding the RQ1 candidate sets fixed. Across 7,910 queries containing a correct candidate, removing similarity ranking lowers top-three recall from 92.19\% to 82.21\%. Among the 2,942 queries with more than three candidates, recall falls from 78.99\% to 52.18\%.
+\textbf{Candidate budget (top-$k$).}
+Varying the maximum number of ranked candidates queried per function ($k$) reveals a clear trade-off between speed and peak recovery.
+On the ranked candidate pools, raising $k$ from 1 to 3 lifts candidate recall from 86.03\% to 92.19\% (versus 82.21\% in original FRG order and 73.72\% under random selection), whereas $k{=}5$ adds only 1.54~pp (to 93.73\%).
+End-to-end, graph propagation recovers many pairs initially missed at $k{=}1$, making $k{=}1$ a fast budget option (0.80$\times$ LLM calls for a 0.2~pp recovery trade-off), while $k{=}3$ achieves peak recovery without the extra cost and precision drop seen at $k{=}5$.
 
-\textbf{Relation preservation.}
-For source edges with two labeled endpoints, we checked whether their bundled counterparts retained the edge type and direction. Preservation reached 98.79\% for calls, 99.85\% for passing arguments, 98.80\% for receiving arguments, 93.64\% for function references, 99.71\% for containment, and 93.83\% for source order.
+\begin{table}[!htbp]
+\centering
+\caption{Ablation of FRG relation types under Full \textsc{ReCall} (92.07\% baseline), comparing removing each relation (\emph{w/o Relation}) against using it alone (\emph{Relation Only}).}
+\label{tab:frg-ablation}
+\footnotesize
+\setlength{\tabcolsep}{5.5pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{FRG Relation Type} & \textbf{w/o Relation Rec. (\%)} & \textbf{Relation Only Rec. (\%)} & \textbf{Relation Only Prec. (\%)} \\
+\midrule
+Source-order proximity    & 86.54 \loss{$-$5.5pp} & 77.76 & 95.03 \\
+Lexical containment       & 90.30 \loss{$-$1.8pp} & 68.79 & 95.04 \\
+Call                      & 90.56 \loss{$-$1.5pp} & 70.24 & 93.87 \\
+Other relations (3 types) & 91.72 \loss{$-$0.3pp} & 75.84 & 94.09 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\textbf{FRG relations.}
-In a separate ablation of the six relation types, removing source-order proximity causes the largest recovery loss (5.51 percentage points), followed by lexical containment (1.74) and calls (1.49). Each remaining ablation reduces recovery by less than 0.1 percentage points.
+\textbf{FRG relation types.}
+Table~\ref{tab:frg-ablation} contrasts removing each relation type (\emph{w/o Relation}) against using it alone (\emph{Relation Only}), grouping the three fine-grained reference relations from Table~\ref{tab:function-relations} (Passes argument, Receives argument, and Function reference, each with $<$0.2~pp individual removal drop) as \emph{Other relations}.
+Two insights stand out.
+First, individual removal drops appear modest largely because relation types overlap heavily: removing all three \emph{Other relations} barely reduces full recovery, yet those relations alone still recover three-quarters of all pairs. Keeping them adds negligible overhead on standard bundles while preserving fallback connectivity when heavier transformations or obfuscation disrupt Source-order proximity and Lexical containment.
+Second, Call relations play a distinct cross-tier role: in an additional static-only (\emph{w/o LLM}) run, removing Call relations costs just 0.1~pp, compared with 1.5~pp in full \textsc{ReCall}. This shows that Call relations primarily surface semantically transformed candidates that rely on LLM validation.
 
-\par\medskip
+
+% \subsubsection{Ablation Study.}
+% \label{sec:rq3-ablation}
+
+% We compare three variants on the 35 \hyperref[sec:rq1]{RQ1} repositories (Table~\ref{tab:rq3-ablation}). Without FRG exploration, \textsc{ReCall} returns only the initial POG anchors. Without LLM validation, it repeats FRG exploration and AST matching until no new matches emerge. To isolate the benefit of additional rounds, we score the matches recorded through the first round of each \hyperref[sec:rq1]{RQ1} run.
+
+% \begin{table}[htbp]
+% \caption{Pipeline ablations on 58,128 ground-truth pairs. POG, AST, and LLM count correct matches by stage.}
+% \label{tab:rq3-ablation}
+% \centering\small
+% \setlength{\tabcolsep}{3pt}
+% \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+% \toprule
+% \textbf{Configuration} & \textbf{POG} & \textbf{AST} & \textbf{LLM} & \textbf{Recovery (\%)} & \textbf{Precision (\%)} \\
+% \midrule
+% Full \textsc{ReCall}    & 29,518 & 17,043 & 6,955 & \textbf{92.07} & 94.68 \\
+% w/o FRG exploration     & 29,518 & ---    & ---   & 50.78 & 94.56 \\
+% w/o LLM validation      & 29,518 & 16,357 & ---   & 78.92 & \textbf{95.30} \\
+% Single exploration pass & 29,518 & 15,800 & 5,216 & 86.94 & 95.02 \\
+% \bottomrule
+% \end{tabular*}
+% \end{table}
+
+% FRG exploration and matching raise recovery from 50.78\% to 92.07\%, with 2,982 correct pairs recovered after the first round. Removing LLM validation costs 7,641 correct pairs, exceeding the 6,955 pairs the LLM identifies directly. The remaining difference comes from 686 fewer correct AST matches, as validated pairs can serve as anchors in later rounds.
+
+% \textbf{Similarity ranking.}
+% We compare the top three candidates by embedding similarity with the first three in the original bundle order, holding the \hyperref[sec:rq1]{RQ1} candidate sets fixed. Across 7,910 queries containing a correct candidate, removing similarity ranking lowers top-three recall from 92.19\% to 82.21\%. Among the 2,942 queries with more than three candidates, recall falls from 78.99\% to 52.18\%.
+
+% \textbf{Relation preservation.}
+% For source edges with two labeled endpoints, we checked whether their bundled counterparts retained the edge type and direction. Preservation reached 98.79\% for calls, 99.85\% for passing arguments, 98.80\% for receiving arguments, 93.64\% for function references, 99.71\% for containment, and 93.83\% for source order.
+
+% \textbf{FRG relations.}
+% In a separate ablation of the six relation types, removing source-order proximity causes the largest recovery loss (5.51 percentage points), followed by lexical containment (1.74) and calls (1.49). Each remaining ablation reduces recovery by less than 0.1 percentage points.
+
+\par
 \noindent\begin{tikzpicture}
-\node[fill=black!4, inner xsep=11pt, inner ysep=9pt,
-      text width=\dimexpr\linewidth-22pt\relax, align=justify] (rqanswer) {%
-\textbf{Answer to RQ3}\par\smallskip
-Stricter POG thresholds trade anchor coverage for precision. Qwen3.8-27B has the highest local F1. Iteration extends recovery beyond the first pass, and similarity ranking improves top-three recall by 9.97 percentage points.};
+\node[fill=black!4, inner xsep=7pt, inner ysep=5pt,
+      text width=\dimexpr\linewidth-14pt\relax, align=justify] (rqanswer) {%
+\textbf{Answer to \theresearchquestion}\enspace
+Stricter POG thresholds trade anchor coverage for precision, and lightweight open-source validators perform strongly (e.g., Qwen3.8-27B at 96.32\% F1). Ablations confirm each component's value: bypassing AST pushes LLM calls to 2.17$\times$ while hurting precision, removing ranking raises calls to 1.41$\times$, and top-$k{=}3$ maximizes recovery.};
 \draw[black!45, line width=1.5pt]
   (rqanswer.north west) -- (rqanswer.south west);
 \end{tikzpicture}
-\par\medskip
+\par
+
+

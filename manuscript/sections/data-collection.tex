@@ -4,13 +4,13 @@
 We construct a ground-truth dataset from open-source web applications on GitHub, whose source code and build configurations allow us to establish function-level correspondences between original library code and deployed JavaScript bundles.
 
 \subsubsection{Subject Selection.}
-For each bundler in Table~\ref{tab:overall-performance}, we examined GitHub applications in descending order of stars and captured homepage scripts and source maps from production builds. We selected three to ten production libraries per application. Each library needed at least three source functions with ten or more property operations each, regardless of anchor or label availability. The final dataset covers 35 applications and 282 library instances.
+For each bundler in Table~\ref{tab:overall-performance}, we examined GitHub applications in descending order of stars and captured homepage scripts and source maps from production builds. We selected three to ten production libraries per application. To exclude trivial micro-packages that upstream library identifiers cannot reliably detect, each selected library needed at least three source functions with ten or more property operations each. The final dataset covers 35 applications and 282 library instances.
+
 
 \subsubsection{Ground-truth Extraction.}
 Source maps record correspondences between code locations in bundled JavaScript and their original source code, allowing developers to debug deployed applications using their original code. We leverage this information to establish function-level correspondences. Specifically, we parse both source and bundled code into ASTs and associate each location recorded in the source map with its innermost enclosing function.
 
 To ensure labeling reliability, we establish a function correspondence only when there is sufficient mapping evidence and both functions uniquely correspond to each other. We examine two complementary types of evidence: mappings between informative tokens within function bodies and mappings across entire function definitions. A function pair is accepted if it satisfies the evidence and uniqueness requirements of either rule. This conservative strategy prioritizes labeling reliability over completeness by rejecting ambiguous correspondences rather than selecting the most frequently supported candidate. This process yields 58,128 one-to-one function pairs.
-
 To validate their correctness, we randomly sample 300 pairs and manually inspect them. We identified no semantic differences inconsistent with bundling transformations or other evidence of incorrect correspondences. 
 
 % We use source maps to establish function-level correspondences between source and bundled code. Specifically, we parse both the bundled code and the library source code embedded in the source maps, and associate each mapped position with its innermost enclosing function. This ensures that mappings associated with nested functions do not contribute evidence to their enclosing functions.
@@ -26,8 +26,8 @@ To validate their correctness, we randomly sample 300 pairs and manually inspect
 % We retain pairs accepted by either rule and verify that their union satisfies the one-to-one mapping constraint. Unlike majority-based matching, reciprocal uniqueness rejects conflicting correspondences regardless of their relative amounts of supporting evidence. The resulting dataset contains 58,128 function pairs, of which 48,504 satisfy both rules, 7,582 satisfy only the body-based rule, and 2,042 satisfy only the full-span rule.
 
 \subsubsection{Applicability Analysis.}
+\label{sec:applicability}
 As defined in Sec.~\ref{sec:formal-source-match}, \textsc{ReCall} targets transformations that preserve individual function boundaries. To assess the applicability of this formulation, we examine source-map-derived correspondence patterns beyond one-to-one mappings. One-to-many and many-to-one correspondences indicate potential function splitting and combination, respectively, while source functions without mapped bundled counterparts indicate potential removals. Newly generated functions are excluded from this analysis because they are difficult to distinguish from application code.
-
 Across the 35 repositories, we identify 58,128 one-to-one function pairs (78.85\%), 12,438 potential removals (16.87\%), 1,835 potential splits (2.49\%), and 1,319 potential combinations (1.79\%). These results suggest that boundary-preserving transformations dominate the observed correspondence patterns, supporting our focus on one-to-one function recovery. Table~\ref{tab:overall-performance} summarizes the dataset.
 
 % \begin{table}[htbp]

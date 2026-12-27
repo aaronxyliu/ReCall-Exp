@@ -1,26 +1,26 @@
 \section{Related Work}
-\label{sec:related-work}
+\label{sec:related}
 
-\emph{Web library identification and JavaScript bundle analysis.}
-Empirical studies have shown that deployed web applications rely heavily on third-party JavaScript libraries, frequently ship outdated or vulnerable versions, and apply minification and bundling that hinder static analysis~\cite{lauinger2017libraries,skolka2019anything,rack2023bundling,swierzy2026insecure}.
-To identify these dependencies in the wild, prior work has proposed library and version detectors based on static signatures, runtime object structures, or structural fingerprints, including PTdetector~\cite{liu2023ptdetector}, PTV~\cite{liu2026ptv}, and DEBUN~\cite{kim2025debun}.
-While these tools establish which library versions are present, they do not map individual bundled functions back to their source definitions.
-Closer to our goal, D-Bundlr~\cite{xu2026dbundlr} recovers module dependencies and function-level information from Webpack bundles using a fine-tuned GraphCodeBERT classifier and manually crafted behavioral models.
-However, its reliance on a fixed label vocabulary, manual models, and Webpack-specific rules limits its generality across libraries and bundlers.
-\textsc{ReCall} complements library detectors by advancing identification to open-vocabulary, function-level recovery across seven widely used bundlers, thereby bridging deployed bundles with source-level security models and taint specifications~\cite{nielsen2021modular,staicu2020extracting}.
+\textbf{Web library identification and bundle analysis.}
+Empirical studies show that deployed web applications rely heavily on third-party JavaScript libraries, frequently ship outdated or vulnerable versions, and apply minification and bundling that hinder static analysis~\cite{lauinger2017libraries,rack2023bundling,skolka2019anything,swierzy2026insecure}.
+To detect these dependencies in the wild, prior work has proposed library and version identifiers based on static signatures, runtime object structures, or structural fingerprints, including PTdetector~\cite{liu2023ptdetector}, PTV~\cite{liu2026ptv}, DEBUN~\cite{kim2025debun}, and Aletheia~\cite{swierzy2026insecure}.
+While these tools determine which library versions are present, they do not map individual bundled functions back to their source definitions.
+Closer to our goal, D-Bundlr~\cite{xu2026dbundlr} recovers module dependencies and function-level information from Webpack bundles using a fine-tuned GraphCodeBERT classifier and manually crafted behavioral models, but its fixed label vocabulary, manual models, and Webpack-specific rules limit generality.
+\textsc{ReCall} complements these detectors by advancing from library-level identification and Webpack-only classifiers to open-vocabulary, function-level recovery across seven widely used bundlers.
 
-\emph{Code similarity, de-minification, and LLM-assisted matching.}
-Recovering function correspondences is closely related to code similarity detection and JavaScript de-minification.
-Traditional syntactic and multi-feature matchers (such as AST normalization and BinDiff-style heuristics~\cite{bindiffManual}) struggle when minifiers rewrite control flow or strip identifiers, whereas neural code embeddings~\cite{kryvosheieva2025efficient} often confuse short utility functions whose bodies differ only in external bindings.
-Meanwhile, statistical and learning-based de-minification techniques (e.g., JSNice~\cite{raychev2015predicting}) predict readable identifier names or types from local context, but do not establish exact correspondences to original library source definitions.
-Although modern LLMs and coding agents~\cite{openaiCodexCLI} can reason about semantics-preserving rewrites, applying them exhaustively across all function pairs is computationally prohibitive and still prone to intra-library file ambiguity without structural constraints (Sec.~\ref{sec:rq2}).
-\textsc{ReCall} addresses these limitations by using cross-module function relation graphs to localize candidate neighborhoods and applying a progressive pipeline---normalized AST matching, embedding-based ranking, and selective LLM validation---only where simpler static checks fail.
+\textbf{JavaScript de-minification and deobfuscation.}
+Prior work on recovering readable JavaScript follows two main directions.
+De-minification techniques---including probabilistic graphical models (JSNice~\cite{raychev2015predicting}),
+statistical machine translation (JSNaughty~\cite{vasilescu2017jsnaughty}), and neural usage-context models (Context2Name~\cite{bavishi2018context2name})---predict natural identifier names or types from local code context.
+Deobfuscation techniques instead simplify heavily transformed scripts, evolving from semantics-based dynamic slicing~\cite{lu2012simplification} to recent LLM-driven approaches: JsDeObsBench~\cite{chen2025jsdeobsbench} benchmarks LLMs across prevalent JavaScript obfuscation transformations, and JSimplifier~\cite{zhou2026jsimplifier} combines AST simplification, controlled execution, and LLMs to unwrap multi-layer obfuscation for malware analysis.
+Plausible identifier names help human readers. \textsc{ReCall} recovers exact source-function identities, allowing automated analyzers to directly apply source-level taint models and vulnerability knowledge~\cite{nielsen2021modular,staicu2020extracting} to deployed bundles.
 
-\emph{Reverse engineering beyond the web ecosystem.}
-Native-code reverse engineering provides closely related techniques for identifying transformed functions and reused libraries.
-BinHunt~\cite{gao2008binhunt} combines graph matching with symbolic execution and theorem proving to compare basic-block computations, whereas Gemini~\cite{xu2017gemini} learns control-flow-graph embeddings for cross-platform binary-function similarity.
-Asm2Vec~\cite{ding2019asm2vec} instead learns representations from assembly instructions to support clone search under compiler optimization and obfuscation.
-For binary-to-source reuse detection, B2SFinder~\cite{feng2019b2sfinder} combines weighted matching of compilation-resistant features with project structure, while BinaryAI~\cite{jiang2024binaryai} retrieves source functions using transformer embeddings and refines matches using link-time locality and function-call relationships.
-More recently, BScout~\cite{li2026bscout} supplements unresolved candidates using the positions of existing matches and employs LLMs to select and review correspondences, also addressing inlined compositions through specialized training.
-\textsc{ReCall} shares the principle of combining learned similarity with structural context, but targets small library functions in bundled JavaScript: POG anchors initialize exploration over bundler-aware function relations, and candidate bodies are compared under assumed external-binding correspondence.
-Thus, \textsc{ReCall}'s distinction lies in its end-to-end recovery workflow tailored to bundled JavaScript rather than in the general use of embeddings, neighboring matches, or LLM judgments.
+\textbf{Code similarity and binary-to-source function matching.}
+Matching transformed functions has been extensively studied in native-code reverse engineering and general code search.
+Binary similarity tools such as BinDiff~\cite{bindiffManual}, BinHunt~\cite{gao2008binhunt}, Gemini~\cite{xu2017gemini}, Asm2Vec~\cite{ding2019asm2vec}, and jTrans~\cite{wang2022jtrans} compare compiled functions using graph heuristics, symbolic execution, or learned embeddings.
+For source code, general code embeddings~\cite{kryvosheieva2025efficient} support similarity search, while coding agents such as Codex~\cite{openaiCodexCLI} can implement function matchers (Sec.~\ref{sec:rq2}).
+For binary-to-source reuse detection, B2SFinder~\cite{feng2019b2sfinder} combines compilation-resistant features with project structure, while CodeCMR~\cite{yu2020codecmr} learns a shared embedding space for binary and source functions.
+BinaryAI~\cite{jiang2024binaryai} refines matches using link-time locality and call graphs.
+BScout~\cite{li2026bscout} uses neighboring matches to expand the candidate set, LLMs to select and review candidates, and composition-aware training to handle inlining.
+Bundled JavaScript uses diverse runtime loaders in place of static link-time layouts, and short utilities often have identical normalized bodies.
+\textsc{ReCall} addresses these challenges through POG anchoring, bundler-aware FRGs, and progressive AST-to-LLM validation.

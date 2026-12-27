@@ -1,9 +1,8 @@
+\PassOptionsToPackage{table}{xcolor}
 \documentclass[acmsmall,screen,review,anonymous]{acmart}
-\captionsetup[table]{skip=2pt}
 \newcommand{\tablesummarycell}[1]{\raisebox{-1.5pt}[0pt][0pt]{\textbf{#1}}}
 \usepackage[normalem]{ulem}
 \usepackage{booktabs}
-\usepackage{enumitem}
 \usepackage{float}
 \usepackage{multirow}
 \usepackage{array}
@@ -13,8 +12,36 @@
 \usepackage{algpseudocode}
 \usepackage{listings}
 \usepackage{tikz}
+
+\definecolor{posgreen}{HTML}{1B7A43}
+\definecolor{negred}{HTML}{B83227}
+\definecolor{rowgray}{HTML}{F4F6F8}
+\newcommand{\gain}[1]{{\scriptsize\textcolor{posgreen}{(#1)}}}
+\newcommand{\loss}[1]{{\scriptsize\textcolor{negred}{(#1)}}}
+\newcommand{\drop}[1]{\textcolor{negred}{#1}}
+
 \usetikzlibrary{arrows.meta,positioning}
 \lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,showstringspaces=false,frame=single,framesep=4pt}
+
+% Give a heading a second reference number at its existing PDF destination.
+\makeatletter
+\newcommand{\headinglabel}[2]{%
+  \begingroup\edef\@currentlabel{#2}\label{#1}\endgroup}
+\makeatother
+\newcounter{researchquestion}
+\renewcommand{\theresearchquestion}{RQ\arabic{researchquestion}}
+\newcommand{\rqsection}[2]{%
+  \stepcounter{researchquestion}%
+  \subsection{\theresearchquestion: #2}%
+  \headinglabel{rq:#1}{\theresearchquestion}}
+\newcounter{workflowstep}
+\renewcommand{\theworkflowstep}{\Roman{workflowstep}}
+\newcommand{\workflowsection}[2]{%
+  \stepcounter{workflowstep}%
+  \subsubsection{Step \theworkflowstep. #2}%
+  \headinglabel{step:#1}{\theworkflowstep}}
+\newcounter{finding}
+\newcommand{\finding}[1]{\refstepcounter{finding}\label{finding:#1}Finding \thefinding.}
 
 \newcommand{\rqoverview}[5]{%
 \begin{figure}[htbp]
@@ -28,7 +55,14 @@
 \end{figure}}
 
 \setlength{\emergencystretch}{3em}
+% \settopmatter{printfolios=true}
 \settopmatter{printfolios=true,printacmref=false}
+
+\captionsetup[table]{skip=3pt}
+\captionsetup[figure]{skip=3pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 1pt}
+\setlength{\intextsep}{7pt plus 2pt minus 1pt}
+\setlength{\floatsep}{7pt plus 2pt minus 1pt}
 \setcopyright{none}
 \renewcommand\footnotetextcopyrightpermission[1]{}
 \acmDOI{}
@@ -38,7 +72,7 @@
 \begin{abstract}
 Recovering the identities of third-party library functions in deployed JavaScript facilitates security analysis by enabling analyzers to locate vulnerable operations and trace data flows through library code. However, modern bundling processes obscure function identities, making them difficult to recover from deployed JavaScript. Building on prior work on web library identification, we present \textsc{ReCall}, a technique that advances library identification to finer-grained, function-level recovery by mapping functions in deployed JavaScript bundles back to their original library definitions. \textsc{ReCall} combines property-order graph fingerprint matching with a novel cross-module function relation graph to iteratively explore and identify library functions. It further incorporates an LLM-enhanced matching mechanism to determine whether bundled functions originate from their candidate source functions. We evaluate \textsc{ReCall} on 58,128 ground-truth function pairs collected from 35 web applications built using seven different bundlers. The results show that \textsc{ReCall} achieves a recovery rate of 92.07\% and a precision of 94.68\%, with an average analysis time of 32 seconds per library instance. With identical inputs, POG matching alone recovers 50.78\% of pairs. A case study on 157 real-world websites further demonstrates \textsc{ReCall}’s utility for downstream security analysis, yielding 37 manually validated taint-flow paths missed with POG matching alone.
 \end{abstract}
-\keywords{JavaScript, program analysis, library identification, bundling, code similarity}
+\keywords{JavaScript program analysis, supply-chain security, bundling}
 \begin{CCSXML}
 <ccs2012><concept><concept_id>10011007.10011006.10011041</concept_id><concept_desc>Software and its engineering~Software reverse engineering</concept_desc><concept_significance>500</concept_significance></concept></ccs2012>
 \end{CCSXML}
@@ -53,6 +87,7 @@ Recovering the identities of third-party library functions in deployed JavaScrip
 \input{sections/discussion}
 \input{sections/related-work}
 \input{sections/conclusion}
+\input{sections/data-availability}
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
 % \appendix

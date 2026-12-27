@@ -1,12 +1,12 @@
-\subsection{RQ5: How does \textsc{ReCall} benefit downstream security analysis on websites?}
+\rqsection{security}{How does \textsc{ReCall} benefit downstream security analysis on websites?}
 \label{sec:rq5}
 
-Prior work has shown that websites frequently deploy outdated JavaScript libraries with known vulnerabilities~\cite{lauinger2017libraries,xu2026dbundlr}. To illustrate how ReCall supports downstream security analysis, we consider taint analysis as a case study. Specifically, we leverage the recovered function identities to model potentially vulnerable library functions as additional taint sinks in CodeQL. We investigate how many security alerts CodeQL can report and whether these alerts can help uncover potential vulnerabilities in real-world websites.
+Prior work has shown that websites frequently deploy outdated JavaScript libraries with known vulnerabilities~\cite{lauinger2017libraries,xu2026dbundlr}. To illustrate how \textsc{ReCall} supports downstream security analysis, we consider taint analysis as a case study. Specifically, we leverage the recovered function identities to model potentially vulnerable library functions as additional taint sinks in CodeQL. We investigate how many security alerts CodeQL can report and whether these alerts can help uncover potential vulnerabilities in real-world websites.
 
-\textbf{Experimental design.}
-We use DEBUN~\cite{kim2025debun} to identify bundled libraries on the homepages of the top 1,200 Tranco websites~\cite{rqTranco}. Cross-referencing the detected versions against the Snyk Vulnerability Database~\cite{rqSnyk} reveals 269 library instances affected by known vulnerabilities across 157 websites. We apply ReCall to these instances and designate recovered functions associated with known vulnerabilities as taint sinks. Our CodeQL queries track flows from externally controlled inputs (e.g., URLs and \texttt{postMessage} data) and DOM-derived values (e.g., element attributes and form inputs) to these sinks. We compare the resulting alerts using initial POG matches alone (POG-Match) and the full ReCall pipeline.
+\noindent\textbf{Experimental design.}
+We use DEBUN~\cite{kim2025debun} to identify bundled libraries on the homepages of the top 1,200 Tranco websites~\cite{rqTranco}. Cross-referencing the detected versions against the Snyk Vulnerability Database~\cite{rqSnyk} reveals 269 library instances affected by known vulnerabilities across 157 websites. We apply \textsc{ReCall} to these instances and designate recovered functions associated with known vulnerabilities as taint sinks. Our CodeQL queries track flows from externally controlled inputs (e.g., URLs and \texttt{postMessage} data) and DOM-derived values (e.g., element attributes and form inputs) to these sinks. We compare the resulting alerts using initial POG matches alone (POG-Match) and the full \textsc{ReCall} pipeline.
 
-\textbf{Results.}
+\noindent\textbf{Results.}
 \textsc{ReCall} recovered 147,681 function mappings, averaging 70 seconds per library instance. POG matching, AST matching, and LLM validation contributed 23.95\%, 60.27\%, and 15.79\% of these mappings, respectively. With the full pipeline, the number of sinks rose from 140 to 491 (+250.7\%), and CodeQL alerts rose from 88 to 358 (+306.8\%, Fig.~\ref{fig:rq5-codeql-result}).
 
 \begin{figure}[htbp]
@@ -23,7 +23,7 @@ We use DEBUN~\cite{kim2025debun} to identify bundled libraries on the homepages 
       \node[anchor=west,font=\small\bfseries] at (-215,0) {\metric};
       \node[anchor=east,rqrecall,font=\footnotesize\bfseries] at (562,0)
         {+\gain\ (+\pgfmathprintnumber[fixed,precision=1,fixed zerofill]{\pct}\%)};
-      \foreach \y/\method/\count/\shade in {-12/POG-Match/\pog/rqpog,-23/ReCall/\rec/rqrecall} {
+      \foreach \y/\method/\count/\shade in {-12/POG-Match/\pog/rqpog,-23/\textsc{ReCall}/\rec/rqrecall} {
         \node[anchor=east] at (-20,\y) {\method};
         \fill[\shade] (0,\y-3.7) rectangle (\count,\y+3.7);
         \node[anchor=west,font=\footnotesize\bfseries] at (\count+13,\y) {\count};
@@ -37,23 +37,22 @@ We use DEBUN~\cite{kim2025debun} to identify bundled libraries on the homepages 
 \label{fig:rq5-codeql-result}
 \end{figure}
 
-\textbf{Manual inspection.}
-We randomly selected 100 alerts, and manually confirmed 37 plausible taint paths across seven libraries among the 358 alerts. CodeQL reported none of these paths with POG anchors alone.
+\textbf{Manual inspection.} Out of 100 alerts randomly sampled from the 358 alerts, we manually confirmed 37 plausible taint paths across seven libraries, none of which CodeQL reported with POG anchors alone. The remaining 63 alerts stemmed from CodeQL's static analysis imprecision, such as unreachable paths or intervening sanitizers.
 
-\paragraph{Case 1: Regular Expression Denial of Service.} The first website provides statistical data, interactive charts, and market research reports. ReCall identifies a minified function \texttt{Os} as \texttt{parseHTML} from Vue 2.7.16, which is affected by CVE-2024-9506. Recovering its identity enables CodeQL to identify a data flow involving template compilation. If an attacker can control the template content, excessive computation during parsing could render the webpage unresponsive, preventing users from accessing statistical charts and reports.
+\noindent\textbf{Case 1: Regular Expression Denial of Service.} The first website provides statistical data, interactive charts, and market research reports. \textsc{ReCall} identifies a minified function \texttt{Os} as \texttt{parseHTML} from Vue 2.7.16, which is affected by CVE-2024-9506. Recovering its identity enables CodeQL to identify a data flow involving template compilation. If an attacker can control the template content, excessive computation during parsing could render the webpage unresponsive, preventing users from accessing statistical charts and reports.
 
-\paragraph{Case 2: Content Spoofing.}  The second website is a blogging and social networking platform where users publish posts and share images. ReCall identifies \texttt{wt} and \texttt{U} as \texttt{sanitizeSrcset\allowbreak PropertyValue} and \texttt{sanitizeSrcset} from AngularJS 1.8.2, respectively. These functions participate in image source sanitization associated with CVE-2024-8372. If an attacker can influence image source information, improper sanitization could allow misleading images to appear in blog posts, potentially undermining the authenticity of published content.
+\noindent\textbf{Case 2: Content Spoofing.}  The second website is a blogging and social networking platform where users publish posts and share images. \textsc{ReCall} identifies \texttt{wt} and \texttt{U} as \texttt{sanitizeSrcset\allowbreak PropertyValue} and \texttt{sanitizeSrcset} from AngularJS 1.8.2, respectively. These functions participate in image source sanitization associated with CVE-2024-8372. If an attacker can influence image source information, improper sanitization could allow misleading images to appear in blog posts, potentially undermining the authenticity of published content.
 
-Our analysis is limited to public avaliable bundled JavaScript. Establishing the exploitability of these potential vulnerabilities requires reasoning about runtime information, including DOM structures, application states, and input controllability, which falls outside the scope of this study.
+Our analysis is limited to publicly available bundled JavaScript. Establishing the exploitability of these potential vulnerabilities requires reasoning about runtime information, including DOM structures, application states, and input controllability, which falls outside the scope of this study.
 
 
-\par\medskip
+\par
 \noindent\begin{tikzpicture}
-\node[fill=black!4, inner xsep=11pt, inner ysep=9pt,
-      text width=\dimexpr\linewidth-22pt\relax, align=justify] (rqanswer) {%
-\textbf{Answer to RQ5}\par\smallskip
+\node[fill=black!4, inner xsep=7pt, inner ysep=5pt,
+      text width=\dimexpr\linewidth-14pt\relax, align=justify] (rqanswer) {%
+\textbf{Answer to \theresearchquestion}\enspace
 Across 157 websites, CodeQL reports 358 alerts with \textsc{ReCall} versus 88 with POG alone. All 37 manually confirmed paths are unique to the full pipeline in this comparison.};
 \draw[black!45, line width=1.5pt]
   (rqanswer.north west) -- (rqanswer.south west);
 \end{tikzpicture}
-\par\medskip
+\par

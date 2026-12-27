@@ -1,14 +1,13 @@
-\subsection{RQ1: How effective and efficient is \textsc{ReCall} across applications, bundlers, and libraries?}
+\rqsection{effectiveness}{How effective and efficient is \textsc{ReCall} across applications, bundlers, and libraries?}
 \label{sec:rq1}
 
 
 We evaluate \textsc{ReCall} with its default configuration on all 35 repositories in our ground-truth dataset. For each repository, \textsc{ReCall} takes the reference library source code and runtime-loaded JavaScript files as input and produces a partial one-to-one mapping between bundled functions and their original library definitions.
-
 We measure effectiveness using two metrics: \textbf{recovery rate}, the proportion of ground-truth function pairs correctly recovered, and \textbf{precision}, the proportion of correct predictions among reported function pairs with at least one endpoint labeled in the ground truth. We measure efficiency using the \textbf{average time cost per library instance (s/lib.)}.
 
 \subsubsection{Overall Performance}
 
-Table~\ref{tab:overall-performance} summarizes the performance of \textsc{ReCall} across seven bundler groups. Across the entire dataset, \textsc{ReCall} achieves a recovery rate of 92.07\% and a comprehensive precision of 94.68\%, completing the analysis in approximately 2.5 hours, with an average of 31.9 seconds per library instance. Across the seven bundlers, recovery rates range from 88.66\% to 98.78\%, and comprehensive precision ranges from 90.95\% to 98.96\%. In particular, it achieves recovery rates above 97\% for applications built with esbuild, Rollup, and Bun. These results demonstrate the effectiveness of \textsc{ReCall} across diverse bundling mechanisms rather than being restricted to a particular bundler.
+Table~\ref{tab:overall-performance} summarizes the performance of \textsc{ReCall} across seven bundler groups. Across the entire dataset, \textsc{ReCall} achieves a recovery rate of 92.07\% and a precision of 94.68\%, completing the analysis in approximately 2.5 hours, with an average of 31.9 seconds per library instance. Across the seven bundlers, recovery rates range from 88.66\% to 98.78\%, and precision ranges from 90.95\% to 98.96\%. In particular, it achieves recovery rates above 97\% for applications built with esbuild, Rollup, and Bun. These results demonstrate the effectiveness of \textsc{ReCall} across diverse bundling mechanisms rather than being restricted to a particular bundler.
 
 
 % \begin{table}[htbp]
@@ -35,7 +34,7 @@ Table~\ref{tab:overall-performance} summarizes the performance of \textsc{ReCall
 % \end{tabular*}
 % \end{table}
 
-\begin{table}[t]
+\begin{table}[htbp]
 \caption{Dataset characteristics and recovery performance of \textsc{ReCall} across seven bundlers. Initial Anchor is the percentage of ground-truth pairs correctly identified by initial POG matching. Precision is measured over predictions with at least one ground-truth-labeled endpoint.}
 \label{tab:overall-performance}
 \centering
@@ -66,26 +65,32 @@ Bun       & 2 & 9 & 1,688 & 58.65 & 98.40 & 98.93 & 9.4  \\
 \end{table}
 
 
-Figure~\ref{fig:library-performance}(a) presents the performance distribution across individual library instances, weighting each instance equally. The median recovery rate and precision reach 93.42\% and 95.78\%, with corresponding 10th percentiles of 73.48\% and 74.70\%. Precision attributes each prediction with at least one labeled endpoint to the library of its reported source function. Fifteen library instances achieve complete recovery.
+Figure~\ref{fig:library-distribution} presents the performance distribution across individual library instances, weighting each instance equally. The median recovery rate and precision reach 93.42\% and 95.78\%, with corresponding 10th percentiles of 73.48\% and 74.70\%. Precision attributes each prediction with at least one labeled endpoint to the library of its reported source function. Fifteen library instances achieve complete recovery.
 
 
-\begin{figure}
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{figures/rq1-library-performance.pdf}
+  \includegraphics[width=0.85\linewidth]{figures/rq1-library-performance.pdf}
   \caption{Per-library performance and initial anchor coverage.
     (a) Distributions of recovery, precision, and initial anchor coverage. Boxes span P25--P75, whiskers span P10--P90, and bold labels indicate medians.
     (b) Each point represents a library instance, with orange points indicating recovery at or below P10.
     The dashed diagonal represents POG-only recovery, and the solid curve shows a LOWESS fit with a 40\% span.}
   \label{fig:library-performance}
+  \headinglabel{fig:library-distribution}{\thefigure(a)}
+  \headinglabel{fig:library-anchor-coverage}{\thefigure(b)}
 \end{figure}
 
-Figure~\ref{fig:library-performance}(b) examines the relationship between initial anchor coverage and final recovery ($\rho = 0.65$, Spearman). Some library instances achieve recovery rates above 90\% despite initial anchor coverage below 30\%, demonstrating the ability of \textsc{ReCall} to expand limited anchor sets. The bottom 10\% of library instances in terms of recovery rate (orange dots in the plot) have a mean initial anchor coverage of 25.35\%, compared with 54.08\% for the remaining instances, suggesting that higher initial anchor coverage is generally associated with higher final recovery rates.
+Figure~\ref{fig:library-anchor-coverage} examines the relationship between initial anchor coverage and final recovery ($\rho = 0.65$, Spearman). Some library instances achieve recovery rates above 90\% despite initial anchor coverage below 30\%, demonstrating the ability of \textsc{ReCall} to expand limited anchor sets. The bottom 10\% of library instances in terms of recovery rate (orange dots in the plot) have a mean initial anchor coverage of 25.35\%, compared with 54.08\% for the remaining instances, suggesting that higher initial anchor coverage is generally associated with higher final recovery rates.
 
 
 
 \subsubsection{Stage-level Performance}
 
-To understand how individual stages contribute to the overall performance of \textsc{ReCall}, we separately examine their effectiveness and time cost, as summarized in Table~\ref{tab:rq1-stage}. For POG matching, recall is measured against all ground-truth pairs. For FRG exploration, recall measures how often the correct counterpart appears in the corresponding graph neighborhood during exploration. For candidate ranking, recall measures how often the correct counterpart is ranked among the top three candidates, conditioned on its presence in the candidate set. For AST matching and LLM-based validation, recall is measured over the respective stage-specific evaluation sets.
+% To understand how individual stages contribute to the overall performance of \textsc{ReCall}, we separately examine their effectiveness and time cost, as summarized in Table~\ref{tab:rq1-stage}. For POG matching, recall is measured against all ground-truth pairs. For FRG exploration, recall measures how often the correct counterpart appears in the corresponding graph neighborhood during exploration. For candidate ranking, recall measures how often the correct counterpart is ranked among the top three candidates, conditioned on its presence in the candidate set. For AST matching and LLM validation, recall is measured over the respective stage-specific evaluation sets.
+
+Table~\ref{tab:rq1-stage} summarizes the effectiveness and runtime of each stage.
+Recall is measured against all ground-truth pairs for POG matching, against neighborhood visits for FRG exploration, conditioned on candidate presence for top-3 ranking, and over stage-specific evaluation sets for AST matching and LLM validation.
+
 
 % == OLD STAGE TABLE ==
 % \begin{table}[htbp]
@@ -128,9 +133,12 @@ LLM validation & 6,955 & 91.96 & 98.64 & 01:53:35 (75.83\%) \\
 \end{tabular*}
 \end{table}
 
-POG matching correctly identifies 50.78\% of all ground-truth pairs with negligible time cost, leaving nearly half of the functions for subsequent recovery. During FRG exploration, the correct counterpart appears in the corresponding graph neighborhood in 87.36\% of exploration visits. Normalized AST matching subsequently recovers another 17,043 pairs with high precision (96.05\%). When AST matching fails, embedding-based ranking places the correct counterpart among the top three candidates in 92.19\% of queries where it is present in the candidate set.
+Overall, the static stages handle most of the recovery at negligible cost: POG and AST matching together recover 80.10\% of all ground-truth pairs (including AST matches unlocked by earlier LLM-validated anchors), while FRG exploration places the correct counterpart in the neighborhood for 87.36\% of visits and embedding ranking places it in the top three for 92.19\% of queries.
+LLM validation directly recovers the remaining 6,955 pairs at 91.96\% precision and 98.64\% recall, accounting for 75.83\% of total analysis time.
 
-In the full pipeline, POG and AST matching together account for 80.10\% of all ground-truth pairs. This includes AST matches reached through earlier LLM-validated anchors. LLM validation directly recovers another 6,955 pairs and accounts for 75.83\% of the analysis time.
+% POG matching correctly identifies 50.78\% of all ground-truth pairs with negligible time cost, leaving nearly half of the functions for subsequent recovery. During FRG exploration, the correct counterpart appears in the corresponding graph neighborhood in 87.36\% of exploration visits. Normalized AST matching subsequently recovers another 17,043 pairs with high precision (96.05\%). When AST matching fails, embedding-based ranking places the correct counterpart among the top three candidates in 92.19\% of queries where it is present in the candidate set.
+
+% In the full pipeline, POG and AST matching together account for 80.10\% of all ground-truth pairs. This includes AST matches reached through earlier LLM-validated anchors. LLM validation directly recovers another 6,955 pairs and accounts for 75.83\% of the analysis time.
 
 
 
@@ -138,7 +146,7 @@ In the full pipeline, POG and AST matching together account for 80.10\% of all g
 
 \subsubsection{Failure Analysis}
 \label{sec:failure-analysis}
-To understand errors in LLM-based validation, we rerun the model on incorrectly classified function pairs with a modified prompt requesting explanations and manually inspect the resulting explanations and function bodies. Table~\ref{tab:validation-errors} summarizes the observed error categories and outcomes.
+To understand errors in LLM validation, we rerun the LLM on incorrectly classified function pairs with a modified prompt requesting explanations and manually inspect the resulting explanations and function bodies. Table~\ref{tab:validation-errors} summarizes the observed error categories and outcomes.
 
 
 
@@ -167,8 +175,8 @@ To understand errors in LLM-based validation, we rerun the model on incorrectly 
 % \end{table}
 
 \begin{table}[htbp]
-\caption{Error categories and outcomes of LLM-based validation,
-obtained by prompting the model to explain its incorrect decisions.}
+\caption{Error categories and outcomes of LLM validation,
+obtained by prompting the LLM to explain its incorrect decisions.}
 \label{tab:validation-errors}
 \centering
 \small
@@ -184,22 +192,23 @@ Partial function match & 22 (5.0) &
 Unrecognized transformations & 40 (41.7) \\
 Inconclusive explanation & 38 (8.7) &
 Inconclusive explanation & 13 (13.5) \\
-Changed verdict & 162 (37.2) &
-Changed verdict & 2 (2.1) \\
+Self-corrected & 162 (37.2) &
+Self-corrected & 2 (2.1) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-False positives are primarily associated with overgeneralized similarity, where the model incorrectly interprets differences in function bodies or external bindings as admissible renaming or rewriting. In contrast, false negatives mainly arise from apparent behavioral differences or difficulties in recognizing valid bundling transformations. These findings reveal the difficulty of distinguishing semantic differences from semantics-preserving transformations through function-body comparison alone. 
+False positives are primarily associated with overgeneralized similarity, where the LLM incorrectly interprets differences in function bodies or external bindings as admissible renaming or rewriting. In contrast, false negatives mainly arise from apparent behavioral differences or difficulties in recognizing valid bundling transformations. Notably, when prompted to explain its decisions, the LLM self-corrects 37.2\% FPs and 2.1\% FNs.
+These findings reveal the difficulty of distinguishing semantic differences from semantics-preserving transformations through function-body comparison alone. 
 
 
-\par\medskip
+\par
 \noindent\begin{tikzpicture}
-\node[fill=black!4, inner xsep=11pt, inner ysep=9pt,
-      text width=\dimexpr\linewidth-22pt\relax, align=justify] (rqanswer) {%
-\textbf{Answer to RQ1}\par\smallskip
-\textsc{ReCall} achieves a recovery rate of 92.07\% and a comprehensive precision of 94.68\% across seven bundlers, with an average analysis time of 31.9 seconds per library instance, with model validation accounting for most of the cost. Its recovery is primarily limited by matching ambiguity and insufficient relational evidence.};
+\node[fill=black!4, inner xsep=7pt, inner ysep=5pt,
+      text width=\dimexpr\linewidth-14pt\relax, align=justify] (rqanswer) {%
+\textbf{Answer to \theresearchquestion}\enspace
+\textsc{ReCall} achieves a recovery rate of 92.07\% and a precision of 94.68\% across seven bundlers, with an average analysis time of 31.9 seconds per library instance, with LLM validation accounting for most of the cost. Its recovery is primarily limited by matching ambiguity and insufficient relational evidence.};
 \draw[black!45, line width=1.5pt]
   (rqanswer.north west) -- (rqanswer.south west);
 \end{tikzpicture}
-\par\medskip
+\par

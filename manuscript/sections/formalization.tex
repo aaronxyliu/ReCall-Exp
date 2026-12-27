@@ -58,7 +58,6 @@ For a source function $s$, let $\mathcal{R}(s)$ denote the set of admissible var
 \end{enumerate}
 
 Let $\mathrm{ast}(f)$ denote the abstract syntax tree (AST) of function $f$, and $\rightsquigarrow^{*}$ denote zero or more semantics-preserving rewrites under the applicable build configuration. We define the source-matching criterion as follows:
-
 \[
 \mathrm{SourceMatch}(b,s)
 \iff
@@ -156,7 +155,7 @@ Resolving all external bindings and establishing their correspondences between s
 \subsubsection{Function Relation Graph (FRG)}
 \label{sec:formal-relation-graph}
 
-As discussed in the previous section, function bodies alone may provide insufficient evidence for establishing function identities. Relationships with already identified functions can provide complementary evidence and constrain the candidate search space. While conventional call graphs capture calling relationships, they overlook other useful relationships arising from the first-class nature of JavaScript functions, such as argument passing and function references. We therefore introduce the \emph{function relation graph} (FRG) to capture a broader range of relationships between function definitions.
+As discussed in the \hyperref[sec:formal-source-match]{previous section}, function bodies alone may provide insufficient evidence for establishing function identities. Relationships with already identified functions can provide complementary evidence and constrain the candidate search space. While conventional call graphs capture calling relationships, they overlook other useful relationships arising from the first-class nature of JavaScript functions, such as argument passing and function references. We therefore introduce the \emph{function relation graph} (FRG) to capture a broader range of relationships between function definitions.
 
 Formally, we define an FRG as a directed, edge-labeled graph $G = (V,E)$, where each vertex in $V$ represents a function-definition occurrence and $E \subseteq V \times K \times V$, with $K$ denoting the set of relation types. We write $f \xrightarrow{k} g$ to denote a directed edge of relation type $k \in K$ from function $f$ to function $g$. Multiple relation types may exist between the same pair of functions.
 
@@ -193,7 +192,7 @@ We extract these relations using a flow-insensitive, inclusion-based pointer ana
 \textbf{Structural relations.}
 Semantic relations alone may provide insufficient connectivity for function recovery, particularly when functions have few explicit interactions or their references cannot be statically resolved. We therefore introduce two supplementary relations: lexical containment and source-order proximity. The former captures direct nesting between function definitions, while the latter exploits the observation that neighboring functions may retain their relative proximity after bundling. To limit the candidate search space, we restrict source-order proximity to the next two sibling functions. Both relations are directly extracted from the AST.
 
-Together, these six relations provide complementary evidence for function recovery. Rather than assuming that every relationship is preserved during bundling, \textsc{ReCall} uses preserved relationships to identify plausible candidate function pairs. Their correspondences are subsequently assessed using the source-matching criterion defined in the previous section. This design allows \textsc{ReCall} to broaden recovery coverage while avoiding exhaustive function-pair comparisons.
+Together, these six relations provide complementary evidence for function recovery. Rather than assuming that every relationship is preserved during bundling, \textsc{ReCall} uses preserved relationships to identify plausible candidate function pairs. Their correspondences are subsequently assessed using the source-matching criterion defined in the \hyperref[sec:formal-source-match]{previous section}. This design allows \textsc{ReCall} to broaden recovery coverage while avoiding exhaustive function-pair comparisons.
 
 
 % \subsubsection{Function Relation Graph (FRG)}
@@ -216,7 +215,6 @@ Together, these six relations provide complementary evidence for function recove
 \label{sec:formal-source-mapping}
 
 Given the function relation graphs of the library source code $G_S = (\mathcal{S}, E_S)$ and the bundled code $G_B = (\mathcal{B}, E_B)$, we design an iterative algorithm that progressively recovers function identities by exploring relationships with already matched functions.
-
 Let $M \subseteq \mathcal{B} \times \mathcal{S}$ denote the partial one-to-one function mapping established so far, which we refer to as the anchor set. Initially, $M = M_0$, where $M_0$ contains high-confidence function pairs identified through POG matching.
 
 The key idea is to exploit corresponding relationships in the two FRGs to identify candidate function pairs. Given an existing anchor $(b_0,s_0) \in M$, we explore the neighborhoods of $s_0$ and $b_0$ in their respective graphs. If two unmatched functions share the same relation type and direction with respect to the corresponding anchors, they form a candidate pair. Formally, for an unmatched source function $s$, we define its candidate set $C_M(s)$ as the set of unmatched bundled functions $b$ satisfying either of the following conditions for some anchor $(b_0,s_0) \in M$ and relation type $k \in K$:

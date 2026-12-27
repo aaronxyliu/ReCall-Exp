@@ -10,17 +10,18 @@ We implement the proposed approach in \textsc{ReCall}, whose workflow is illustr
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/tool-workflow.pdf}
-\caption{\textsc{ReCall}’s workflow for mapping bundled library functions on a web page to their source definitions. The upper red ellipses enclose bundled functions, and the lower blue ellipses enclose library source functions. Lines between the two sets indicate matched pairs.}
+\caption{\textsc{ReCall}’s high-level workflow for mapping bundled library functions on a web page to their source definitions. The upper red ellipses enclose bundled functions, and the lower blue ellipses enclose library source functions. The detailed process of the \hyperref[step:matching]{Step \ref*{step:matching}} (function-pair matching) is illustrated in Fig.~\ref{fig:pair-matching-workflow}.}
 \label{fig:webpage-workflow}
 \end{figure}
 
+% Lines between the two sets indicate matched pairs. 
 
 
 % \textsc{ReCall} recovers function identities through three steps: (I) establishing an initial anchor set through POG matching, (II) constructing cross-module FRGs and exploring candidate function pairs, and (III) assessing candidate correspondences through static matching and LLM-based semantic comparison. Each newly accepted match becomes an additional anchor for subsequent exploration. The recovery process terminates when no additional matches can be established.
 
 % In Stage~I, \textsc{ReCall} uses DEBUN's property-order graph (POG) extractor~\cite{kim2025debun} to compute fingerprints for source and bundled functions. It compares these fingerprints to identify an initial set $M_0$ of matched function pairs, called \emph{anchors}. In Stage~II, \textsc{ReCall} constructs cross-module FRGs for both source and bundled code. It explores the neighborhoods of each anchor in the corresponding graphs to identify candidate pairs. In Stage~III, \textsc{ReCall} checks whether the functions in each candidate pair are semantically equivalent under an admissible variable renaming. Each accepted pair becomes a new anchor for the next round of exploration in Stage~II. The process ends when a round yields no new anchors. Sec.~\ref{sec:workflow-stage1}--\ref{sec:workflow-stage3} describe the three stages in detail.
 
-\subsubsection{Step I. Initial Anchor Set Construction.} 
+\workflowsection{anchors}{Initial Anchor Set Construction.} 
 \label{sec:workflow-stage1}
 
 The objective of this step is to establish an initial set of high-confidence function correspondences to guide subsequent recovery. Rather than maximizing recovery coverage, we prioritize the reliability of these initial matches, as they provide the basis for subsequent FRG-based exploration.
@@ -30,22 +31,22 @@ The objective of this step is to establish an initial set of high-confidence fun
 % \textsc{ReCall} uses DEBUN's property-order graph (POG) extractor~\cite{kim2025debun} to compute fingerprints for library source functions and bundled functions. For each source function, \textsc{ReCall} compares its fingerprint with those of the bundled functions. It adds a pair to the initial anchor set $M_0$ only if exactly one bundled function has the same fingerprint. This criterion excludes ambiguous matches and helps ensure that the initial pairs are reliable. Each pair in $M_0$ is an \emph{anchor} that serves as a starting point for finding further matches
 
 
-\subsubsection{Step II. FRG-based Exploration}
+\workflowsection{exploration}{FRG-based Exploration}
+\label{sec:workflow-stage2}
 
-To exploit function relationships for recovery, \textsc{ReCall} constructs an FRG for each reference library and a global FRG for the bundled code, following the graph definition in Sec.~3.1.2. The main challenge is to establish function relationships across module boundaries, particularly when the original module-linking mechanisms have been transformed during bundling.
+To exploit function relationships for recovery, \textsc{ReCall} constructs an FRG for each reference library and a global FRG for the bundled code, following the graph definition in Sec.~\ref{sec:formal-relation-graph}. The main challenge is to establish function relationships across module boundaries, particularly when the original module-linking mechanisms have been transformed during bundling.
 
 \textbf{Intramodule FRG construction.}
-\textsc{ReCall} parses JavaScript and TypeScript library code using Meriyah and typescript-estree, respectively, and identifies lexical bindings using eslint-scope. For each module, it constructs an FRG by applying the pointer analysis described in Sec.~3.1.2 to resolve function-value flows through variables and object properties, supplemented by structural relationships extracted from the AST.
+\textsc{ReCall} parses JavaScript and TypeScript library code using Meriyah and typescript-estree, respectively, and identifies lexical bindings using eslint-scope. For each module, it constructs an FRG by applying the pointer analysis described in Sec.~\ref{sec:formal-relation-graph} to resolve function-value flows through variables and object properties, supplemented by structural relationships extracted from the AST.
 
 \textbf{Cross-module FRG construction.}
 To connect individual module-level FRGs, \textsc{ReCall} resolves cross-module bindings to establish relationships between functions defined in different modules.
-
 For reference library code, \textsc{ReCall} resolves standard module-linking mechanisms, including ECMAScript imports, exports, aliases, and re-exports, as well as CommonJS require calls and export assignments. It also resolves dynamic imports with statically identifiable module paths.
 
 For bundled code, \textsc{ReCall} adopts D-Bundlr's module-dependency analysis~\cite{xu2026dbundlr} for Webpack and extends it to six additional widely used bundlers\footnote{\label{fn:bundler-usage-survey}Bundler popularity is guided by the JS build-tools survey: \url{https://2025.stateofjs.com/en-US/libraries/build-tools/}.} with the assistance of Codex. Specifically, we leverage Codex to examine the module-linking mechanisms of these bundlers and implement corresponding resolution rules in a hard-coded manner. These rules resolve factory-based module loading in Turbopack and Parcel through their respective runtime context objects and dependency maps. For Vite, esbuild, Rollup, and Bun, they resolve cross-module bindings by following native imports and re-exports and recognizing bundler-generated mechanisms such as lazy CommonJS loaders and export getters. These resolved bindings allow \textsc{ReCall} to establish function relationships across module and chunk boundaries.
 
 \textbf{FRG-based exploration.}
-Given the constructed FRGs, \textsc{ReCall} follows the exploration rules defined in Sec.~\ref{sec:formal-source-mapping}. For each existing anchor $(b,s)$, it explores the one-hop neighborhoods of $b$ and $s$ in their respective FRGs. Unmatched functions connected to the corresponding anchors through edges of the same relation type and direction form candidate pairs. The resulting candidates are passed to Step III for function-pair matching.
+Given the constructed FRGs, \textsc{ReCall} follows the exploration rules defined in Sec.~\ref{sec:formal-source-mapping}. For each existing anchor $(b,s)$, it explores the one-hop neighborhoods of $b$ and $s$ in their respective FRGs. Unmatched functions connected to the corresponding anchors through edges of the same relation type and direction form candidate pairs. The resulting candidates are passed to \hyperref[step:matching]{Step \ref*{step:matching}} for function-pair matching.
 
 
 
@@ -61,33 +62,30 @@ Given the constructed FRGs, \textsc{ReCall} follows the exploration rules define
 
 % The result is one cross-module FRG for each source library and a single cross-module FRG for all bundled code. For each anchor $(b,s)$, \textsc{ReCall} explores the one-hop neighborhood of $s$ in its library's FRG and that of $b$ in the bundled FRG. For each unmatched neighbor of $s$, it selects the unmatched neighbors of $b$ whose edges have the same relation type and direction relative to the anchor. It passes these bundled functions to Step~III as candidate counterparts for that source neighbor.
 
-\subsubsection{Step III. Function-Pair Matching.}
+\workflowsection{matching}{Function-Pair Matching.}
 \label{sec:workflow-stage3}
-For each source function and its bundled candidates identified in Step II, \textsc{ReCall} approximates the source-matching criterion defined in Sec.~3.1.1 to determine whether a candidate could have originated from the source function. Although FRG-based exploration reduces the candidate search space, directly applying LLMs to all candidate pairs remains expensive. We therefore adopt a progressive matching strategy that applies increasingly expressive and costly techniques only when simpler techniques fail. As illustrated in Figure~\ref{fig:pair-matching-workflow}, this strategy consists of three stages: normalized AST matching, embedding-based similarity ranking, and LLM-based semantic validation.
+For each source function and its bundled candidates identified in \hyperref[step:exploration]{Step \ref*{step:exploration}}, \textsc{ReCall} approximates the source-matching criterion defined in Sec.~\ref{sec:formal-source-match} to determine whether a candidate could have originated from the source function. Although FRG-based exploration reduces the candidate search space, directly applying LLMs to all candidate pairs remains expensive. We therefore adopt a progressive matching strategy that applies increasingly expressive and costly techniques only when simpler techniques fail. As illustrated in Figure~\ref{fig:pair-matching-workflow}, this strategy consists of three stages: normalized AST matching, embedding-based similarity ranking, and LLM-based semantic validation.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/pair-matching.pdf}
-\caption{Function-pair matching for one source function and its bundled candidates. \textsc{ReCall} first compares their normalized ASTs. If no exact match is found, \textsc{ReCall} ranks the candidates by similarity and applies model-based validation to the top-ranked candidates in order, returning the first accepted pair or no match.}
+\caption{Function-pair matching for one source function and its bundled candidates. \textsc{ReCall} first compares their normalized ASTs. If no exact match is found, \textsc{ReCall} ranks the candidates by similarity and applies LLM-based validation to the top-ranked candidates in order, returning the first accepted pair or no match.}
 \label{fig:pair-matching-workflow}
 \end{figure}
 
 \textbf{Normalized AST Matching.}
 \textsc{ReCall} first identifies function pairs whose syntactic differences can be eliminated through minification and variable renaming. It uses Terser to minify function bodies and normalizes their ASTs by assigning canonical names to local bindings and their corresponding references, preserving lexical binding relationships even in the presence of variable shadowing. Free variables receive a separate set of canonical names according to their order of first occurrence, ensuring consistent renaming without explicitly establishing external binding correspondences.
-
 The normalization preserves other AST elements, including operators, literal values, and noncomputed property names. For example, \texttt{x.length} can match \texttt{a.length} after normalization, but not \texttt{a.size}. If a candidate has an identical normalized AST, \textsc{ReCall} accepts the pair directly, bypassing the subsequent stages.
 
 \textbf{Embedding-Based Similarity Ranking.}
 When normalized AST matching fails, \textsc{ReCall} uses code embeddings to prioritize candidates for LLM-based validation. Specifically, it employs Qwen3-Embedding-0.6B to encode the minified source function and each bundled candidate into vector representations. The source function is accompanied by an instruction emphasizing behavioral similarity under variable renaming and semantics-preserving rewrites.
-
 \textsc{ReCall} ranks candidates by their cosine similarity to the source function and selects the top three candidates for subsequent validation. Rather than directly accepting the most similar candidate, \textsc{ReCall} uses embedding similarity solely as a ranking mechanism, avoiding the reliance on similarity scores alone to establish function identities.
 
 \textbf{LLM-Based Semantic Validation.}
-For each selected candidate pair, \textsc{ReCall} provides Qwen3.8-27B with the original source function, its minified form, and the bundled candidate. The model is instructed to assess whether the bundled function could have been derived from the source function through admissible variable renaming and semantics-preserving rewrites.
+For each selected candidate pair, \textsc{ReCall} provides Qwen3.8-27B with the original source function, its minified form, and the bundled candidate. The LLM is instructed to assess whether the bundled function could have been derived from the source function through admissible variable renaming and semantics-preserving rewrites.
+Specifically, the prompt instructs the LLM to establish consistent variable correspondences based on lexical scope, position, and usage, and to examine whether the remaining syntactic differences can be explained by semantics-preserving transformations. It also accounts for build-dependent optimizations, such as the elimination of development-only branches, and provides representative examples of common JavaScript rewrites.
 
-Specifically, the prompt instructs the model to establish consistent variable correspondences based on lexical scope, position, and usage, and to examine whether the remaining syntactic differences can be explained by semantics-preserving transformations. It also accounts for build-dependent optimizations, such as the elimination of development-only branches, and provides representative examples of common JavaScript rewrites.
-
-To minimize token output overhead, the model is instructed to return a single character: \texttt{F} if it identifies clear evidence of a mismatch, and \texttt{T} otherwise. This acceptance policy favors recovery coverage when no explicit contradiction is identified. Candidates are examined in descending order of embedding similarity, and validation terminates once a candidate is accepted.
+To minimize token output overhead, the LLM is instructed to return a single character: \texttt{F} if it identifies clear evidence of a mismatch, and \texttt{T} otherwise. This acceptance policy favors recovery coverage when no explicit contradiction is identified. Candidates are examined in descending order of embedding similarity, and validation terminates once a candidate is accepted.
 
 Each accepted function pair is added to the anchor set $M$, providing additional relational evidence for subsequent exploration. If no candidate is accepted, the source function remains unmatched and may be reconsidered when new anchors become available.
 

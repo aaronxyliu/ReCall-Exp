@@ -1,10 +1,16 @@
 \section{Background and Motivation}
 
+% \subsection{JavaScript Bundling and Function Recovery}
+
+% Modern web applications typically consist of application code and third-party libraries organized into interconnected modules. During production builds, bundlers and minifiers introduce several transformations that complicate library function recovery. First, identifier renaming and code rewriting obscure the syntactic correspondence between source and bundled functions. Second, module reorganization replaces explicit imports and exports with runtime loading mechanisms or shared lexical bindings, complicating the reconstruction of function relationships. Finally, optimizations such as tree shaking and inlining may eliminate functions or alter their boundaries.
+
+% In this work, we define \emph{library function recovery} as establishing correspondences between bundled functions and their original library definitions, given the deployed JavaScript code and the source code of identified library versions. We focus on transformations that preserve individual function boundaries, which, as shown in Sec.~\ref{sec:data-collection}, account for the vast majority of observed source--bundle function correspondences.
+
 \subsection{JavaScript Bundling and Function Recovery}
+During production builds, JavaScript bundlers and minifiers obscure library code by renaming identifiers, rewriting function bodies, replacing explicit module imports and exports with runtime loaders or shared scopes, and applying optimizations such as tree shaking and inlining.
+In this work, we define \emph{library function recovery} as mapping bundled functions back to their original library definitions given the deployed JavaScript and the source code of identified library versions.
+We focus on transformations that preserve individual function boundaries, which account for the vast majority of observed correspondences (Sec.~\ref{sec:data-collection}).
 
-Modern web applications typically consist of application code and third-party libraries organized into interconnected modules. During production builds, bundlers and minifiers introduce several transformations that complicate library function recovery. First, identifier renaming and code rewriting obscure the syntactic correspondence between source and bundled functions. Second, module reorganization replaces explicit imports and exports with runtime loading mechanisms or shared lexical bindings, complicating the reconstruction of function relationships. Finally, optimizations such as tree shaking and inlining may eliminate functions or alter their boundaries.
-
-In this work, we define \emph{library function recovery} as establishing correspondences between bundled functions and their original library definitions, given the deployed JavaScript code and the source code of identified library versions. We focus on transformations that preserve individual function boundaries, which, as shown in Sec.~\ref{sec:data-collection}, account for the vast majority of observed source--bundle function correspondences.
 
 
 %% == LONG VERSION OF BACKGROUND ==
@@ -37,11 +43,17 @@ D-Bundlr~\cite{xu2026dbundlr} recovers library-related information from bundled 
 Another natural approach is to directly compare source and bundled functions using normalized ASTs, code embeddings, or LLMs. However, structural matching can fail when bundling rewrites function bodies, while similarity-based matching may confuse distinct functions implementing similar computations. Even identical normalized bodies may originate from different source definitions due to differences in external bindings. Moreover, exhaustively comparing source and bundled functions introduces a prohibitively large search space for LLM-based semantic comparison.
 
 
+% \subsection{Our Solution}
+
+% Our preliminary study suggests that structural fingerprinting and LLM-based semantic comparison offer complementary strengths for function recovery. However, directly applying LLMs to unidentified functions remains expensive and potentially inaccurate due to the large candidate search space and the ambiguity of individual function bodies. We observe that although bundling may obscure function identities, relationships between functions can remain recoverable, providing complementary evidence for distinguishing functions and constraining candidate searches.
+
+% Building on these observations, we design \textsc{ReCall} around a central idea: \uline{using functions that are easy to identify to guide the recovery of functions that are difficult to identify independently.} Specifically, \textsc{ReCall} uses distinctive POG fingerprints to establish initial anchors, constructs cross-module function relation graphs (FRGs) to identify relationally supported candidate pairs, and combines static matching with LLM-based semantic comparison to assess their correspondences. 
+
 \subsection{Our Solution}
+Our preliminary study shows that structural fingerprinting and LLM-based matching are complementary, yet applying LLMs directly across all functions is expensive and prone to body-level ambiguity.
+We address this gap around a central idea: \emph{use functions that are easy to identify to guide the recovery of functions that are difficult to identify alone}.
+Because inter-function relationships often survive bundling, \textsc{ReCall} starts from unique POG anchors, explores cross-module function relation graphs (FRGs) to narrow candidates, and validates matches progressively with normalized AST matching and selective LLM comparison.
 
-Our preliminary study suggests that structural fingerprinting and LLM-based semantic comparison offer complementary strengths for function recovery. However, directly applying LLMs to unidentified functions remains expensive and potentially inaccurate due to the large candidate search space and the ambiguity of individual function bodies. We observe that although bundling may obscure function identities, relationships between functions can remain recoverable, providing complementary evidence for distinguishing functions and constraining candidate searches.
-
-Building on these observations, we design \textsc{ReCall} around a central idea: \uline{using functions that are easy to identify to guide the recovery of functions that are difficult to identify independently.} Specifically, \textsc{ReCall} uses distinctive POG fingerprints to establish initial anchors, constructs cross-module function relation graphs (FRGs) to identify relationally supported candidate pairs, and combines static matching with LLM-based semantic comparison to assess their correspondences. 
 
 % Each newly accepted match becomes an additional anchor, enabling iterative recovery without exhaustive function-pair comparisons.
 

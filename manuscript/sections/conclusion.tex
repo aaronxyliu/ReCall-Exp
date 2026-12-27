@@ -1,5 +1,16 @@
+% \section{Conclusion}
+% \label{sec:conclusion}
+% \textsc{ReCall} recovers the identities of third-party library functions in deployed JavaScript. It uses property-order graph fingerprints to establish initial matches, cross-module function relation graphs to guide the search for candidate pairs, and normalized AST matching and LLM-based validation to assess those pairs. Across 58,128 ground-truth function pairs from 35 web applications built with seven bundlers, \textsc{ReCall} recovered 92.07\% of the pairs with 94.68\% precision, averaging 32 seconds per library instance. Deliberate obfuscation reduced recovery chiefly by disrupting the fingerprints that provide the initial matches. These results identify more robust initial matching as a priority for extending function recovery to obfuscated bundles.
+
+% Beyond function recovery, our case study on real-world websites demonstrates that recovered function identities enable security analyzers to reuse existing vulnerability knowledge when analyzing deployed JavaScript. These findings highlight the potential of library function recovery as a foundation for more effective security analysis of modern web applications.
+
+
 \section{Conclusion}
 \label{sec:conclusion}
-\textsc{ReCall} recovers the identities of third-party library functions in deployed JavaScript. It uses property-order graph fingerprints to establish initial matches, cross-module function relation graphs to guide the search for candidate pairs, and normalized AST matching and LLM-based validation to assess those pairs. Across 58,128 ground-truth function pairs from 35 web applications built with seven bundlers, \textsc{ReCall} recovered 92.07\% of the pairs with 94.68\% precision, averaging 32 seconds per library instance. Deliberate obfuscation reduced recovery chiefly by disrupting the fingerprints that provide the initial matches. These results identify more robust initial matching as a priority for extending function recovery to obfuscated bundles.
 
-Beyond function recovery, our case study on real-world websites demonstrates that recovered function identities enable security analyzers to reuse existing vulnerability knowledge when analyzing deployed JavaScript. These findings highlight the potential of library function recovery as a foundation for more effective security analysis of modern web applications.
+Understanding third-party library code in deployed JavaScript bundles has long been a blind spot for web security analysis.
+In this paper, we introduced \textsc{ReCall} to bridge that gap at the function level, combining unique POG anchors with bundler-aware function relation graphs and progressive AST-to-LLM validation.
+Across 58,128 ground-truth pairs from 35 web applications and seven bundlers, \textsc{ReCall} recovers 92.07\% of library functions at 94.68\% precision in about half a minute per library, outperforming six baselines spanning structural, multi-feature, learning-based, and agent-driven approaches.
+More importantly, our study of 157 real-world websites shows that recovering these identities pays off in practice, enabling CodeQL to surface 37 plausible taint paths that POG matching alone missed.
+Much remains to be done---especially finding stronger structural anchors that survive heavy obfuscation and pairing static recovery with runtime checks to verify exploitability---but we hope \textsc{ReCall} takes a useful step toward making deployed web bundles as analyzable as their original source code.
+
