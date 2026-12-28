@@ -1,0 +1,5 @@
+dataset,gt,pog_correct,all_ast,all_correct,repositories_with_static_gain,multigroup_only,multigroup_only_pct,one_group_sufficient,at_least_two_alternatives,at_least_two_alternatives_pct,all_reachable,unmatched_reachable,ast_correct_pct_of_reachable_beyond_pog
+qualified,58128,29518,16357,45875,35,667,4.077765,4454,11236,68.692303,51815,5940,73.359645
+terser,56333,9471,6874,16345,35,647,9.412278,2542,3685,53.607797,30349,14004,32.92461
+javascript-obfuscator,51609,3267,1853,5120,34,245,13.221802,935,673,36.319482,15780,10660,14.808599
+js-confuser,54233,715,542,1257,29,104,19.188192,299,139,25.645756,4124,2867,15.899091

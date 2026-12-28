@@ -5,13 +5,13 @@
 \label{sec:implications}
 
 \textbf{Better initial anchors and graph context matter more than larger LLMs.}
-Across \ref{rq:effectiveness}--\ref{rq:robustness}, our results show that \emph{initial anchors are critical} to hybrid recovery and matter more than scaling up the validation LLM.
+Across \ref{rq:effectiveness}--\ref{rq:design}, our results show that \emph{initial anchors are critical} to hybrid recovery and matter more than scaling up the validation LLM.
 In \ref{rq:robustness}, LLM validation stays accurate under obfuscation, yet overall recovery collapses once initial POG anchors disappear; in \ref{rq:baselines}, even a frontier coding agent (Codex) retrieves the right candidate in 90.16\% of failures but still misclassifies tied intra-library variants without graph context.
 Conversely, lightweight structural cues---such as sibling order and anchor-seeded FRG neighborhoods---drive most of the disambiguation at low cost.
 A high-impact direction for future work is therefore to explore better, more transformation-resistant \emph{structural features} beyond POGs (or combine them with lightweight dynamic traces) to establish stronger initial anchors, as well as to handle non-1-to-1 boundaries such as inlining and splitting.
 
 \textbf{Selective explanation can reduce LLM false positives.}
-Our \ref{rq:effectiveness} failure analysis (Table~\ref{tab:validation-errors}) uncovers a practical property of code LLMs: requesting a brief explanation overturns 37.2\% of false positives but only 2.1\% of false negatives, whereas single-token \texttt{T/F} decoding runs nearly $10\times$ faster than reasoning-enabled LLMs at 98.64\% recall (Sec.~\ref{sec:rq3-validator}).
+Our \ref{rq:effectiveness} failure analysis (Table~\ref{tab:validation-errors}) uncovers a practical property of code LLMs: requesting a brief explanation overturns 37.2\% of false positives but only 2.1\% of false negatives, whereas single-token \texttt{T/F} decoding runs nearly $10\times$ faster than reasoning-enabled LLMs at 98.64\% recall (Sec.~\ref{sec:rq4-validator}).
 Rather than paying reasoning overhead uniformly, LLM-assisted analyzers can use fast single-token screening by default and trigger explanation-backed verification selectively on high-impact accepts, such as new anchors with many graph neighbors or functions mapped to known vulnerability sinks.
 
 \textbf{Implications for function-recovery benchmarks and web security analysis.}

@@ -1,55 +1,79 @@
-\rqsection{robustness}{How robust is \textsc{ReCall} to additional code transformations?}
+\rqsection{design}{How do design choices affect \textsc{ReCall}'s performance?}
 \label{sec:rq4}
 
-
-Although \textsc{ReCall} targets transformations commonly introduced by JavaScript bundlers, deployed scripts may undergo additional minification or deliberate obfuscation. Skolka et al.~\cite{skolka2019anything} observed deliberate obfuscation in only 0.67\% of the unique scripts in their empirical study. Given its relatively low observed prevalence, deliberate obfuscation is not a primary design target of \textsc{ReCall}. Nevertheless, we investigate its robustness and limitations under more complex code transformations.
-
-We separately applied Terser with property mangling and quoted-key protection, javascript-obfuscator with its browser preset, and JS-Confuser with variable renaming and string concealment. We transferred \ref{rq:effectiveness} labels through each tool’s source maps using mutually unique body-token mappings. The three conditions retained 56,333, 51,609, and 54,233 pairs, respectively. We kept the recovery procedure and LLM prompt fixed.
-
-% Beyond the variable renaming and semantics-preserving rewrites common in bundled JavaScript, some scripts use obfuscation to make their behavior harder to understand. For example, an obfuscator may move string literals into a shared array and replace their occurrences with array lookups. Obfuscation was rare in the wild studied by Skolka et al.~\cite{skolka2019anything}, appearing in only 0.67\% of the unique scripts they analyzed. Given this low prevalence, recovery under deliberate obfuscation is outside the design goals of \textsc{ReCall}. We nevertheless evaluate how well its default matching procedure performs on obfuscated bundles, without tuning it for this deobfuscation task. To do so, we transform the bundles with three freely available obfuscators used in prior work~\cite{jiang2026cascade,jiang2026obsmith,zhou2026obvious}: javascript-obfuscator, JS-Confuser, and Terser, with their default setting.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[trim=0 7bp 0 10bp,clip,width=\linewidth]{figures/rq4-stage-comparison.pdf}
-  \caption{Stage-wise recovery contributions and analysis time of \textsc{ReCall} under additional minification and obfuscation.}
-  \label{fig:obfuscation-recovery}
-\end{figure}
-
-% \textbf{LLM validation partially compensates for the degradation of static matching.}
-% Figure~\ref{fig:obfuscation-recovery} presents the recovery contribution of each matching stage and the corresponding analysis time. Overall recovery decreases under all three transformations, ranging from 50.1\% to 82.8\%. While the contribution of static matching decreases substantially, LLM validation recovers a considerably larger proportion of ground-truth pairs, contributing up to 57.0 percentage points of recovery under javascript-obfuscator, compared with 12.0 on the original bundles. This observation demonstrates the complementary value of LLM-based matching when structural features become less informative. However, the increased reliance on LLM validation also increases the analysis time by approximately 2.6--3.8 times.
-
-\noindent\textbf{LLM validation partially compensates for static degradation.}
-Across the three transformations, overall recovery drops to 50.1\%--82.8\% (Figure~\ref{fig:obfuscation-recovery}).
-As static matching degrades, LLM validation carries a much larger share of recovery---contributing up to 57.0 percentage points under \texttt{javascript-obfuscator}, compared with 12.0 on the original bundles---at the cost of a 2.6--3.8$\times$ increase in runtime.
-
+\subsubsection{POG Size Threshold.}
+A property-order graph (POG) captures property operations to differentiate functions. When a POG contains few property operations, unrelated functions may share the same fingerprint, leading to incorrect anchor pairs. We define the size of a POG as the number of property operations it represents. The \emph{POG size threshold} $\tau$ is the minimum size that both POGs in a source--bundle function pair must meet for the pair to be eligible for the initial anchor set. We vary $\tau$ to examine how improving the precision of the initial anchor set affects overall recovery. Figure~\ref{fig:rq4-minfeatures} shows the results on the \ref{rq:effectiveness} dataset across a range of thresholds, where \ref{rq:effectiveness} experiment corresponds to the case $\tau=1$.
 
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[trim=0 0bp 0 7bp,clip,width=\linewidth]{figures/rq4-precision-recall.pdf}
-  \caption{Stage-specific precision and recall of \textsc{ReCall} under different code transformations. Recall is measured over the respective stage-specific evaluation sets.}
-  \Description{Two aligned heatmaps compare four bundle conditions. POG comprehensive precision ranges from 94.56 percent on unobfuscated bundles to 57.99 percent on JS-Confuser bundles. Model validation recall exceeds 97 percent in every condition.}
-  \label{fig:obfuscation-stages}
+  \includegraphics[trim=0 3bp 0 28bp,clip,width=\linewidth]{figures/minfeatures-replay.pdf}
+  \caption{\textsc{ReCall} performance under different POG size threshold $\tau$.}
+  \label{fig:rq4-minfeatures}
 \end{figure}
 
-\noindent\textbf{Initial anchors are the main failure point.}
-Figure~\ref{fig:obfuscation-stages} shows that stage sensitivity varies sharply under complex transformations.
-POG anchor coverage drops from 50.8\% to 1.3\% under \texttt{JS-Confuser}, and AST recall and FRG exploration also decline.
-By contrast, LLM validation keeps stable precision (89.7\%--91.6\%) and recall (97.7\%--99.8\%) on the pairs that reach it, even with an unchanged prompt.
-Thus, obfuscation primarily hurts structural anchor discovery rather than semantic validation.
+As the threshold $\tau$ increases from 1 to 15, the share of ground-truth function pairs recovered by POG matching falls from 50.78\% to 6.50\%, while POG matching precision rises from 94.75\% to 98.85\%. Overall precision also improves, but gains are small beyond $\tau=3$, with precision remaining near 97\%. Overall recovery peaks at $\tau=2$ and generally declines thereafter. With fewer initial anchors, FRG-based exploration can reach fewer functions. The time cost rises from 149.8 to 203.9 minutes as more candidate pairs require LLM validation.
 
-% \textbf{Establishing stable initial anchors is a key challenge for recovery under complex code transformations.}
-% Figure~\ref{fig:obfuscation-stages} reveals substantial differences in the sensitivity of individual stages to additional transformations. POG matching suffers from reductions in both precision and recall, with initial anchor coverage dropping from 50.8\% to only 1.3\% under JS-Confuser. AST matching maintains relatively high precision but exhibits a substantial decline in recall. FRG exploration also becomes less effective. In contrast, LLM validation maintains relatively stable precision and recall on the candidate pairs reaching this stage, despite using the same prompt across all transformation settings.
+\subsubsection{Validation Model Selection.}
+\label{sec:rq4-validator}
+In its validation stage, \textsc{ReCall} uses an LLM to determine whether two functions are semantically equivalent under identifier renaming. To identify a suitable model for this task, we evaluate six of the latest open-source models designed for code understanding, ranging in size from 4B to 27B parameters. We also evaluate GPT-6.2 Sol as a commercial point of comparison. Our evaluation uses 10,749 function pairs that reached the validation stage in \ref{rq:effectiveness} and could be labeled using our ground truth. Of these, 7,051 are matches and 3,698 are nonmatches. We give all seven models the same prompt, disable thinking, and set reasoning effort to low for GPT-6.2 Sol. We compare each model's predictions with the ground-truth labels.
 
-% These results suggest that the limitations of \textsc{ReCall} under complex code transformations lie largely in structural matching and candidate discovery rather than semantic validation. In particular, the loss of reliable initial anchors restricts subsequent graph exploration, limiting opportunities for LLM validation. Therefore, developing a more transformation-resistant anchor matching strategy is a promising direction for extending \textsc{ReCall} to obfuscated and more extensively transformed JavaScript.
 
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[trim=0 1bp 0 5bp,clip,width=\linewidth]{figures/validator-selection.pdf}
+  \caption{Validator performance on labeled candidates.}
+  \label{fig:rq4-validator-selection}
+\end{figure}
+
+Local models average 0.258--0.582 seconds per pair (Fig.~\ref{fig:rq4-validator-selection}). Qwen3.5-4B is fastest. Qwen3.8-27B has the highest local F1 (96.32\%), with 94.1\% precision and 98.64\% recall. GPT-6.2 Sol averages 3.72 seconds per pair.
+
+\input{sections/ablation-study.tex}
+
+
+
+
+
+
+% \subsubsection{Ablation Study.}
+% \label{sec:rq3-ablation}
+
+% We compare three variants on the 35 \hyperref[sec:rq1]{RQ1} repositories (Table~\ref{tab:rq3-ablation}). Without FRG exploration, \textsc{ReCall} returns only the initial POG anchors. Without LLM validation, it repeats FRG exploration and AST matching until no new matches emerge. To isolate the benefit of additional rounds, we score the matches recorded through the first round of each \hyperref[sec:rq1]{RQ1} run.
+
+% \begin{table}[htbp]
+% \caption{Pipeline ablations on 58,128 ground-truth pairs. POG, AST, and LLM count correct matches by stage.}
+% \label{tab:rq3-ablation}
+% \centering\small
+% \setlength{\tabcolsep}{3pt}
+% \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+% \toprule
+% \textbf{Configuration} & \textbf{POG} & \textbf{AST} & \textbf{LLM} & \textbf{Recovery (\%)} & \textbf{Precision (\%)} \\
+% \midrule
+% Full \textsc{ReCall}    & 29,518 & 17,043 & 6,955 & \textbf{92.07} & 94.68 \\
+% w/o FRG exploration     & 29,518 & ---    & ---   & 50.78 & 94.56 \\
+% w/o LLM validation      & 29,518 & 16,357 & ---   & 78.92 & \textbf{95.30} \\
+% Single exploration pass & 29,518 & 15,800 & 5,216 & 86.94 & 95.02 \\
+% \bottomrule
+% \end{tabular*}
+% \end{table}
+
+% FRG exploration and matching raise recovery from 50.78\% to 92.07\%, with 2,982 correct pairs recovered after the first round. Removing LLM validation costs 7,641 correct pairs, exceeding the 6,955 pairs the LLM identifies directly. The remaining difference comes from 686 fewer correct AST matches, as validated pairs can serve as anchors in later rounds.
+
+% \textbf{Similarity ranking.}
+% We compare the top three candidates by embedding similarity with the first three in the original bundle order, holding the \hyperref[sec:rq1]{RQ1} candidate sets fixed. Across 7,910 queries containing a correct candidate, removing similarity ranking lowers top-three recall from 92.19\% to 82.21\%. Among the 2,942 queries with more than three candidates, recall falls from 78.99\% to 52.18\%.
+
+% \textbf{Relation preservation.}
+% For source edges with two labeled endpoints, we checked whether their bundled counterparts retained the edge type and direction. Preservation reached 98.79\% for calls, 99.85\% for passing arguments, 98.80\% for receiving arguments, 93.64\% for function references, 99.71\% for containment, and 93.83\% for source order.
+
+% \textbf{FRG relations.}
+% In a separate ablation of the six relation types, removing source-order proximity causes the largest recovery loss (5.51 percentage points), followed by lexical containment (1.74) and calls (1.49). Each remaining ablation reduces recovery by less than 0.1 percentage points.
 
 \par
 \noindent\begin{tikzpicture}
 \node[fill=black!4, inner xsep=7pt, inner ysep=5pt,
       text width=\dimexpr\linewidth-14pt\relax, align=justify] (rqanswer) {%
 \textbf{Answer to \theresearchquestion}\enspace
-\textsc{ReCall} achieves recovery rates of 50.1\%--82.8\% under additional minification and obfuscation. While LLM validation remains relatively robust, the degradation of structural matching limits overall recovery, highlighting the importance of developing more transformation-resistant anchor matching strategies.};
+Stricter POG thresholds trade anchor coverage for precision, and lightweight open-source validators perform strongly (e.g., Qwen3.8-27B at 96.32\% F1). Ablations confirm each component's value: bypassing AST pushes LLM calls to 2.17$\times$ while hurting precision, removing ranking raises calls to 1.41$\times$, and top-$k{=}3$ maximizes recovery.};
 \draw[black!45, line width=1.5pt]
   (rqanswer.north west) -- (rqanswer.south west);
 \end{tikzpicture}

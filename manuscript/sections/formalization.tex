@@ -163,22 +163,25 @@ Formally, we define an FRG as a directed, edge-labeled graph $G = (V,E)$, where 
 \caption{The six relation kinds in the function relation graph.}
 \label{tab:function-relations}
 \centering
-\begin{minipage}{0.95\linewidth}
+\begin{minipage}{\linewidth}
 \footnotesize
 \renewcommand{\arraystretch}{1.0}
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\small\raggedright\arraybackslash}m{.24\linewidth}@{\hspace{.05\linewidth}}>{\raggedright\arraybackslash}m{.34\linewidth}@{\hspace{.012\linewidth}}>{\raggedright\arraybackslash}m{.36\linewidth}@{}}
+\setlength{\aboverulesep}{.62\aboverulesep}
+\setlength{\belowrulesep}{.62\belowrulesep}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}m{.10\linewidth}>{\small\raggedright\arraybackslash}m{.22\linewidth}>{\raggedright\arraybackslash}m{.28\linewidth}>{\raggedright\arraybackslash}m{.33\linewidth}@{}}
 \toprule
-{\small\bfseries Relation $k$} & {\small\bfseries Meaning of $f\xrightarrow{k}g$} & {\small\bfseries JavaScript example}\\
+{\small\bfseries Category} & {\small\bfseries Relation $k$} & {\small\bfseries Meaning of $f\xrightarrow{k}g$} & {\small\bfseries JavaScript example}\\
 \midrule
-Call & $f$ calls $g$. & \texttt{function f() \{ g(); \}}\\
-Passes argument & $f$ passes $g$ to another function. & \texttt{function f() \{ visit(g); \}}\\
-Receives argument & $f$ receives $g$ as an argument. & \texttt{function run() \{ f(g); \}}\\
-Function reference & $f$ refers to the function value $g$. & \texttt{function f() \{ return g; \}}\\
-Lexical containment & $g$ is directly nested in $f$. & \texttt{function f() \{ function g() \{\} \}}\\
-Source-order proximity & $g$ is one of the next two siblings of $f$. & \texttt{function f() \{\}\newline function g() \{\}}\\
+\multirow{4}{*}{Semantic} & Call & $f$ calls $g$. & \texttt{function f() \{ g(); \}}\\
+ & Passes argument & $f$ passes $g$ to another function. & \texttt{function f() \{ visit(g); \}}\\
+ & Receives argument & $f$ receives $g$ as an argument. & \texttt{function run() \{ f(g); \}}\\
+ & Function reference & $f$ refers to the function value $g$. & \texttt{function f() \{ return g; \}}\\
+\midrule
+\multirow{3}{*}{Structural} & Lexical containment & $g$ is directly nested in $f$. & \texttt{function f() \{ function g() \{\} \}}\\
+ & Source-order proximity & $g$ is one of the next two\newline siblings of $f$. & \texttt{function f() \{\}\newline function g() \{\}}\\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{minipage}
 \end{table}
 

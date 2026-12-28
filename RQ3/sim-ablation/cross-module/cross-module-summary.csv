@@ -1,0 +1,3 @@
+variant,gt,correct,assessed,recovery_pct,recovery_delta_pp,precision_pct,precision_delta_pp,calls,call_ratio,minutes,time_basis,cached,proxy,proxy_pct,frg_correct,frg_change_pct,removed_source,removed_bundle
+Full ReCall,58128,53516,56521,92.06578585191302,0.0,94.68339201358788,0.0,18514,1.0,149.79450070578332,archived,18514,0,0.0,23998,0.0,0,0
+w/o Cross-module edges,58128,51186,53976,88.05739058629231,-4.008395265620699,94.83103601600712,0.1476440024192449,15122,0.8167872961002485,124.47255350680098,projected RTX 4090 workload,14834,288,1.9045099854516598,21668,-9.709142428535712,23939,185232

@@ -1,0 +1,75 @@
+\subsubsection{Ablation Study}
+\label{sec:ablation}
+
+We evaluate the contribution of each architectural component, the top-$k$ candidate budget, and FRG relation types across all 58,128 ground-truth pairs.
+
+\begin{table}[!htbp]
+\centering
+\caption{End-to-end ablation of \textsc{ReCall} components and top-$k$ candidate budgets on all 58,128 pairs. Changes are relative to Full \textsc{ReCall} (top-$k{=}3$); green indicates improvement and red indicates degradation.}
+\label{tab:ablation}
+\footnotesize
+\setlength{\tabcolsep}{8.1pt}
+\renewcommand{\arraystretch}{1.05}
+\newcommand{\changebox}[1]{\hspace{.35em}\makebox[3.6em][l]{#1}}
+\begin{tabular}{lrrr@{\hspace{9pt}}c}
+\toprule
+\textbf{Variant} & \multicolumn{1}{c}{\textbf{Recovery (\%)}} & \multicolumn{1}{c}{\textbf{Precision (\%)}} & \multicolumn{1}{c@{\hspace{9pt}}}{\textbf{\#LLM Calls}} & \textbf{Time (min)} \\
+\midrule
+\rowcolor{rowgray}
+\textbf{Full \textsc{ReCall} (top-$k{=}3$)} & \multicolumn{1}{c}{\textbf{92.07}} & \multicolumn{1}{c}{\textbf{94.68}} & \multicolumn{1}{c@{\hspace{9pt}}}{\textbf{18,514}} & \textbf{149.8} \\
+\quad w/o FRG (POG-only) & 50.78\changebox{\loss{$-$41.3pp}} & 94.56\changebox{\loss{$-$0.1pp}} & 0\changebox{\gain{0$\times$}} & \makebox[2.5em][r]{1.1} \\
+\quad w/o AST & 88.11\changebox{\loss{$-$4.0pp}} & 91.67\changebox{\loss{$-$3.0pp}} & 40,259\changebox{\loss{2.17$\times$}} & \makebox[2.5em][r]{299.9} \\
+\quad w/o LLM & 78.92\changebox{\loss{$-$13.2pp}} & 95.30\changebox{\gain{$+$0.6pp}} & 0\changebox{\gain{0$\times$}} & \makebox[2.5em][r]{20.0} \\
+\quad w/o Ranking (Random top-3) & 88.59\changebox{\loss{$-$3.5pp}} & 93.58\changebox{\loss{$-$1.1pp}} & 26,065\changebox{\loss{1.41$\times$}} & \makebox[2.5em][r]{192.4} \\
+\addlinespace[3pt]
+\quad Candidate budget (top-$k{=}1$) & 91.83\changebox{\loss{$-$0.2pp}} & 94.74\changebox{\gain{$+$0.1pp}} & 14,794\changebox{\gain{0.80$\times$}} & \makebox[2.5em][r]{126.6} \\
+\quad Candidate budget (top-$k{=}5$) & 92.00\changebox{\loss{$-$0.1pp}} & 94.48\changebox{\loss{$-$0.2pp}} & 19,783\changebox{\loss{1.07$\times$}} & \makebox[2.5em][r]{157.6} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Pipeline components.}
+Table~\ref{tab:ablation} shows that every stage in \textsc{ReCall} plays a distinct role in the accuracy--cost trade-off.
+Without FRG exploration (\emph{w/o FRG}), recovery stalls at the initial POG anchors.
+Bypassing the AST fast path (\emph{w/o AST}) shows why deterministic matching remains indispensable even with a strong validator: it more than doubles LLM calls (2.17$\times$) and end-to-end runtime, while hurting both precision and recovery because AST-solvable pairs are forced through the top-$k$ cap and extra LLM false positives pollute anchors for subsequent graph expansion.
+Conversely, removing LLM validation (\emph{w/o LLM}) nudges precision up slightly but forfeits a large share of matches; beyond its direct semantic recoveries, the LLM also unlocks 686 cascading AST matches by anchoring new neighborhoods.
+Finally, replacing candidate ranking with random top-3 selection (\emph{w/o Ranking}, seed~42) degrades both accuracy and cost: because \textsc{ReCall} stops querying once a match is confirmed, weaker ordering delays or misses the true candidate, pushing LLM calls up to 1.41$\times$ while still lowering recovery and precision.
+
+\textbf{Candidate budget (top-$k$).}
+Varying the maximum number of ranked candidates queried per function ($k$) reveals a clear trade-off between speed and peak recovery.
+On the ranked candidate pools, raising $k$ from 1 to 3 lifts candidate recall from 86.03\% to 92.19\% (versus 82.21\% in original FRG order and 73.72\% under random selection), whereas $k{=}5$ adds only 1.54~pp (to 93.73\%).
+End-to-end, graph propagation recovers many pairs initially missed at $k{=}1$, making $k{=}1$ a fast budget option (0.80$\times$ LLM calls for a 0.2~pp recovery trade-off), while $k{=}3$ achieves peak recovery without the extra cost and precision drop seen at $k{=}5$.
+
+
+\begin{table}[t]
+\centering
+\caption{FRG-recovered true positives (excluding initial POG matches) and relative changes when removing each FRG relation category across original bundles and the RQ4 transformed datasets.}
+\label{tab:frg-ablation}
+\footnotesize
+\setlength{\tabcolsep}{7.3pt}
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\changebox}[1]{\hspace{.35em}\makebox[3.7em][l]{#1}}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{FRG Configuration} & \multicolumn{1}{c}{\textbf{Original}} & \multicolumn{1}{c}{\textbf{Terser}} & \multicolumn{1}{c}{\textbf{JS-Obf.}} & \multicolumn{1}{c}{\textbf{JS-Confuser}} \\
+\midrule
+\rowcolor{rowgray}
+\textbf{Full FRG (non-POG TP)} & \multicolumn{1}{c}{\textbf{23,998}} & \multicolumn{1}{c}{\textbf{37,159}} & \multicolumn{1}{c}{\textbf{34,117}} & \multicolumn{1}{c}{\textbf{26,476}} \\
+\quad w/o Semantic (4 types) & 21,254\changebox{\loss{$-$11.43\%}} & 27,925\changebox{\loss{$-$24.85\%}} & 27,287\changebox{\loss{$-$20.02\%}} & \textbf{12,959}\changebox{\loss{\textbf{$-$51.05\%}}} \\
+\quad w/o Structural (2 types) & 16,788\changebox{\loss{$-$30.04\%}} & 24,846\changebox{\loss{$-$33.14\%}} & 20,216\changebox{\loss{$-$40.75\%}} & 14,912\changebox{\loss{$-$43.68\%}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\textbf{FRG relation groups.}
+Table~\ref{tab:frg-relations} organizes FRG edges into four \emph{semantic} relations (Call, Passes argument, Receives argument, and Function reference) and two \emph{structural} relations (Lexical containment and Source-order proximity).
+On standard bundles, preserved layout and nesting overlap heavily with value-flow edges, masking the distinct role of semantic relations; we therefore ablate each category across both original bundles and the three obfuscated datasets from RQ4 (Sec.~\ref{sec:rq4}).
+Because initial POG anchors are unaffected by FRG edges and vary sharply in coverage across transformations (from 50.8\% to 1.3\%), we isolate FRG's contribution by measuring the relative change in non-POG true positives, $\Delta = (\text{TP}_{\text{abl}} - \text{TP}_{\text{full}})/\text{TP}_{\text{full}}$.
+As Table~\ref{tab:frg-ablation} shows, structural relations remain essential across all settings ($-$30.04\% to $-$43.68\%), whereas semantic relations grow sharply more important as transformations intensify---their removal loss rises over 4.4$\times$ from $-$11.43\% on original bundles to $-$51.05\% under JS-Confuser, surpassing structural loss.
+Moreover, dropping either category on JS-Confuser forfeits over 40\% of FRG recoveries, demonstrating strong complementarity under heavy obfuscation.
+
+
+
+
+

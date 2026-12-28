@@ -1,0 +1,4 @@
+dataset,n,agreement,actual_yes,pred_yes,true_yes
+terser,55320,0.908207,34966,35476,32682
+javascript-obfuscator,66791,0.874669,41337,43072,38019
+js-confuser,67288,0.868639,31083,30194,26219
