@@ -1,0 +1,400 @@
+C active tour fallback and loaded flag
+C null queue guard and distinctive Next error retained in IIFE
+F persistence getter in sessionRecording assigned to productTours class
+C class list split/filter and removal closure
+C first throwing mock constructor before props setter
+C specific feature-flag request warning
+C type checks and recursive head child concatenation
+C device ID getter, string guard and property lookup
+C OverloadYield helper label, v/k writes, adjacent usingCtx
+C module chunk fulfilled/rejected transitions
+C nextInternalLocale exclusion in params filter
+C executeAsync key, asynchronous graph output unwrapping
+C useMemo export, H dispatch and adjacent hooks
+F theme export getter assigned to regex replacement callback
+C survey guards and loadIfEnabled
+C entangled lane masks and update loop
+C singleton router URL getter definition inside forEach
+C interpolation clamp, ease and mixer
+F top-level resolver get assigned to context proxy get with descriptors
+C Vl installs the same session timer closure
+C appendParamsToQuery, some/includes after locale filter
+C model identity tracking before JSON serialization
+C postRender callback belongs to onTap, not hover
+C GZipJS and gzip disjunction
+C debounce timeout cancellation and rescheduling
+C Rd getter at feature flag reload boundary
+C insertion-effect hook between matching hook exports
+C Object String tag via call
+C _send_request between request batching and array handler
+C GraphQL token-processing hook
+C Zod resolver promise wrapper between unionErrors and validation paths
+C accessible ID fallback via useId
+C abort handler in compression stream catch path
+C timeout rethrow following console.error of value
+C tooltip props and accessible label children
+C arc border width aggregation
+C entry reference guard before LRU size update
+C identity callback inside recursive mapIntoArray escape handling
+C legend borderRadius predicate before rounded rectangle and fill
+C actionQueue dispatch closure under window guard
+C memoized form state projection with control dependency
+C context-bearing Proxy with cache and delete trap
+F setIdRoot was inlined into a separate names.forEach callback. The emitted arrow occupies the callback boundary
+C internal context hook and missing-provider error
+C optional sessionPersistence destroy
+C cwd stub between process.binding and chdir errors
+C showProductTour forwarding to showTourById
+C current scroll container and delta scrollBy callback
+C finite number guard and negative fallback
+C legacy cache busting hash and empty-string branch
+C pattern compilation and object input dispatch
+C menu radio group provider and selected value memo
+C object mix and toValue guard
+C scrollRef assignment under freshness switch
+C hash top shortcut and scrollIntoView
+C Prism grammar loop and reach propagation
+C field array swap before move, argA and argB
+C Pt removal in feature flags cross-tab context
+C buffer key and async tensor conversion
+C defaults entries reduce and nullish fallback
+C second throwing function, specifically props setter
+C charAt uppercasing and slice in Vue utilities
+C then success handler before onActionError callback
+C suspense and isPending guard
+C atom write path and conditional batch flush in finally
+C refetchQueries callback among query helpers
+C root node function guard and ownerDocument fallback
+C separator stripping and parameter entries traversal
+C numbered server segment dispatch and stream buffering
+C XHR prototype wrapping and send
+C processFetch then response projection in redirect path
+C floatingParent selection and close listener cleanup
+C transform style restoration after important property writes
+C class component update and render lanes
+C stripping config parameter before calling image loader
+C preload stylesheet crossOrigin and title assignments
+C props context refs updater in PureComponent
+C createFromReadableStream export before createServerReference
+C head reduce and key cloning
+C replacement utility in punctuation and URI decoding cluster
+C passive listener detection getter before test events
+C hover Start/End class preceding empty unmount
+C counts and counter switch in Xs
+C documentElement dataset word wrap toggle
+C enabled-state guard and tp callback in survey logic
+C QR RS blocks and data bytes creation
+C RadioGroup onValueChange in menu content
+C Promise resolvers assigned before startTransition
+C bailout switch on fiber tag and render lanes
+C trigger close and closed event emission
+C final callback dispatcher immediately before messages initialization
+C parent context disabled set cleanup
+C debug logger noop before error logger replacement
+C chart event replay, rendering and handler result
+C classNameMap constructor field initialization
+C speed getter delegates to getAll
+C objectWithoutPropertiesLoose inside the unique seven-helper block preceding the infinite query key branch with direction and cursor
+F Dracula theme export getter assigned to regex source accessor
+C proxy override recursion with descriptor defaults
+F CarouselContent child predicate assigned to event listener setup
+C cookie parser closure and array cookie join
+C category scale parse, null guard and rounded index clamp
+U lodash equalArrays with identical logic inside another module wrapper, occurrence unresolved
+C fiber tag switch and name descriptions
+C ordered search and first acceptable assignment inside PostHog
+C family Proxy lookup with family fallback
+F selectedRows.some predicate paired with two-argument equality method
+F form event extractor mapped to broader batched event dispatcher
+C expectingFirstListItemValue handling
+C retry delay doubles with 30 second cap
+C constructor initializes __forceAllowLocalhost
+C elements length, coordinate reduction and fallback
+C nested positive regex comparator immediately before not_regex
+C remove leading slash on first character match
+F gruvboxMaterialDark getter mapped to duotoneDark
+C Promise executor in resolve/reject/promise factory
+C chart area control points and updated flag
+C React root container node type whitelist
+C dual teardown before tg reset and Dv
+C router apps iteration assigning _route
+C exit completion effect before popLayout
+C resolver storage write and _keys invalidation
+C empty then after React error code 542
+C circular object guard and collection add before value return
+C lazy lane assignment and transition lane reuse
+C menu keyboardEventRelay with parent menu selector
+C cmdk filtering switch and search item score
+C rejection rethrow before Object.fromEntries polyfill
+C automatic SVG replacement mutator and completion callback
+C hydration target queue with priority and blockedOn
+C provider open dispatch and onOpenChange
+C selector closes over erW containing p-0 and p-px. The following margin selector uses erK with m-auto and m-0
+C Vue mixin options merge and chain return
+C chunk rejection loop and handler failure
+C vnode constructor field sequence and async placeholder flag
+C route matching, path list and stack guard
+C empty Th flanked by Ch and Ih propertyFilters
+C segment cache freshness/partial preference
+C empty cache root with parent, key, next and size
+C merge identifier after << resolver before BASE64 regex
+C React current dispatcher useCallback export
+C tracked DOM property getter next to setValue and stopTracking
+C Vue plugin use and installed array push
+C named YAML safe-first predicate, same exclusions, paired with isPlainSafeLast. Duplicate inputs share file hash and span
+C tooltip provider delay properties and children
+C delayed-open instant-open closed state callback
+C syncTheme selector next to initPalette
+C app path normalization then percent-encoded underscore replacement
+C blur handler with focus-visible-added marker
+C values iterator between sortFactory and butLast
+C capturing condition and enable call in Yu
+C generated PayPal namespace error
+C capture properties and null fallback assembly
+F path regexp helper mapped to entire webpack factory
+C positive icontains predicate distinguished from not_icontains
+C highlighted index and keyboard event context memo
+C flush timeout getter with 5000 fallback
+C Enter key default prevention
+C content ID layout effect cleanup before DismissableLayer
+C root segment key and flight router tree conversion
+C previous.current.activeId effect
+C route scores sorted with index tie break
+F droppable collection toArray mapped to interpolation values accessor
+C arrow key capture with paired state changes
+C server reference resolution and async return
+C da split_storage guard
+C repeated CHAR token consumption and string concatenation
+F error array push callback mapped to router push export getter
+C cursor blinking class toggle
+C campaign parameters registration and change return
+C leading slash check and template insertion
+C segment fulfillment fields and cleanup
+C pending segment status and version update
+F prediction selects the inner SWC state-machine callback. The outer removeModel method survives as a separate function
+C max batch URL and item count validation
+C special client symbol branch in flat proxy creation
+C storage event field filter and assignment
+C instance constructor with initialization alternative
+C animation state Promise.all and reset
+C named createRecurry placeholder and bitmask transformations
+C route guard binding to matched instance
+C subject animation collection and result array
+C asynchronous headers conversion via fromEntries
+C thenable fulfillment status guard and value assignment
+C ref lookup and conditional index setter
+C collapsed sidebar state and 20px calculation
+C hyphen test and reserved custom element cases
+C Je visibility IIFE in recording constructor
+C named interception route marker check
+C indexed dictionary construction in request path
+C history.back method between reload and forward
+C writeUInt32LE prototype and four-byte masks
+C sd false between survey persistence and completion logic
+C boolean prop registration for checked multiple muted selected
+C survey manager Kc and missing-survey message
+C clipboardData event/window fallback
+C child transform and attributes result
+C press gesture mount and tap option
+C named lodash string test with tag fallback
+C survey guard Wc and conjunction around Qc
+C cookie header parsing closure, array join
+C Zod assertIs export between assertEqual and assertNever
+C known route lookup via split and synthetic version
+F navigation tree scan mapped to assignMedium queue flush
+C React update fragment return links and reuse
+C refreshKey callback in cookie synchronization
+C listener loop for chunk wakeup
+C segment upgrade using vary path with null fallback
+C Zod issue-code message switch
+C empty catch between image decode and connected image check
+F typeof wrapper in transform-response block, distinct from the query-key block with both objectWithoutProperties helpers
+C command search state and target.value callback
+C navigation cleanup and 20 ms timeout
+C matching survey API default and warning
+C listeners.forEach in layout effect before list subscription memo
+F untyped client constructor mapped to outer typed proxy factory
+C string segment path with dollar suffix
+C storage key and numeric newValue update
+C indexed assignment and random branch
+C paired suspense cursor pops and zero cursor declaration
+C promise entrypoint execution before default export projection
+C textarea default/value processing and tracking
+C CSS media query parser token split and map
+C composition event branch and before-input fallback
+C empty callback between ExceptionAutocapture and layer handling
+C iterator helper n method and iterable fallback context
+C remote configuration guard and feature start
+C Combobox context hook after error code 24 with adjacent labeled context
+C URL conversion and methodOverride
+C reference handler fulfillment and resolution
+C relative URL normalization and optional search hashes
+C prefetch hint switch and static attempt decision
+C memoized forwardRef select item and provider value
+C scroll viewport queueMicrotask with overflow edge dependencies
+C Vuex computed closure before getters property installation
+C long press event type and ref update
+C query selector for selected command item
+C ObjectUnsubscribed named error factory
+C sessionStorage exception handling in Pt
+C isLoaded inside PostHog JS enrichment plugin before load and track
+C observer updateResult in query result lifecycle
+C flag payload getter and feature flag marker
+C Wk commit loop as IIFE inside transition restoration
+C Markdown html node descriptor
+C chunk lookup and insertion into _chunks
+C manual timing and frame batch scheduling
+C named route _smoosh and catchall segment template
+C escaping CSS attribute using hex and trailing space
+C activeIndex between openMethod and selectedIndex selectors
+C runtime stage delay around transformed search params
+C session context provider and React guard
+C active element equality by dataset and item indices
+C callback statusCode zero and error construction
+C identity check and clearing activeResumeRequest
+C exit completion callback and instance id
+F Function.bind mapped to Object.hasOwnProperty despite matching call shape
+C Xh conditionally invoking Th
+C errored reference and chunk rejection
+C status getter immediately before setStatus
+C window storage listener setup and teardown
+C current dispatcher useContext forwarding
+C lazy module resolution status and value update
+C closest variant node recursive method
+C own property check and persistence change flag
+C defineProperty helper imported from objectSpread2 by TRPCClientError and used for its cause and shape fields
+C WebGL program constructor with shader result template
+C chart path min/max Y and final pen return
+F defineProperty in the response transformation block, not the query-key helper sequence followed by the infinite query path
+C error boundary constructor reset and pathname state
+C empty base target between property read and output delete
+C default mutation onSuccess before query context
+C regex test chain before splitting fallback
+C image props extraction and meta fields
+C chart min/max sentinel values and previous coordinate
+C href type guard and resource options
+C work unit store switch on server search parameters
+C reset and action callback inside form transition
+C trimmed controlled search and emit
+C subscription next forwards result and op context
+U lodash arraySome logic in separate module factory, exact source occurrence unclear
+C tuple projection in scalar useListTransform branch
+C page segment key and comparison fallback
+C named detailed flag getter and state update
+C event passive detection getter sets flag then returns false
+C chart option scope cache and keys
+C stopImmediatePropagation patch and delegate invocation
+C ECharts queryComponents and initialization of result series
+C outgoing message and callback object projection
+C router assignment Proxy set with object guard
+C selectedValues.some and undefined check before equality comparer
+C Prism empty line token creation
+C XHR onload forwarding preserving this
+C fiber reconnect traversal and sibling iteration
+C conversation reset and Jp clearing
+C _p product tour initialization guard
+C collapsed sidebar trigger and icon
+C masked element attributes and captured event target
+C pluginFn slices arguments and applies wrapped function
+C Mr getter inside experiments class before web experiments constructor
+C selectionchange and active target fallback
+C serialized part append and symmetric then callbacks
+F fixed-key unregister closure mapped to generic unregister method accepting a key
+C field array move with argA and argB after swap
+C provider cleanup excludes default keys
+C prefixed state style collection joined with spaces
+C configuration defaults including bucket size 10
+C opener factory enters a node and calls continuation
+C encoded reply Promise with abort listener removal
+C radius mapper between background and border width utilities
+C internalExtraClass array default before onShow and onHide
+C data attribute detection and state toggle
+C super_fn closure applies old function with updated arguments
+C tooltip radius predicate before multiKeyBackground fill
+C named init and conditional forwarding to _init
+C useSetAtom store resolution and memoized callback dependencies
+C optional field check then ia deletion
+C subclass getter in super call and Av initialization
+C coerce stack and synthetic flag before getType
+F hidden stack reuse pushes cursors but target restores state and pops cursors
+C set_property calls $a followed by save
+C pending effect guard and ordered flushes
+C Invariant prefix and InvariantError name
+C offscreen tag and suspense fallback
+C metrics flush failure literal
+C bot dom/html classification and undefined fallback
+C fatal captureLog after error level
+C segment response and fallback 10000 ms expiry
+C asynchronous log flushing generator
+C map registration with nullable metadata and incremented ref
+C radar controller update between parsing and radial element update
+C alphanumeric comparison with conditional includes
+C max-zero scroll subtraction before normalization and clamping
+C select event construction and target property
+C initialization registering event handlers from instance
+C callback defaults and node array handling after rejection
+C style accumulator splits colon then trims value
+C $$typeof and _reason object construction
+C hydration error code 418 and captured mismatch
+C Set factory between Map factory and document position comparator
+C drag-end announcement with active and over
+C axis ID match on x or y
+C timeout counter guard before event listener installation
+C optimistic mount dispatcher between action state and memo cache
+C root removal closure after clearing _internalRoot
+C Object.fromEntries reduce indexing pair elements
+C readInt8 prototype position and signed-byte conversion
+C prefetchQuery before prefetchInfiniteQuery
+C filtered event processing method Ah
+C conditional localStorage post and timestamp
+C triggerProps selector between popupProps and triggerElement
+C modelArtifacts constructor preceding load method
+C object assign capability probe with symbol and joined keys
+C pending lanes, error recovery and expiration table reset
+C mark and reject callback just before onNode
+C drag measurement strategy switch including Always
+C swipe threshold from offset dimensions with 10 minimum
+C GET options for get-full-organization
+C reducer export dispatches H.useReducer
+C portal context check and matching error code
+C active and complete class updates followed by resolution
+C nested positive icontains comparison
+C server reference bit extraction and rest args flag
+C minimum pixel spacing from ticks and data values
+C anchor click handling and router replacement
+F Sentry bracketed route matcher mapped to different colon parameter rewriting
+C ok flag check and remote configuration handling
+C destructured in_app and filename exclusion
+C flipped iterator in __iteratorUncached immediately before mapFactory
+F React Children.forEach callback mapped to return-transforming higher-order wrapper
+C iterable stream setup and async chunk queue
+C data push sync and new item count
+C defaultOpenLevel and prefetch with initial level one
+C cache tree recursion, varyParams and stale time
+C Set factory specifically followed by collection add method
+C lodash toNumber with symbol handling, valueOf and binary/octal/hex conversions. Copies have identical file hash and span
+C inline rectangle recalculation stored in current
+C element removal and observer disconnection
+C transition internals and bound type registration
+C Element prototype animate property check
+C pointer grace area reset and transit callback
+C radar label and value from scale axis
+C redirect error construction and handled flag
+C dynamic child and parameter name/type updates
+F window scroll cleanup mapped to keydown listener removal
+C previous node and scroll ancestor lookup
+C noop before visibility handler in focus manager
+C CSS asset query append immediately after .css filter
+C cache responseHeaders build ID and stale time handling
+C isAPIRoute enumerable export getter
+C private status getter between messages initialization and status setter
+C prefix guard and leading slash restoration
+C query context proxy client special case
+C _pullDefinitions key, prefix and iconName
+C preview card root render with open state and payload
+C get_initial_props before safe_merge
+C query split and joined ampersand parameters
+C URLSearchParams creation and append
+C lazy payload status resolution and result throw
+C fiber reuse clears sibling pointer
+C success callback with signal disable and route notification

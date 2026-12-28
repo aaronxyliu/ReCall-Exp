@@ -1,7 +1,7 @@
 \section{Evaluation}
 \label{sec:evaluation}
 
-We evaluate \textsc{ReCall} through the following five research questions:
+We evaluate \textsc{ReCall} through the following research questions:
 \begin{list}{}{%
     \let\makelabel\descriptionlabel
     \settowidth{\labelwidth}{\descriptionlabel{\ref*{rq:effectiveness}}}%
@@ -10,10 +10,11 @@ We evaluate \textsc{ReCall} through the following five research questions:
     \item[{\ref{rq:baselines}}] How does \textsc{ReCall} compare with alternative function recovery techniques?
     \item[{\ref{rq:robustness}}] How robust is \textsc{ReCall} to additional code transformations?
     \item[{\ref{rq:design}}] How do design choices affect \textsc{ReCall}'s performance?
-    \item[{\ref{rq:security}}] Does recovering library function identities with \textsc{ReCall} help CodeQL report additional security alerts in bundled JavaScript?
+    % \item[{\ref{rq:security}}] Does recovering library function identities with \textsc{ReCall} help CodeQL report additional security alerts in bundled JavaScript?
 \end{list}
 
-All experiments run on server Ubuntu 22.04, one NVIDIA RTX 4090 with 24\,GB of GPU memory, 16 vCPUs backed by an Intel Xeon Platinum 8352V processor at 2.10\,GHz, and 120\,GB of RAM.
+Finally, we conduct a case study on real-world websites to show how \textsc{ReCall} benefits downstream security analysis (Sec.~\ref{sec:rq5}).
+All experiments run on a server with Ubuntu 22.04, one NVIDIA RTX 4090 with 24\,GB of GPU memory, 16 vCPUs backed by an Intel Xeon Platinum 8352V processor at 2.10\,GHz, and 120\,GB of RAM.
 
 \input{sections/data-collection}
 

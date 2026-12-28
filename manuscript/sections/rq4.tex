@@ -73,7 +73,7 @@ Local models average 0.258--0.582 seconds per pair (Fig.~\ref{fig:rq4-validator-
 \node[fill=black!4, inner xsep=7pt, inner ysep=5pt,
       text width=\dimexpr\linewidth-14pt\relax, align=justify] (rqanswer) {%
 \textbf{Answer to \theresearchquestion}\enspace
-Stricter POG thresholds trade anchor coverage for precision, and lightweight open-source validators perform strongly (e.g., Qwen3.8-27B at 96.32\% F1). Ablations confirm each component's value: bypassing AST pushes LLM calls to 2.17$\times$ while hurting precision, removing ranking raises calls to 1.41$\times$, and top-$k{=}3$ maximizes recovery.};
+Stricter POG thresholds trade coverage for precision, and lightweight open-source validators suffice (96.32\% F1). Ablations confirm that AST matching and similarityranking substantially reduce LLM cost, while FRG relations and cross-module edges sustain recovery rate under complex transformations.};
 \draw[black!45, line width=1.5pt]
   (rqanswer.north west) -- (rqanswer.south west);
 \end{tikzpicture}

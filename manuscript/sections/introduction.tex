@@ -24,19 +24,21 @@ We evaluate \textsc{ReCall} on 58,128 ground-truth function pairs across 35 open
 \textsc{ReCall} recovers 92.07\% of pairs at 94.68\% precision in 32 seconds per library instance, compared with 50.78\% recovery for POG matching alone.
 In a case study on 157 real-world websites, \textsc{ReCall} further enables CodeQL to uncover 37 manually confirmed taint paths related to web library vulnerabilities.
 
-In summary, this paper makes the following contributions:
+% In summary, this paper makes the following contributions:
 
 
-\begin{itemize}
+% \begin{itemize}
 
-    \item \textbf{Approach.} We design an iterative function-recovery pipeline that combines POG anchoring, cross-module function relation graphs, and selective LLM validation.
-    \item \textbf{Implementation.} We build \textsc{ReCall} with cross-module support for seven major JavaScript bundlers and demonstrate its utility for downstream taint analysis.
-    \item \textbf{Dataset.} We construct a ground-truth benchmark of 58,128 source--bundle function pairs from 35 web applications across seven bundlers.
+%     \item \textbf{Approach.} We design an iterative function-recovery pipeline that combines POG anchoring, cross-module function relation graphs, and selective LLM validation.
+%     \item \textbf{Implementation.} We build \textsc{ReCall} with cross-module support for seven major JavaScript bundlers and demonstrate its utility for downstream taint analysis.
+%     \item \textbf{Dataset.} We construct a ground-truth benchmark of 58,128 source--bundle function pairs from 35 web applications across seven bundlers.
+
+
+% \end{itemize}
+
 
 % \item We propose an iterative recovery approach that integrates structural fingerprinting, cross-module function relation analysis, and LLM-based semantic matching to precisely and efficiently recover library function identities in bundled JavaScript.
 
 % \item We implement our approach in \textsc{ReCall}, which supports seven widely used JavaScript bundlers and achieves high recovery rates and precision with low analysis overhead.
 
 % \item We construct a ground-truth dataset comprising 58,128 source--bundle function pairs across 282 library instances from 35 open-source web applications, providing a foundation for evaluating library function recovery techniques.
-
-\end{itemize}

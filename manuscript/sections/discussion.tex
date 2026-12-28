@@ -4,36 +4,39 @@
 \subsection{Implications for Function Recovery and Security Analysis}
 \label{sec:implications}
 
-\textbf{Better initial anchors and graph context matter more than larger LLMs.}
-Across \ref{rq:effectiveness}--\ref{rq:design}, our results show that \emph{initial anchors are critical} to hybrid recovery and matter more than scaling up the validation LLM.
-In \ref{rq:robustness}, LLM validation stays accurate under obfuscation, yet overall recovery collapses once initial POG anchors disappear; in \ref{rq:baselines}, even a frontier coding agent (Codex) retrieves the right candidate in 90.16\% of failures but still misclassifies tied intra-library variants without graph context.
-Conversely, lightweight structural cues---such as sibling order and anchor-seeded FRG neighborhoods---drive most of the disambiguation at low cost.
-A high-impact direction for future work is therefore to explore better, more transformation-resistant \emph{structural features} beyond POGs (or combine them with lightweight dynamic traces) to establish stronger initial anchors, as well as to handle non-1-to-1 boundaries such as inlining and splitting.
+\textbf{The importance of initial anchors and graph context.}
+Taken together, \ref{rq:effectiveness}--\ref{rq:design} suggest that improving initial anchors and graph context should take priority over scaling up the validation LLM alone.
+In \ref{rq:robustness}, the LLM remains accurate on the pairs it examines under obfuscation, yet overall recovery falls sharply as initial POG anchors become scarce. A stronger validator can only help with pairs that reach it.
+Even when the correct candidate is available, selecting it can be difficult. In \ref{rq:baselines}, the correct function appears in the Codex-generated matcher's candidate list in 90.16\% of failure cases, but similar variants within the same library often receive identical scores.
+Structural cues such as source order and relationships to already matched functions can help resolve these ties (Table~\ref{tab:frg-ablation}).
+Future work could explore structural features that complement POGs and survive more aggressive transformations, possibly combining them with lightweight dynamic traces to establish more reliable anchors. Extending recovery to transformations that alter function boundaries, such as inlining and splitting, remains another challenge.
 
 \textbf{Selective explanation can reduce LLM false positives.}
-Our \ref{rq:effectiveness} failure analysis (Table~\ref{tab:validation-errors}) uncovers a practical property of code LLMs: requesting a brief explanation overturns 37.2\% of false positives but only 2.1\% of false negatives, whereas single-token \texttt{T/F} decoding runs nearly $10\times$ faster than reasoning-enabled LLMs at 98.64\% recall (Sec.~\ref{sec:rq4-validator}).
-Rather than paying reasoning overhead uniformly, LLM-assisted analyzers can use fast single-token screening by default and trigger explanation-backed verification selectively on high-impact accepts, such as new anchors with many graph neighbors or functions mapped to known vulnerability sinks.
+In our \ref{rq:effectiveness} failure analysis (Table~\ref{tab:validation-errors}), asking the LLM to explain its decisions led it to correct 37.2\% of false positives but only 2.1\% of false negatives.
+Even with a single-character \texttt{T/F} response, LLM validation accounts for 75.83\% of analysis time while achieving 98.64\% recall (Table~\ref{tab:rq1-stage}).
+These results suggest retaining fast \texttt{T/F} screening by default and requesting explanations selectively when a false positive could have wider consequences, such as accepting a new anchor with many neighbors or mapping a function to a known vulnerability sink.
 
 \textbf{Implications for function-recovery benchmarks and web security analysis.}
-Two broader lessons follow from \ref{rq:baselines} and \ref{rq:security}.
-Methodologically, bundle-to-source recovery is harder than source-to-bundle matching, causing baselines to achieve high $SP$ while hiding wrong-variant errors in $BP$; partial-ground-truth benchmarks should therefore report both $SP$ and $BP$ alongside $P$ and CLMR.
-For web security, \ref{rq:security} shows that real-world vulnerable sinks (such as compact parsers and sanitizers) often lack distinctive POG fingerprints, meaning library-level scanners and fingerprint-only matchers miss the very functions security analysts care about most.
-Pairing \textsc{ReCall} with lightweight runtime DOM checks is a direct next step to separate statically reachable paths from exploitable vulnerabilities.
+Two broader lessons follow from \ref{rq:baselines} and our case study (Sec.~\ref{sec:rq5}).
+First, high source-side precision ($SP$) can mask errors in mapping bundled functions back to their exact source definitions. Such errors become apparent in bundle-side precision ($BP$), particularly when a matcher selects the right library but the wrong source file. Benchmarks with partial ground truth should therefore report both $SP$ and $BP$ alongside $P$ and CLMR.
+Second, identifying an affected library version still leaves the task of locating the relevant functions in the bundle. In our case study, recovering functions such as parsers and sanitizers enabled CodeQL to identify taint paths missed by POG matching alone.
+Pairing \textsc{ReCall} with lightweight runtime DOM checks could help determine whether an attacker can control the values that reach these sinks.
 
 \subsection{Threats to Validity}
 \label{sec:threats}
 
 \textbf{Internal validity.}
-Our conservative source-map extraction leaves some functions unlabeled; while a 300-pair manual audit found no errors, predictions with neither endpoint labeled remain unverifiable, which we mitigate by reporting $P$, $SP$, and $BP$ jointly.
-Early false anchors risk propagating in the FRG, though one-to-one and typed-edge constraints limit cascading errors.
-Finally, our \ref{rq:security} audit relies on static review of public bundles without live exploitation, avoiding ethical harm while leaving runtime exploitability unverified.
+
+The reliability of our evaluation depends on both the correctness and completeness of the source-map-derived ground truth (Sec.~\ref{sec:data-collection}). Manual inspection of 300 randomly sampled ground-truth pairs revealed no labeling errors. However, 16.72\% of \textsc{ReCall}'s predictions have neither endpoint labeled and are therefore excluded from precision calculation. To assess potential bias, we conducted an AI-assisted review of 400 such predictions randomly sampled by recovery stage. Conservatively counting two inconclusive cases as incorrect, 375 pairs were judged correct. Incorporating these results yields an estimated overall precision of 94.53\%, only 0.16~pp below the reported value.
+
+Incorrect anchors may also propagate errors during FRG exploration, although one-to-one matching and typed-edge constraints restrict their spread. Given the high overall precision, we omit rollback mechanisms to keep the recovery procedure simple, leaving application-specific error correction strategies to future work.
 
 \textbf{External validity.}
-First, our 35-repository ground-truth dataset may be simpler and include fewer third-party libraries than complex production web applications, so recovery performance in the wild may differ from our benchmark results.
-Second, in real-world deployment, \textsc{ReCall} relies on an upstream library identifier (such as DEBUN) to provide exact library versions.
-In practice, identifiers may return only an approximate version range or an incorrect version, and we have not yet evaluated \textsc{ReCall} under mismatched version inputs (nor on undetected, modified, or proprietary libraries).
-Third, both bundlers and obfuscators support more complex and aggressive configurations than the common settings tested in this study, and \textsc{ReCall} currently targets boundary-preserving, one-to-one transformations (Sec.~\ref{sec:applicability}) using hard-coded rules for seven bundlers.
-Our evaluation establishes the feasibility of the approach under common settings, leaving broader robustness under extreme build or obfuscation configurations and evolving bundler loaders to future work.
+First, the applications in our 35-repository dataset may be simpler and use fewer third-party libraries than complex production applications. Recovery performance in the wild may therefore differ from our benchmark results.
+Second, \textsc{ReCall} relies on an upstream library identifier such as DEBUN~\cite{kim2025debun} to provide exact library versions.
+In practice, an identifier may return a version range or an incorrect version. We have yet to evaluate \textsc{ReCall} under version mismatches or on undetected, modified, or proprietary libraries.
+Third, bundlers and obfuscators may support more aggressive configurations than those we tested. \textsc{ReCall} currently targets transformations that preserve one-to-one function correspondences (Sec.~\ref{sec:applicability}) and uses rules specific to seven bundlers.
+Its robustness under more complicated conditions requires further study.
 
 
 

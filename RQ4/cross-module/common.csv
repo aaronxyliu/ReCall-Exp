@@ -1,0 +1,9 @@
+dataset,policy,gt,pog_tp,full_tp,cut_tp,disconnected,relative_change_pct
+qualified,cache,50978,27803,19375,17314,1914,-10.637419
+terser,cache,50978,9043,33709,29080,4153,-13.732238
+javascript-obfuscator,cache,50978,3228,33698,30667,2338,-8.994599
+js-confuser,cache,50978,706,25077,21343,3124,-14.890138
+qualified,proxy,50978,27803,19375,17328,1914,-10.565161
+terser,proxy,50978,9043,33709,29271,4153,-13.165623
+javascript-obfuscator,proxy,50978,3228,33698,30745,2338,-8.763131
+js-confuser,proxy,50978,706,25077,21398,3124,-14.670814

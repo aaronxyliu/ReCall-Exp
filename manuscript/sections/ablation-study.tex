@@ -43,7 +43,7 @@ End-to-end, graph propagation recovers many pairs initially missed at $k{=}1$, m
 
 \begin{table}[t]
 \centering
-\caption{FRG-recovered true positives (excluding initial POG matches) and relative changes when removing each FRG relation category across original bundles and the RQ4 transformed datasets.}
+\caption{Ablation of FRG relation categories and cross-module edges across original and \ref{rq:robustness} transformed bundles. Cells report FRG-recovered matches and relative drops from Full FRG.}
 \label{tab:frg-ablation}
 \footnotesize
 \setlength{\tabcolsep}{7.3pt}
@@ -54,20 +54,15 @@ End-to-end, graph propagation recovers many pairs initially missed at $k{=}1$, m
 \textbf{FRG Configuration} & \multicolumn{1}{c}{\textbf{Original}} & \multicolumn{1}{c}{\textbf{Terser}} & \multicolumn{1}{c}{\textbf{JS-Obf.}} & \multicolumn{1}{c}{\textbf{JS-Confuser}} \\
 \midrule
 \rowcolor{rowgray}
-\textbf{Full FRG (non-POG TP)} & \multicolumn{1}{c}{\textbf{23,998}} & \multicolumn{1}{c}{\textbf{37,159}} & \multicolumn{1}{c}{\textbf{34,117}} & \multicolumn{1}{c}{\textbf{26,476}} \\
+\textbf{Full FRG matches} & \multicolumn{1}{c}{\textbf{23,998}} & \multicolumn{1}{c}{\textbf{37,159}} & \multicolumn{1}{c}{\textbf{34,117}} & \multicolumn{1}{c}{\textbf{26,476}} \\
 \quad w/o Semantic (4 types) & 21,254\changebox{\loss{$-$11.43\%}} & 27,925\changebox{\loss{$-$24.85\%}} & 27,287\changebox{\loss{$-$20.02\%}} & \textbf{12,959}\changebox{\loss{\textbf{$-$51.05\%}}} \\
 \quad w/o Structural (2 types) & 16,788\changebox{\loss{$-$30.04\%}} & 24,846\changebox{\loss{$-$33.14\%}} & 20,216\changebox{\loss{$-$40.75\%}} & 14,912\changebox{\loss{$-$43.68\%}} \\
+\quad w/o Cross-module & 21,633\changebox{\loss{$-$9.85\%}} & 32,111\changebox{\loss{$-$13.58\%}} & 31,044\changebox{\loss{$-$9.01\%}} & 22,614\changebox{\loss{$-$14.59\%}} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-
-\textbf{FRG relation groups.}
-Table~\ref{tab:frg-relations} organizes FRG edges into four \emph{semantic} relations (Call, Passes argument, Receives argument, and Function reference) and two \emph{structural} relations (Lexical containment and Source-order proximity).
-On standard bundles, preserved layout and nesting overlap heavily with value-flow edges, masking the distinct role of semantic relations; we therefore ablate each category across both original bundles and the three obfuscated datasets from RQ4 (Sec.~\ref{sec:rq4}).
-Because initial POG anchors are unaffected by FRG edges and vary sharply in coverage across transformations (from 50.8\% to 1.3\%), we isolate FRG's contribution by measuring the relative change in non-POG true positives, $\Delta = (\text{TP}_{\text{abl}} - \text{TP}_{\text{full}})/\text{TP}_{\text{full}}$.
-As Table~\ref{tab:frg-ablation} shows, structural relations remain essential across all settings ($-$30.04\% to $-$43.68\%), whereas semantic relations grow sharply more important as transformations intensify---their removal loss rises over 4.4$\times$ from $-$11.43\% on original bundles to $-$51.05\% under JS-Confuser, surpassing structural loss.
-Moreover, dropping either category on JS-Confuser forfeits over 40\% of FRG recoveries, demonstrating strong complementarity under heavy obfuscation.
+\textbf{FRG relations and cross-module edges.} To examine how FRG design choices behave under stronger transformations, Table~\ref{tab:frg-ablation} ablates the semantic and structural relation categories (Table~\ref{tab:function-relations}) and cross-module edges across original bundles and the three \ref{rq:robustness} datasets, reporting non-POG matches recovered via FRG exploration and their relative drops. Structural relations remain consistently important across all four settings, whereas semantic relations become increasingly important as transformations grow more complex: their removal impact rises more than fourfold from original bundles to JS-Confuser, where omitting either category reduces FRG recoveries by over 40\%. The two categories therefore provide complementary coverage under complex transformations. Removing cross-module edges also lowers FRG recoveries across all datasets, with the largest drop under JS-Confuser, where initial anchors are scarcest: 3,215 of the 3,862 lost matches (83.2\%) become unreachable from any initial anchor, confirming that cross-module links primarily preserve graph connectivity. Anchor sparsity is not the sole factor, however: JS-Obfuscator incurs a smaller cross-module drop than Terser despite having fewer initial anchors, indicating that cross-module importance also depends on how transformations reshape intra-module graph structure.
 
 
 
